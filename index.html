@@ -441,6 +441,28 @@ function getVenueSigungu(v) {
   return parts.length >= 2 ? parts[1] : "전체";
 }
 
+// Region picker: Seoul and metropolitan cities use districts/counties; provinces use cities/counties.
+function isDistrictRegion(sido) {
+  sido = normalizeSido(sido);
+  return sido === "서울특별시" || sido.endsWith("광역시");
+}
+function hasSecondRegion(sido) {
+  sido = normalizeSido(sido);
+  return isDistrictRegion(sido) || (sido !== "전체" && sido.endsWith("도"));
+}
+function normalizeCityRegion(sido, value) {
+  sido = normalizeSido(sido);
+  const raw = String(value || "전체").trim();
+  if (!raw || raw === "전체" || !hasSecondRegion(sido)) return "전체";
+  if (isDistrictRegion(sido)) return raw;
+  // Keep counties and combine city + district, e.g. 천안시 동남구 -> 천안시.
+  const first = raw.split(/\s+/)[0];
+  if (/[시군]$/.test(first)) return first;
+  const joined = first.match(/^(.+시)[^\s]+구$/);
+  return joined ? joined[1] : first;
+}
+function getVenueCity(v) { return normalizeCityRegion(getVenueSido(v), getVenueSigungu(v)); }
+
 function getVenueRentalFee(v){return WedigySchema.rent(v);}
 function getActiveVenues(){return (state.venues||[]).filter(v=>v&&v.name&&v.hallName);}
 function getGuestCount(){return WedigySchema.num(state.preNeeds?.guestScalePref,1);}
@@ -596,15 +618,15 @@ function goStep(step) {
 }
 
 function selectSido(sido) { state.sidoFilter = sido; state.sigunguFilter = "전체"; saveState(); render(); }
-function selectSigungu(sigungu) { state.sigunguFilter = sigungu; saveState(); render(); }
+function selectSigungu(sigungu) { state.sigunguFilter = normalizeCityRegion(state.sidoFilter, sigungu); saveState(); render(); }
 
 function getFilteredPool() {
   const sido = normalizeSido(state.sidoFilter || "전체");
-  const sigungu = state.sigunguFilter || "전체";
+  const sigungu = normalizeCityRegion(sido, state.sigunguFilter);
   const activePool = getActiveVenues();
   return activePool.filter(v => {
     if (sido !== "전체" && getVenueSido(v) !== sido) return false;
-    if (sigungu !== "전체" && getVenueSigungu(v) !== sigungu) return false;
+    if (sigungu !== "전체" && getVenueCity(v) !== sigungu) return false;
     const n=state.preNeeds||{},g=getGuestCount(),min=WedigySchema.guarantee(v);
     if(g!==null&&min!==null&&min>g)return false;
     if(n.hallMoodPref!=="none"&&WedigySchema.mood(v.interiorStyle)!==n.hallMoodPref)return false;
@@ -616,7 +638,7 @@ function getFilteredPool() {
 
 function getRegionSummaryLabel() {
   const sido = normalizeSido(state.sidoFilter || "전체");
-  const sigungu = state.sigunguFilter || "전체";
+  const sigungu = normalizeCityRegion(sido, state.sigunguFilter);
   if (sido === "전체") return "전국 전체";
   if (sigungu === "전체") return `${sido} 전체`;
   return `${sido} · ${sigungu}`;
@@ -869,16 +891,16 @@ function render() {
 
 function renderStepPreNeeds() {
   const currentSido = normalizeSido(state.sidoFilter || "전체");
-  const currentSigungu = state.sigunguFilter || "전체";
+  const currentSigungu = normalizeCityRegion(currentSido, state.sigunguFilter);
   const activeVenues = getActiveVenues();
   const matchedCount = getFilteredPool().length;
   const n = state.preNeeds || {};
   const selectedBudget = n.venueBudgetManwon ?? null;
   const selectedSdm = getSdmCostManwon();
 
-  const sigunguOptions = currentSido === "전체"
+  const sigunguOptions = !hasSecondRegion(currentSido)
     ? []
-    : ["전체", ...[...new Set(activeVenues.filter(v => getVenueSido(v) === currentSido).map(v => getVenueSigungu(v)).filter(x => x && x !== "전체"))]];
+    : ["전체", ...[...new Set(activeVenues.filter(v => getVenueSido(v) === currentSido).map(v => getVenueCity(v)).filter(x => x && x !== "전체"))].sort((a,b) => a.localeCompare(b,"ko"))];
 
   return `
     <div class="card">
@@ -895,14 +917,14 @@ function renderStepPreNeeds() {
         </div>
       </div>
 
-      ${currentSido !== "전체" ? `
+      ${hasSecondRegion(currentSido) ? `
         <div class="field">
-          <label>시 / 군 / 구(도시) 선택 (2차 지역) <small>${currentSido}</small></label>
+          <label>${isDistrictRegion(currentSido) ? "구 / 군 선택" : "시 / 군 선택"} (2차 지역) <small>${currentSido}</small></label>
           <div class="pill-grid">
             ${sigunguOptions.length ? sigunguOptions.map(sg => {
               const sgCnt = sg === "전체"
                 ? activeVenues.filter(v => getVenueSido(v) === currentSido).length
-                : activeVenues.filter(v => getVenueSido(v) === currentSido && getVenueSigungu(v) === sg).length;
+                : activeVenues.filter(v => getVenueSido(v) === currentSido && getVenueCity(v) === sg).length;
               return `<button type="button" class="choice-chip ${currentSigungu === sg ? "selected" : ""}" onclick="selectSigungu(${eHtml(JSON.stringify(sg))})">${eHtml(sg)} <small style="opacity:.75">(${sgCnt})</small></button>`;
             }).join("") : `<span class="muted">해당 지역 세부 도시 데이터 준비 중입니다.</span>`}
           </div>
