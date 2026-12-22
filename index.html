@@ -336,6 +336,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="./firebase-config.js"></script>
+<script src="./wedigy-schema.js"></script>
 
 <script>
 const ADMIN_EMAILS = ["a52431372@gmail.com", "nky0417@naver.com"];
@@ -355,7 +356,7 @@ const CATEGORIES = [
   { key: "meal", name: "식사 방향", desc: "연회 대접 성향 및 만족도 균형" },
   { key: "food", name: "음식", desc: "음식 종류, 맛, 구성, 연회 만족도" },
   { key: "interior", name: "인테리어", desc: "홀 디자인, 분위기, 조명, 공간·연출" },
-  { key: "parking", name: "주차", desc: "주차 공간, 무료 시간, 혼잡도" },
+  { key: "parking", name: "주차", desc: "주차 공간, 하객 대비 주차 여유" },
   { key: "transport", name: "교통", desc: "대중교통, 주요 역·버스 접근성, 위치" }
 ];
 
@@ -363,28 +364,14 @@ const PRE_NEEDS = {
   budgetStyle: [
     { id: "none", label: "아직 정하지 않았어요 (전체 균형)" },
     { id: "value", label: "실속·가성비 중심" },
+    { id: "small", label: "스몰웨딩 후보 (대관료 100만원 이하)" },
     { id: "balanced", label: "적정 균형 중심" },
     { id: "premium", label: "퀄리티·분위기 우선" }
   ],
-  hallMoodPref: [
-    { id: "none", label: "상관없음" },
-    { id: "hotel", label: "호텔·웅장한 분위기" },
-    { id: "bright", label: "밝고 화사한 분위기" },
-    { id: "garden", label: "가든·자연채광 분위기" },
-    { id: "modern", label: "모던·세련된 분위기" }
-  ],
-  diningPref: [
-    { id: "none", label: "상관없음" },
-    { id: "buffet", label: "뷔페 중심" },
-    { id: "course", label: "코스·정찬 중심" },
-    { id: "semi", label: "세미뷔페·혼합" }
-  ],
-  guestScalePref: [
-    { id: "none", label: "아직 미정" },
-    { id: "small", label: "소규모·가족 중심" },
-    { id: "medium", label: "보통 규모" },
-    { id: "large", label: "대규모·하객 많음" }
-  ],
+  hallMoodPref: [{id:"none",label:"상관없음"},...WedigySchema.moods.map(([id,label])=>({id,label}))],
+  diningPref: [{id:"none",label:"상관없음"},{id:"buffet",label:"뷔페"},{id:"course",label:"코스·정찬"},{id:"korean",label:"한정식·한상"},{id:"semi",label:"세미뷔페·혼합"}],
+  guestScalePref: [{id:"none",label:"아직 미정"},...[50,100,150,200,250,300,400,500].map(n=>({id:String(n),label:n+"명"}))],
+
   dayType: [
     { id: "sat", label: "토요일" },
     { id: "sun", label: "일요일" },
@@ -406,13 +393,13 @@ const QUESTIONS = [
   { id: 10, cat: "food", q: "하객 만족도를 결정짓는 가장 큰 음식 요소는 무엇이라고 보시나요?", opts: ["메뉴 가짓수/다양성", "식재료 신선도", "조리 맛·간", "배식 동선·속도", "전반적 조화(맛·구성·동선)"] },
   { id: 11, cat: "food", q: "어르신 및 타 지역 하객을 위한 한식·보양·따뜻한 메뉴 비중이 중요한가요?", opts: ["중요하지 않음", "약간 중요", "보통", "중요한 편", "매우 중요"] },
   { id: 12, cat: "food", q: "연회장 좌석 여유와 음식 제공 동선(혼잡도)이 얼마나 중요한가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요(쾌적함 필수)"] },
-  { id: 13, cat: "interior", q: "원하는 주된 홀 분위기(스타일)는 무엇인가요?", opts: ["어두운 홀(호텔식·조명 집중)", "밝은 홀(화이트톤·화사함)", "야외/가든 느낌", "모던/미니멀 세련됨", "상관없음"] },
+  { id: 13, cat: "interior", q: "원하는 주된 홀 분위기(스타일)는 무엇인가요?", opts: [...WedigySchema.moods.map(x=>x[1]), "상관없음"] },
   { id: 14, cat: "interior", q: "버진로드 길이·폭과 천장 높이, 홀 개방감의 중요도는 어느 정도인가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요(웅장·개방감 중시)"] },
   { id: 15, cat: "interior", q: "꽃장식(생화/연출), 조명·샹들리에 등 시각적 연출 요소가 중요한가요?", opts: ["간결해도 괜찮음", "약간 중요", "보통", "중요한 편", "매우 중요"] },
   { id: 16, cat: "interior", q: "신부대기실·로비·폐백실 등 부대공간 분위기와 동선은 얼마나 중요한가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요"] },
   { id: 17, cat: "parking", q: "자차 이용 하객 비중이 어느 정도일 것으로 예상되나요?", opts: ["20% 미만", "20~40%", "40~60%", "60~80%", "80% 이상(대부분 자차)"] },
   { id: 18, cat: "parking", q: "예식 시간대(주말 피크 타임) 주차 혼잡도 대응이 얼마나 중요한가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요"] },
-  { id: 19, cat: "parking", q: "무료 주차 시간과 주차장~예식홀 이동 거리는 얼마나 중요한가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요"] },
+  { id: 19, cat: "parking", q: "예상 하객 수 대비 주차 공간이 충분해야 하나요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요"] },
   { id: 20, cat: "parking", q: "주차 안내 인력·발렛/추가 주차장 확보 여부가 중요한가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요"] },
   { id: 21, cat: "transport", q: "타 지역(KTX/고속버스/시외)에서 오는 하객 비중은 어느 정도인가요?", opts: ["거의 없음", "소수(10~20%)", "보통(20~40%)", "많은 편(40~60%)", "매우 많음(60% 이상)"] },
   { id: 22, cat: "transport", q: "주요 역·터미널·간선도로에서의 접근성이 얼마나 중요한가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요"] },
@@ -420,62 +407,7 @@ const QUESTIONS = [
   { id: 24, cat: "transport", q: "초행길 하객이 찾기 쉬운 위치·인지도·진입로 편의성이 중요한가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요"] }
 ];
 
-const INITIAL_VENUES = [
-  {
-    "id": "v-xl1-0", "region": "서울특별시", "sido": "서울특별시", "sigungu": "용산구",
-    "name": "국방컨벤션센터", "hallName": "컨벤션", "tierGrade": "실속·가성비급",
-    "address": "서울특별시 용산구", "floor": "컨벤션", "minGuarantee": 100, "maxCapacity": 250,
-    "interiorStyle": "모던/미니멀 세련됨", "ceilingLevel": 4, "virginRoadLevel": 4, "freshFlower": false,
-    "foodType": "뷔페", "foodScore": 3, "parkingSpaces": 600, "freeParkingHours": 3, "transitLevel": 4,
-    "includeSummary": "1차 공개 기준 (컨벤션 · 위약금: 기준대로)", "lastVerified": "2026-12-17",
-    "adminPrivate": { "baseRentalFee": 240, "samedayRentalFee": 240, "mealPriceAdult": 46000, "drinkIncluded": "업체 기준 확인", "isPartnerContract": false, "promoActive": false, "promoTitle": "", "promoDiscountRental": 0, "promoDiscountMeal": 0, "promoBenefitText": "", "promoValidUntil": "", "adminMemo": "1차 데이터" }
-  },
-  {
-    "id": "v-xl1-1", "region": "서울특별시", "sido": "서울특별시", "sigungu": "구로구",
-    "name": "웨스턴베니비스 신도림", "hallName": "전문 웨딩홀", "tierGrade": "프리미엄·컨벤션급",
-    "address": "서울특별시 구로구", "floor": "전문 웨딩홀", "minGuarantee": 200, "maxCapacity": 280,
-    "interiorStyle": "모던/미니멀 세련됨", "ceilingLevel": 3, "virginRoadLevel": 3, "freshFlower": false,
-    "foodType": "뷔페", "foodScore": 3, "parkingSpaces": 400, "freeParkingHours": 3, "transitLevel": 4,
-    "includeSummary": "1차 공개 기준 (전문 웨딩홀 · 위약금: 미표기)", "lastVerified": "2026-12-17",
-    "adminPrivate": { "baseRentalFee": 750, "samedayRentalFee": 750, "mealPriceAdult": 46000, "drinkIncluded": "업체 기준 확인", "isPartnerContract": false, "promoActive": false, "promoTitle": "", "promoDiscountRental": 0, "promoDiscountMeal": 0, "promoBenefitText": "", "promoValidUntil": "", "adminMemo": "1차 데이터" }
-  },
-  {
-    "id": "v-xl1-2", "region": "서울특별시", "sido": "서울특별시", "sigungu": "광진구",
-    "name": "웨딩스퀘어 강변", "hallName": "전문 웨딩홀", "tierGrade": "프리미엄·컨벤션급",
-    "address": "서울특별시 광진구", "floor": "전문 웨딩홀", "minGuarantee": 200, "maxCapacity": 280,
-    "interiorStyle": "모던/미니멀 세련됨", "ceilingLevel": 3, "virginRoadLevel": 3, "freshFlower": false,
-    "foodType": "뷔페", "foodScore": 3, "parkingSpaces": 400, "freeParkingHours": 3, "transitLevel": 4,
-    "includeSummary": "1차 공개 기준 (전문 웨딩홀 · 위약금: 미표기)", "lastVerified": "2026-12-17",
-    "adminPrivate": { "baseRentalFee": 800, "samedayRentalFee": 800, "mealPriceAdult": 47000, "drinkIncluded": "업체 기준 확인", "isPartnerContract": false, "promoActive": false, "promoTitle": "", "promoDiscountRental": 0, "promoDiscountMeal": 0, "promoBenefitText": "", "promoValidUntil": "", "adminMemo": "1차 데이터" }
-  },
-  {
-    "id": "v-xl1-3", "region": "서울특별시", "sido": "서울특별시", "sigungu": "송파구",
-    "name": "더컨벤션 잠실", "hallName": "컨벤션", "tierGrade": "프리미엄·컨벤션급",
-    "address": "서울특별시 송파구", "floor": "컨벤션", "minGuarantee": 200, "maxCapacity": 280,
-    "interiorStyle": "모던/미니멀 세련됨", "ceilingLevel": 4, "virginRoadLevel": 4, "freshFlower": false,
-    "foodType": "뷔페", "foodScore": 3, "parkingSpaces": 600, "freeParkingHours": 3, "transitLevel": 4,
-    "includeSummary": "1차 공개 기준 (컨벤션 · 위약금: 미표기)", "lastVerified": "2026-12-17",
-    "adminPrivate": { "baseRentalFee": 760, "samedayRentalFee": 760, "mealPriceAdult": 48000, "drinkIncluded": "업체 기준 확인", "isPartnerContract": false, "promoActive": false, "promoTitle": "", "promoDiscountRental": 0, "promoDiscountMeal": 0, "promoBenefitText": "", "promoValidUntil": "", "adminMemo": "1차 데이터" }
-  },
-  {
-    "id": "v-xl1-77", "region": "전북특별자치도", "sido": "전북특별자치도", "sigungu": "전주시",
-    "name": "더케이웨딩홀 전주", "hallName": "전문 웨딩홀", "tierGrade": "실속·가성비급",
-    "address": "전북특별자치도 전주시", "floor": "전문 웨딩홀", "minGuarantee": 250, "maxCapacity": 330,
-    "interiorStyle": "모던/미니멀 세련됨", "ceilingLevel": 3, "virginRoadLevel": 3, "freshFlower": false,
-    "foodType": "뷔페", "foodScore": 3, "parkingSpaces": 400, "freeParkingHours": 3, "transitLevel": 3,
-    "includeSummary": "1차 공개 기준 (전문 웨딩홀)", "lastVerified": "2026-12-17",
-    "adminPrivate": { "baseRentalFee": 100, "samedayRentalFee": 100, "mealPriceAdult": 47000, "drinkIncluded": "업체 기준 확인", "isPartnerContract": false, "promoActive": false, "promoTitle": "", "promoDiscountRental": 0, "promoDiscountMeal": 0, "promoBenefitText": "", "promoValidUntil": "", "adminMemo": "1차 데이터" }
-  },
-  {
-    "id": "v-xl1-84", "region": "전북특별자치도", "sido": "전북특별자치도", "sigungu": "전주시",
-    "name": "아름다운컨벤션웨딩", "hallName": "전문 웨딩홀", "tierGrade": "표준·균형급",
-    "address": "전북특별자치도 전주시", "floor": "전문 웨딩홀", "minGuarantee": 200, "maxCapacity": 280,
-    "interiorStyle": "모던/미니멀 세련됨", "ceilingLevel": 3, "virginRoadLevel": 3, "freshFlower": false,
-    "foodType": "뷔페", "foodScore": 3, "parkingSpaces": 400, "freeParkingHours": 3, "transitLevel": 3,
-    "includeSummary": "1차 공개 기준 (전문 웨딩홀)", "lastVerified": "2026-12-17",
-    "adminPrivate": { "baseRentalFee": 350, "samedayRentalFee": 350, "mealPriceAdult": 59000, "drinkIncluded": "업체 기준 확인", "isPartnerContract": false, "promoActive": false, "promoTitle": "", "promoDiscountRental": 0, "promoDiscountMeal": 0, "promoBenefitText": "", "promoValidUntil": "", "adminMemo": "1차 데이터" }
-  }
-];
+const INITIAL_VENUES = [];
 window.WEDIGY_INITIAL_VENUES = INITIAL_VENUES;
 
 const SIDO_LIST = [
@@ -509,23 +441,16 @@ function getVenueSigungu(v) {
   return parts.length >= 2 ? parts[1] : "전체";
 }
 
-function getVenueRentalFee(v) {
-  const priv = v?.adminPrivate || {};
-  const raw = priv.samedayRentalFee ?? priv.baseRentalFee ?? v?.rentalFee ?? 0;
-  const fee = Number(raw);
-  return Number.isFinite(fee) ? fee : 0;
-}
+function getVenueRentalFee(v){return WedigySchema.rent(v);}
+function getActiveVenues(){return (state.venues||[]).filter(v=>v&&v.name&&v.hallName);}
+function getGuestCount(){return WedigySchema.num(state.preNeeds?.guestScalePref,1);}
+function rentalLabel(v){const n=getVenueRentalFee(v);return n===null?"문의":n===0?"0원 표기·조건 문의":n.toLocaleString()+"만 원";}
+function mealLabel(v){const n=WedigySchema.mealPrice(v);return n===null?"문의":n.toLocaleString()+"원";}
+const eHtml=WedigySchema.esc;
 
-function hasValidRentalFee(v) {
-  return getVenueRentalFee(v) > 0;
-}
-
-function getActiveVenues() {
-  return (state.venues || []).filter(v => v && hasValidRentalFee(v));
-}
-
-const STORAGE_KEY = "wedigy_state_v14";
-const STORAGE_KEY_HALLS = "wedigy_halls_v1";
+const STORAGE_KEY = "wedigy_state_v15";
+try {localStorage.removeItem("wedigy_state_v14");localStorage.removeItem("wedigy_halls_v1");}catch(e){}
+const STORAGE_KEY_HALLS = "wedigy_public_halls_v2";
 const STORAGE_KEY_ADS = "wedigy_ads_v1";
 
 function loadState() {
@@ -559,8 +484,8 @@ function syncFromAdminStorage() {
     const savedHalls = localStorage.getItem(STORAGE_KEY_HALLS);
     if (savedHalls) {
       const parsed = JSON.parse(savedHalls);
-      if (Array.isArray(parsed) && parsed.length) {
-        state.venues = parsed.filter(Boolean);
+      if (Array.isArray(parsed)) {
+        state.venues = parsed.filter(Boolean).map(WedigySchema.publicVenue);
       }
     }
   } catch (e) {}
@@ -591,7 +516,8 @@ async function syncFromRealtimeDB() {
       normalizedHalls = Object.values(dbHalls).filter(Boolean);
     }
 
-    if (normalizedHalls.length) {
+    {
+      normalizedHalls=normalizedHalls.map(WedigySchema.publicVenue);
       state.venues = normalizedHalls;
       try {
         localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(normalizedHalls));
@@ -621,7 +547,7 @@ async function syncFromRealtimeDB() {
 }
 
 function saveState() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({...state,venues:[],adminSlots:null})); } catch (e) {}
 }
 
 function getSdmCostManwon() {
@@ -679,6 +605,11 @@ function getFilteredPool() {
   return activePool.filter(v => {
     if (sido !== "전체" && getVenueSido(v) !== sido) return false;
     if (sigungu !== "전체" && getVenueSigungu(v) !== sigungu) return false;
+    const n=state.preNeeds||{},g=getGuestCount(),min=WedigySchema.guarantee(v);
+    if(g!==null&&min!==null&&min>g)return false;
+    if(n.hallMoodPref!=="none"&&WedigySchema.mood(v.interiorStyle)!==n.hallMoodPref)return false;
+    if(!WedigySchema.mealMatches(v.foodType,n.diningPref))return false;
+    if(n.budgetStyle==="small"&&!WedigySchema.small(v))return false;
     return true;
   });
 }
@@ -763,35 +694,19 @@ function getPreBudgetSummaryText() {
   return parts.join(" · ");
 }
 
-function evaluateVenueBudgetFit(v, extraCostManwon = null) {
-  if (!hasValidRentalFee(v)) return 0;
-  const budget = Number(state.preNeeds?.venueBudgetManwon || 0);
-  if (!budget) return null;
-
-  const rental = getVenueRentalFee(v);
-  const priv = v.adminPrivate || {};
-  const mealPerPerson = Number(priv.mealPriceAdult || 0);
-  const minGuarantee = Number(v.minGuarantee || 0);
-  const mealTotalManwon = (mealPerPerson > 0 && minGuarantee > 0)
-    ? (mealPerPerson * minGuarantee) / 10000
-    : 0;
-
-  const sdmCost = extraCostManwon !== null ? Number(extraCostManwon) : getSdmCostManwon();
-  const estimatedTotalManwon = rental + mealTotalManwon + sdmCost;
-  const ratioPct = (estimatedTotalManwon / budget) * 100;
-
-  if (ratioPct <= 85) return 98;
-  if (ratioPct <= 100) return 92;
-  if (ratioPct <= 115) return 78;
-  if (ratioPct <= 130) return 64;
-  return 52;
+function evaluateVenueBudgetFit(v,extraCostManwon=null){
+  const budget=Number(state.preNeeds?.venueBudgetManwon||0);
+  const total=WedigySchema.total(v,getGuestCount(),extraCostManwon===null?getSdmCostManwon():extraCostManwon);
+  if(!budget||total===null)return null;
+  const pct=total/budget*100;
+  if(pct<=85)return 98;if(pct<=100)return 92;if(pct<=115)return 78;if(pct<=130)return 64;return 52;
 }
 
 function evaluateVenueByAI(v) {
   const n = state.preNeeds || {};
   const tier = String(v.tierGrade || "");
   const isHigh = tier.includes("하이엔드") || tier.includes("프리미엄");
-  const isValue = tier.includes("실속") || tier.includes("가성비");
+  const isValue = tier.includes("실속") || tier.includes("가성비") || (n.budgetStyle==="small"&&WedigySchema.small(v));
 
   const budgetFit = evaluateVenueBudgetFit(v);
   let rentalFit = budgetFit !== null
@@ -832,24 +747,20 @@ function evaluateVenueByAI(v) {
   const q10 = state.answers[10] ?? 2;
   const q11 = state.answers[11] ?? 2;
   const q12 = state.answers[12] ?? 2;
-  const foodFormBonus = (v.foodType === "뷔페" && q9 >= 2) || (v.foodType === "코스" && q9 <= 0) || (v.foodType === "세미뷔페" && q9 === 1) ? 6 : 0;
-  let diningBonus = 0;
-  if (n.diningPref === "buffet" && v.foodType === "뷔페") diningBonus = 4;
-  if (n.diningPref === "course" && v.foodType === "코스") diningBonus = 4;
-  if (n.diningPref === "semi" && v.foodType === "세미뷔페") diningBonus = 4;
-  let foodDetailBonus = 0;
-  if (q10 === 0 && v.foodType === "뷔페") foodDetailBonus += 2;
-  if (q11 >= 3 && v.foodType !== "코스") foodDetailBonus += 2;
-  if (q12 >= 3 && Number(v.parkingSpaces || 400) >= 500) foodDetailBonus += 2;
+  const match=kind=>WedigySchema.mealMatches(v.foodType,kind);
+  const foodFormBonus=(q9>=2&&match("buffet")||q9===0&&match("course")||q9===1&&match("semi"))?6:0;
+  const diningBonus=n.diningPref!=="none"&&match(n.diningPref)?4:0;
+  let foodDetailBonus=0;
+  if(q10===0&&match("buffet"))foodDetailBonus+=2;
+  if(q11>=3&&match("korean"))foodDetailBonus+=2;
+
   const foodFit = Math.max(55, Math.min(100, Math.round(baseFood + foodFormBonus + diningBonus + foodDetailBonus)));
 
-  const styleOpts = QUESTIONS.find(q => q.id === 13).opts;
-  const desiredStyle = styleOpts[state.answers[13] ?? 4];
-  let interiorFit = desiredStyle === "상관없음" ? 88 : (v.interiorStyle === desiredStyle ? 95 : 78);
-  if (n.hallMoodPref === "hotel" && String(v.interiorStyle || "").includes("어두운")) interiorFit += 4;
-  if (n.hallMoodPref === "bright" && String(v.interiorStyle || "").includes("밝은")) interiorFit += 4;
-  if (n.hallMoodPref === "garden" && String(v.interiorStyle || "").includes("야외")) interiorFit += 4;
-  if (n.hallMoodPref === "modern" && String(v.interiorStyle || "").includes("모던")) interiorFit += 4;
+  const styleOpts=QUESTIONS.find(q=>q.id===13).opts;
+  const desiredStyle=styleOpts[state.answers[13]??(styleOpts.length-1)];
+  let interiorFit=desiredStyle==="상관없음"?88:(WedigySchema.mood(v.interiorStyle)===WedigySchema.mood(desiredStyle)?95:78);
+  if(n.hallMoodPref!=="none"&&WedigySchema.mood(v.interiorStyle)===n.hallMoodPref)interiorFit+=4;
+
   const q14 = state.answers[14] ?? 2;
   const q15 = state.answers[15] ?? 2;
   const q16 = state.answers[16] ?? 2;
@@ -862,12 +773,10 @@ function evaluateVenueByAI(v) {
   const q18 = state.answers[18] ?? 2;
   const q19 = state.answers[19] ?? 2;
   const q20 = state.answers[20] ?? 2;
-  const spaceScore = Math.min(100, 72 + Math.round(Math.min(1, Number(v.parkingSpaces || 400) / 1000) * 20) + (Number(v.freeParkingHours || 3) >= 3 ? 5 : 0));
-  let parkingFit = spaceScore - (q17 >= 3 && Number(v.parkingSpaces || 400) < 400 ? 8 : 0);
-  if (q18 >= 3 && Number(v.parkingSpaces || 400) < 500) parkingFit -= 4;
-  if (q19 >= 3 && Number(v.freeParkingHours || 3) >= 3) parkingFit += 3;
-  if (q20 >= 3 && Number(v.parkingSpaces || 400) >= 600) parkingFit += 2;
-  parkingFit = Math.max(55, Math.min(100, Math.round(parkingFit)));
+  const spaces=WedigySchema.num(v.parkingSpaces);
+  let parkingFit=spaces===null?75:72+Math.round(Math.min(1,spaces/1000)*20);
+  if(spaces!==null){if(q17>=3&&spaces<400)parkingFit-=8;if(q18>=3&&spaces<500)parkingFit-=4;if(q19>=3&&getGuestCount()!==null)parkingFit+=spaces>=getGuestCount()/2?3:-3;if(q20>=3&&spaces>=600)parkingFit+=2;}
+  parkingFit=Math.max(55,Math.min(100,Math.round(parkingFit)));
 
   const q21 = state.answers[21] ?? 2;
   const q22 = state.answers[22] ?? 2;
@@ -900,7 +809,7 @@ function evaluateVenueByAI(v) {
 
 function getRankedVenues() {
   const pool = getFilteredPool();
-  const list = pool.length ? pool : getActiveVenues();
+  const list = pool;
   return list.map(evaluateVenueByAI).sort((a, b) => b.finalScore - a.finalScore);
 }
 
@@ -911,7 +820,7 @@ function buildReasonText(item) {
     .map(c => `${c.name}(적합도 ${item.fitScores[c.key]}점)`);
   const locText = `${getVenueSido(item)} ${getVenueSigungu(item)}`;
   const rental = getVenueRentalFee(item);
-  return `${item.name} ${item.hallName}(${locText})은(는) ${topCats.join(", ")} 항목에서 강점을 보이며, 대관료 ${rental.toLocaleString()}만 원 기준에 ${item.interiorStyle} 분위기와 ${item.foodType} 연회 구성이 반영되었습니다.`;
+  return `${item.name} ${item.hallName}(${locText})은(는) ${topCats.join(", ")} 항목에서 강점을 보이며, 대관료 ${rentalLabel(item)}, ${item.interiorStyle||"분위기 미확인"}, ${item.foodType||"식사형태 미확인"} 정보가 반영되었습니다.`;
 }
 
 function toggleCompare(id) {
@@ -994,7 +903,7 @@ function renderStepPreNeeds() {
               const sgCnt = sg === "전체"
                 ? activeVenues.filter(v => getVenueSido(v) === currentSido).length
                 : activeVenues.filter(v => getVenueSido(v) === currentSido && getVenueSigungu(v) === sg).length;
-              return `<button type="button" class="choice-chip ${currentSigungu === sg ? "selected" : ""}" onclick="selectSigungu('${sg}')">${sg} <small style="opacity:.75">(${sgCnt})</small></button>`;
+              return `<button type="button" class="choice-chip ${currentSigungu === sg ? "selected" : ""}" onclick="selectSigungu(${eHtml(JSON.stringify(sg))})">${eHtml(sg)} <small style="opacity:.75">(${sgCnt})</small></button>`;
             }).join("") : `<span class="muted">해당 지역 세부 도시 데이터 준비 중입니다.</span>`}
           </div>
         </div>
@@ -1022,7 +931,7 @@ function renderStepPreNeeds() {
       </div>
 
       <div class="field">
-        <label>4) 예상 하객 규모감</label>
+        <label>4) 예상 하객 인원 (보증인원 미확인 홀 포함)</label>
         <div class="pill-grid">
           ${PRE_NEEDS.guestScalePref.map(opt => `<button type="button" class="choice-chip ${n.guestScalePref === opt.id ? "selected" : ""}" onclick="setPreNeed('guestScalePref','${opt.id}')">${opt.label}</button>`).join("")}
         </div>
@@ -1151,6 +1060,7 @@ function renderStepResults() {
     <div class="card">
       <h2>4단계 · 나에게 맞는 웨딩홀 TOP 5</h2>
       <p class="lead">적용 기준: <strong>${getPreBudgetSummaryText()}</strong> · 중요도 합계 ${weightSum()}점</p>
+      ${ranked.length ? "" : "<div class=notice-box>선택 조건에 맞는 웨딩홀이 없습니다. 필터를 변경해 주세요.</div>"}
       ${ranked.map((item, idx) => {
         const isCompared = state.compareIds.includes(item.id);
         const rental = getVenueRentalFee(item);
@@ -1159,19 +1069,20 @@ function renderStepResults() {
             <div class="venue-head">
               <div>
                 <span class="rank-badge">TOP ${idx + 1}</span>
-                <span class="pill neutral" style="margin-left:6px">${getVenueSido(item)} ${getVenueSigungu(item)} · ${item.tierGrade || "표준"}</span>
-                <h3 style="margin:8px 0 2px;font-size:18px">${item.name} — ${item.hallName}</h3>
-                <div class="muted">대관료 ${rental.toLocaleString()}만 원 · ${item.interiorStyle} · ${item.foodType} · 확인일 ${item.lastVerified}</div>
+                <span class="pill neutral" style="margin-left:6px">${eHtml(getVenueSido(item))} ${eHtml(getVenueSigungu(item))} · ${eHtml(item.tierGrade||"미확인")}</span>
+                <h3 style="margin:8px 0 2px;font-size:18px">${eHtml(item.name)} — ${eHtml(item.hallName)}</h3>
+                <div class="muted">대관료 ${rentalLabel(item)} · 식대 ${mealLabel(item)} · 보증 ${WedigySchema.guarantee(item)??"미확인"}${WedigySchema.guarantee(item)?"명":""} · ${eHtml(item.interiorStyle||"미확인")} · ${eHtml(item.foodType||"미확인")} · 확인일 ${eHtml(item.lastVerified)}</div>
               </div>
               <div style="text-align:right">
                 <div class="total-score">${item.finalScore}점</div>
-                <button class="btn sm ${isCompared ? "active" : ""}" style="margin-top:6px" onclick="toggleCompare('${item.id}')">${isCompared ? "비교함에서 빼기" : "+ 비교하기"}</button>
+                <button class="btn sm ${isCompared ? "active" : ""}" style="margin-top:6px" onclick="toggleCompare(${eHtml(JSON.stringify(item.id))})">${isCompared ? "비교함에서 빼기" : "+ 비교하기"}</button>
               </div>
             </div>
+            <div class="muted">예상 합계(대관+식대+스드메): ${WedigySchema.total(item,getGuestCount(),getSdmCostManwon())===null?"상담 필요 (가격 또는 하객 정보 부족)":Math.round(WedigySchema.total(item,getGuestCount(),getSdmCostManwon())).toLocaleString()+"만 원"}${item.publicationHold?" · 견적 비공개":""}</div>
             <div class="sub-scores">
               ${CATEGORIES.map(c => `<div class="sub-box"><small>${c.name} 적합도</small><b>${item.fitScores[c.key]}점</b></div>`).join("")}
             </div>
-            <div class="reason-box"><strong>추천 분석:</strong> ${buildReasonText(item)}</div>
+            <div class="reason-box"><strong>추천 분석:</strong> ${eHtml(buildReasonText(item))}</div>
           </div>
           ${idx === 0 ? renderAdSlot("slot-result-infeed-1", "tier-infeed") : ""}${idx === 2 ? renderAdSlot("slot-result-infeed-2", "tier-infeed") : ""}
         `;
@@ -1179,11 +1090,12 @@ function renderStepResults() {
       ${compared.length >= 2 ? `
         <div class="card" style="background:#fcfbfa;margin-top:16px">
           <h3 style="margin:0 0 10px">선택한 웨딩홀(${compared.length}곳) 항목별 비교</h3>
-          <div class="table-wrap"><table><thead><tr><th>구분</th>${compared.map(v => `<th>${v.name} (${v.hallName})</th>`).join("")}</tr></thead><tbody>
+          <div class="table-wrap"><table><thead><tr><th>구분</th>${compared.map(v => `<th>${eHtml(v.name)} (${eHtml(v.hallName)})</th>`).join("")}</tr></thead><tbody>
             <tr><td><strong>최종 적합도</strong></td>${compared.map(v => `<td><strong>${v.finalScore}점</strong></td>`).join("")}</tr>
             ${CATEGORIES.map(c => `<tr><td>${c.name} 적합도</td>${compared.map(v => `<td>${v.fitScores[c.key]}점</td>`).join("")}</tr>`).join("")}
             <tr><td>지역 / 체급</td>${compared.map(v => `<td>${getVenueSido(v)} ${getVenueSigungu(v)} / ${v.tierGrade || "표준"}</td>`).join("")}</tr>
-            <tr><td>분위기 / 연회</td>${compared.map(v => `<td>${v.interiorStyle} / ${v.foodType}</td>`).join("")}</tr>
+            <tr><td>식대 / 대관료 / 보증</td>${compared.map(v=>`<td>${mealLabel(v)} / ${rentalLabel(v)} / ${WedigySchema.guarantee(v)??"미확인"}</td>`).join("")}</tr>
+            <tr><td>분위기 / 연회</td>${compared.map(v => `<td>${eHtml(v.interiorStyle||"미확인")} / ${eHtml(v.foodType||"미확인")}</td>`).join("")}</tr>
           </tbody></table></div>
         </div>
       ` : `<p class="muted">※ 홀 카드의 <strong>+ 비교하기</strong> 버튼을 2~3개 선택하면 항목별 비교표가 나타납니다.</p>`}
@@ -1290,7 +1202,7 @@ syncFromRealtimeDB();
     </details>
     <details style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface);">
       <summary style="font-weight:700;cursor:pointer;">일부 지역이나 웨딩홀이 검색되지 않는 이유는 무엇인가요?</summary>
-      <p style="margin:8px 0 0;color:var(--muted);font-size:13.5px;">정확한 비교를 위해 대관료 정보가 확인된 웨딩홀만 추천 풀에 노출합니다. 누락된 홀이나 최신 정보 제보는 <a href="mailto:a52431372@gmail.com" style="color:var(--accent);font-weight:700;">a52431372@gmail.com</a>으로 보내주시면 반영하겠습니다.</p>
+      <p style="margin:8px 0 0;color:var(--muted);font-size:13.5px;">대관료·식대·보증인원이 미확인된 홀도 검색되며, 미확인·조건부 금액은 상담 필요로 표시합니다. 누락된 홀이나 최신 정보 제보는 <a href="mailto:a52431372@gmail.com" style="color:var(--accent);font-weight:700;">a52431372@gmail.com</a>으로 보내주시면 반영하겠습니다.</p>
     </details>
     <details style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface);">
       <summary style="font-weight:700;cursor:pointer;">회원가입 없이 무료로 이용할 수 있나요?</summary>
