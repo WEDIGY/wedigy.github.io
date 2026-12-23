@@ -523,7 +523,8 @@ async function syncFromRealtimeDB() {
     if (!window.wedigyDb) return;
     const [hallsSnap, adsSnap] = await Promise.all([
       window.wedigyDb.ref("halls").once("value"),
-      window.wedigyDb.ref("adSlots").once("value")
+      window.wedigyDb.ref("adSlots").once("value"),
+      WedigySchema.loadPhotos?.()
     ]);
 
     const dbHalls = hallsSnap.val();
@@ -1074,6 +1075,7 @@ function renderStepResults() {
         const rental = getVenueRentalFee(item);
         return `
           <div class="venue-card">
+            ${WedigySchema.photoCard?.(item,true)||""}
             <div class="venue-head">
               <div>
                 <span class="rank-badge">TOP ${idx + 1}</span>
