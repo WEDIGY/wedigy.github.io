@@ -126,9 +126,31 @@
   }
   @media (max-width: 820px) { .search-bar { grid-template-columns: 1fr; } }
   @media (max-width: 760px) { .ad-item { grid-template-columns: 1fr; } }
+
+  #adminLoginPanel{display:none;max-width:440px;margin:8vh auto;padding:0 16px}
+  body.auth-locked #adminLoginPanel{display:block}
+  #adminLoginPanel .card{padding:26px}
+  #adminLoginPanel label{display:grid;gap:5px;margin:12px 0;font-weight:600;font-size:14px}
+  #adminLoginPanel input{width:100%;font:inherit;padding:11px;border:1px solid #dfd5ca;border-radius:10px}
+  #adminLoginPanel .primary{width:100%;justify-content:center;padding:13px}
+  #adminLoginStatus{color:#8f4a58;font-size:13px;min-height:20px}
+
 </style>
 </head>
 <body class="auth-locked">
+<section id="adminLoginPanel" aria-labelledby="loginTitle">
+  <div class="card">
+    <p class="brand-title">WEDIGY</p><h1 id="loginTitle">관리자 로그인</h1>
+    <p>등록된 관리자 계정으로 로그인해 주세요.</p>
+    <form id="adminLoginForm">
+      <label>이메일<input type="email" id="adminLoginEmail" autocomplete="username" required></label>
+      <label>비밀번호<input type="password" id="adminLoginPassword" autocomplete="current-password" required></label>
+      <button type="submit" class="btn primary" id="adminLoginButton" disabled>로그인</button>
+      <p id="adminLoginStatus" role="status" aria-live="polite">인증 연결 중...</p>
+    </form>
+    <a href="./index.html" class="btn">홈으로 이동</a>
+  </div>
+</section>
 <div id="adminApp">
   <header>
     <div class="topbar">
@@ -441,35 +463,37 @@
   let dbReady=false;
   let lastSaved=[];
 
+  // Firebase Auth validates the password; Realtime Database rules remain the real access boundary.
+  const ADMIN_UIDS = new Set(["cHIBYR1VZ1VBdzbt62Spw3m5Qqy2","8jk4etaBgYVN2mgeeRquV3kksAG2"]);
   function isAllowedAdmin(user) {
     const email = String(user && user.email || "").trim().toLowerCase();
-    return !!(email && ADMIN_EMAILS.map(e => e.toLowerCase()).includes(email));
+    return !!(user && ADMIN_UIDS.has(user.uid) && email && ADMIN_EMAILS.map(e => e.toLowerCase()).includes(email));
   }
-
-  async function blockAndRedirect(user) {
-    if (user && window.wedigyAuth) {
-      try { await window.wedigyAuth.signOut(); } catch (e) {}
-    }
-    window.location.replace("./index.html");
-  }
-
   function verifyAccess() {
-    if (!window.wedigyAuth) {
-      blockAndRedirect(null);
-      return;
-    }
-    window.wedigyAuth.onAuthStateChanged(async (user) => {
-      if (!isAllowedAdmin(user)) {
-        await blockAndRedirect(user);
+    const form=document.getElementById("adminLoginForm"),status=document.getElementById("adminLoginStatus"),button=document.getElementById("adminLoginButton"),pass=document.getElementById("adminLoginPassword");
+    const auth=window.wedigyAuth;
+    if(!auth){status.textContent="인증 연결을 확인해 주세요.";return;}
+    let denied=false,hadAdminSession=false;
+    auth.onAuthStateChanged(async user=>{
+      if(!isAllowedAdmin(user)){
+        document.body.classList.add("auth-locked");dbReady=false;isInitialized=false;
+        if(hadAdminSession){window.location.replace("./admin.html");return;}
+        if(user){denied=true;try{await auth.signOut();}catch(e){}}
+        button.disabled=false;status.textContent=denied?"등록된 관리자 계정으로 로그인해 주세요.":"";
         return;
       }
-      document.body.classList.remove("auth-locked");
-      const userLbl = document.getElementById("adminUserLabel");
-      if (userLbl) userLbl.textContent = "관리자 계정: " + user.email;
-      if (!isInitialized) {
-        isInitialized = true;
-        await loadAdminData();
-      }
+      hadAdminSession=true;denied=false;document.body.classList.remove("auth-locked");status.textContent="";
+      const userLbl=document.getElementById("adminUserLabel");if(userLbl)userLbl.textContent="관리자 계정: "+user.email;
+      if(!isInitialized){isInitialized=true;await loadAdminData();}
+    },()=>{document.body.classList.add("auth-locked");button.disabled=true;status.textContent="인증 서비스 연결 실패. 새로고침해 주세요.";});
+    form.addEventListener("submit",async e=>{
+      e.preventDefault();if(button.disabled)return;button.disabled=true;status.textContent="로그인 중...";
+      try{
+        await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+        const result=await auth.signInWithEmailAndPassword(document.getElementById("adminLoginEmail").value.trim(),pass.value);
+        if(!isAllowedAdmin(result.user)){denied=true;await auth.signOut();status.textContent="등록된 관리자 계정으로 로그인해 주세요.";}
+      }catch(e){status.textContent="로그인에 실패했습니다. 계정 정보와 로그인 설정을 확인해 주세요.";}
+      finally{pass.value="";button.disabled=false;}
     });
   }
 
