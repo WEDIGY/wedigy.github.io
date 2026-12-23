@@ -305,6 +305,23 @@
   </div>
 </div>
 
+<!-- 개별 홀 사진 관리 -->
+<div id="hallPhotoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hallPhotoTitle">
+  <div class="modal-card">
+    <div class="card-head"><h2 id="hallPhotoTitle">웨딩홀 사진 관리</h2><button type="button" class="btn sm" onclick="window.closeHallPhotos()">닫기</button></div>
+    <p id="hallPhotoCompany" style="font-weight:700"></p>
+    <div class="grid-form"><label>세부 홀 선택<select id="hallPhotoSelect" onchange="window.changeHallPhoto()"></select></label></div>
+    <p id="hallPhotoStatus" role="status" aria-live="polite" style="color:#665e57;font-size:13px"></p>
+    <form id="hallPhotoForm" onsubmit="return window.saveHallPhotos(event)" hidden>
+      <p style="font-size:13px"> <a href="https://imagekit.io/" target="_blank" rel="noopener noreferrer">ImageKit</a> 또는 Cloudinary에 사진을 업로드한 뒤 공개 이미지 URL을 입력하세요. 저장 즉시 해당 홀에만 표시됩니다.</p>
+      <div id="hallPhotoFields" class="grid-form"></div>
+      <div class="grid-form" style="margin-top:12px"><label>사진 출처<select id="hallPhotoSource" required><option value="">출처 선택</option><option>업체 공식 제공</option><option>직접 촬영</option><option>이용 허가받은 사진</option></select></label></div>
+      <p><label><input id="hallPhotoPermission" type="checkbox" required> 모든 사진의 게시 권한을 확보했으며 개인정보가 노출되지 않음을 확인합니다.</label></p>
+      <div class="toolbar-row"><button type="submit" class="btn primary" id="hallPhotoSave">선택한 홀 사진 저장</button><button type="button" class="btn danger" id="hallPhotoDelete" onclick="window.deleteHallPhotos()">선택한 홀 사진 삭제</button></div>
+    </form>
+  </div>
+</div>
+
 <!-- 세부 항목 수정 모달 -->
 <div id="editVenueModal" class="modal-backdrop" onclick="if(event.target===this) window.closeEditModal()">
   <div class="modal-card">
@@ -660,6 +677,7 @@
           <td>식대 ${meal} / 대관 ${rental} / 보증 ${minG}<br>${escapeHtml(v.interiorStyle||"분위기 미확인")} / ${escapeHtml(v.foodType||"식사형태 미확인")}${WedigySchema.isHold(v)?" · 비공개 견적":""}</td>
           <td style="white-space:nowrap;">
             <button type="button" class="btn sm" onclick="window.openEditModal(${idx})">수정</button>
+            <button type="button" class="btn sm" onclick="window.openHallPhotos(${idx})">사진 관리</button>
             <button type="button" class="btn sm danger" onclick="window.deleteVenue(${idx})">삭제</button>
           </td>
         </tr>
@@ -961,6 +979,58 @@
       venues.forEach(v => selectedIds.add(v.id));
     }
     renderVenueTable();
+  };
+
+
+  // Photo records are saved independently; editing photos never writes price or ad data.
+  let hallPhotoGroup=[],hallPhotoCurrent=null,hallPhotoVersion=0,hallPhotoBusy=false,hallPhotoDirty=false;
+  const hp=id=>document.getElementById(id),hpSchema=()=>window.WedigySchema;
+  function hallPhotoAllowed(){return dbReady&&window.wedigyDb&&isAllowedAdmin(window.wedigyAuth?.currentUser);}
+  function samePhotoCompany(a,b){return ["sido","sigungu","name"].every(k=>WedigySchema.txt(k==="sido"?(a.sido||a.region):a[k])===WedigySchema.txt(k==="sido"?(b.sido||b.region):b[k]))&&WedigySchema.txt(a.address)===WedigySchema.txt(b.address);}
+  function hallPhotoStatus(msg){hp("hallPhotoStatus").textContent=msg;}
+  function hallPhotoLock(busy){hallPhotoBusy=busy;hp("hallPhotoSelect").disabled=busy;hp("hallPhotoSave").disabled=busy;hp("hallPhotoDelete").disabled=busy;}
+  window.openHallPhotos=function(index){
+    if(!hallPhotoAllowed()||!hpSchema().photoKeys){alert("관리자 연결 또는 새로고침이 필요합니다.");return;}
+    const v=venues[index];if(!v||!WedigySchema.cleanId(v.id,""))return;
+    hallPhotoGroup=venues.filter(x=>samePhotoCompany(v,x)&&WedigySchema.cleanId(x.id,""));
+    const select=hp("hallPhotoSelect");select.replaceChildren();
+    for(const x of hallPhotoGroup){select.add(new Option(x.hallName,x.id));}
+    select.value=v.id;hp("hallPhotoCompany").textContent=[v.name,v.sido||v.region,v.sigungu,v.address].filter(Boolean).join(" · ");
+    hp("hallPhotoModal").classList.add("open");hallPhotoDirty=false;hallPhotoLock(false);window.changeHallPhoto();
+  };
+  window.closeHallPhotos=function(){if(hallPhotoBusy)return;if(hallPhotoDirty&&!confirm("저장하지 않은 변경사항을 닫을까요?"))return;hallPhotoVersion++;hallPhotoCurrent=null;hallPhotoDirty=false;hp("hallPhotoModal").classList.remove("open");};
+  window.changeHallPhoto=async function(){
+    const select=hp("hallPhotoSelect");
+    if(hallPhotoDirty&&!confirm("저장하지 않은 변경사항을 버리고 다른 홀을 선택할까요?")){if(hallPhotoCurrent)select.value=hallPhotoCurrent.id;return;}
+    hallPhotoDirty=false;const v=hallPhotoGroup.find(x=>x.id===select.value),version=++hallPhotoVersion;hallPhotoCurrent=null;hp("hallPhotoForm").hidden=true;if(!v)return;
+    hallPhotoStatus("선택한 홀 사진을 불러오는 중…");
+    try{
+      const raw=(await window.wedigyDb.ref("hallPhotos/"+v.id).once("value")).val();
+      if(version!==hallPhotoVersion)return;
+      const S=hpSchema(),r=S.photoRecord(v,{[v.id]:raw})||{};
+      hallPhotoCurrent=v;const fields=hp("hallPhotoFields");fields.replaceChildren();
+      S.photoKeys.forEach((key,i)=>{const label=document.createElement("label");label.textContent=i?"추가 사진 "+i:"대표 사진 (필수)";
+        const input=document.createElement("input");input.type="url";input.id="hallPhoto-"+key;input.maxLength=1000;input.placeholder="https://ik.imagekit.io/…";input.required=i===0;input.value=S.photoUrl(r[key]);label.append(input);
+        const img=document.createElement("img");img.alt=i?"추가 사진 미리보기":"대표 사진 미리보기";img.style.cssText="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-top:6px";img.referrerPolicy="no-referrer";img.onerror=()=>{img.hidden=true;};
+        function preview(){const url=S.photoUrl(input.value);img.hidden=!url;if(url)img.src=url;else img.removeAttribute("src");}
+        input.addEventListener("change",preview);label.append(img);fields.append(label);preview();
+      });
+      hp("hallPhotoSource").value=r.source||"";hp("hallPhotoPermission").checked=false;
+      hp("hallPhotoForm").hidden=false;hallPhotoStatus(raw&&!r.cover?"기존 사진 정보와 홀 이름이 일치하지 않습니다. 확인 후 새로 등록하세요.":r.cover?"등록된 사진을 수정할 수 있습니다.":"아직 등록된 사진이 없습니다.");
+    }catch{if(version===hallPhotoVersion)hallPhotoStatus("사진 DB에 연결하지 못했습니다. Firebase hallPhotos 규칙을 확인하세요.");}
+  };
+  hp("hallPhotoForm").addEventListener("input",()=>{hallPhotoDirty=true;});
+  window.saveHallPhotos=async function(event){
+    event.preventDefault();if(hallPhotoBusy||!hallPhotoCurrent||!hallPhotoAllowed())return false;
+    const v=hallPhotoCurrent,S=hpSchema(),data={...S.photoIdentity(v),source:hp("hallPhotoSource").value};
+    if(!S.photoSources.includes(data.source)||!hp("hallPhotoPermission").checked){alert("출처와 사진 게시 권한을 확인하세요.");return false;}
+    for(const key of S.photoKeys){const raw=hp("hallPhoto-"+key).value.trim(),url=S.photoUrl(raw);if(raw&&!url){alert("ImageKit 또는 Cloudinary의 올바른 HTTPS 이미지 주소를 입력하세요.");return false;}if(url)data[key]=url;}
+    if(!data.cover){alert("대표 사진을 등록하세요.");return false;}
+    hallPhotoLock(true);try{await window.wedigyDb.ref("hallPhotos/"+v.id).set(data);hallPhotoDirty=false;hallPhotoStatus("저장 완료 · "+v.hallName+" 사진을 공개했습니다.");}catch{hallPhotoStatus("저장 실패. Firebase 사진 DB 규칙을 확인하세요.");}finally{hallPhotoLock(false);}return false;
+  };
+  window.deleteHallPhotos=async function(){
+    if(hallPhotoBusy||!hallPhotoCurrent||!hallPhotoAllowed()||!confirm(hallPhotoCurrent.hallName+"의 사진 등록 정보를 모두 삭제할까요?"))return;
+    const v=hallPhotoCurrent;hallPhotoLock(true);try{await window.wedigyDb.ref("hallPhotos/"+v.id).remove();hallPhotoDirty=false;hallPhotoLock(false);await window.changeHallPhoto();hallPhotoStatus("사진 등록 정보 삭제 완료. 원본 파일은 이미지 서버에서 별도 관리하세요.");}catch{hallPhotoStatus("삭제 실패. 다시 시도하세요.");}finally{hallPhotoLock(false);}
   };
 
   window.openEditModal = function(index) {
