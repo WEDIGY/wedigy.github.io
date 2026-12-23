@@ -279,9 +279,12 @@
 .side-ad-rail{justify-content:flex-start!important;height:auto;align-self:start}.side-ad-rail .wedigy-ad{margin:0!important}.side-ad-rail .wedigy-ad img{max-height:420px;aspect-ratio:2/3;object-fit:contain}@media(max-width:920px){.ad-layout-split.has-ads{grid-template-columns:minmax(0,1fr)}.ad-layout-split.has-ads .side-ad-rail{display:none}}
 /* Shared readable brand lockup */
 .brand .brand-copy{display:flex;flex-direction:column;gap:4px;line-height:1.15;min-width:0}
-.brand .brand-wordmark{display:block;font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:600;letter-spacing:.075em;color:#7C5C3C;line-height:1.12}
+.brand .brand-wordmark{display:block;font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:600;letter-spacing:.15em;color:#7C5C3C;line-height:1.12}
 .brand .brand-tagline{display:block;font-size:12px;font-weight:500;letter-spacing:-.015em;color:#6D665F;line-height:1.4;white-space:normal}
 @media(max-width:560px){.brand .brand-wordmark{font-size:24px}.brand .brand-tagline{font-size:11px}.brand .brand-copy{gap:3px}}
+
+/* Header emblem only: preserve the original artwork outside the header. */
+.topbar .brand img{clip-path:inset(0 0 28% 0);transform:translateY(6px) scale(1.12);flex-shrink:0}
 </style>
 </head>
 <body>
