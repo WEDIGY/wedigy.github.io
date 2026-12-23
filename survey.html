@@ -272,7 +272,10 @@
   .wedigy-btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
  .ad-layout-split.has-ads{grid-template-columns:minmax(0,1fr) 250px}.ad-layout-split.has-ads .side-ad-rail{display:flex}.wedigy-ad{margin:14px 0;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px;overflow:hidden}.wedigy-ad-label{font-size:11px;color:var(--muted);display:block;margin-bottom:6px}.wedigy-ad img{display:block;width:100%;max-height:220px;object-fit:contain}.side-ad-rail .wedigy-ad img{max-height:280px}@media(max-width:920px){.ad-layout-split.has-ads{grid-template-columns:1fr}.ad-layout-split.has-ads .side-ad-rail{display:none}}
 .regional-ad-section{margin:0 0 18px}.regional-ad-title{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.regional-ad-title h2{font-size:17px}.regional-ad-title span{font-size:11px;color:var(--muted)}.regional-ad-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.regional-ad-grid .wedigy-ad{margin:0}.regional-ad-grid .wedigy-ad img{aspect-ratio:16/9;object-fit:contain}@media(max-width:820px){.regional-ad-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
-</style>
+
+
+.page-top-ad-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}.page-top-ad-grid>div{min-width:0}.page-top-ad-grid .wedigy-ad{margin:0;padding:8px;box-sizing:border-box}.page-top-ad-grid .wedigy-ad img{width:100%;aspect-ratio:4/1;max-height:150px;object-fit:contain;display:block}.page-top-ad-grid .wedigy-ad-label{font-size:11px}@media(max-width:600px){.page-top-ad-grid{gap:8px}.page-top-ad-grid .wedigy-ad{padding:5px}}
+.side-ad-rail{justify-content:flex-start!important;height:auto;align-self:start}.side-ad-rail .wedigy-ad{margin:0!important}.side-ad-rail .wedigy-ad img{max-height:420px;aspect-ratio:2/3;object-fit:contain}@media(max-width:920px){.ad-layout-split.has-ads{grid-template-columns:minmax(0,1fr)}.ad-layout-split.has-ads .side-ad-rail{display:none}}</style>
 </head>
 <body>
 <header>
@@ -290,6 +293,7 @@
 </header>
 
 <div class="container">
+  <div id="topAdRoot"></div>
   <section class="hero">
     <div class="badge-row">
       <span class="pill">1단계: 도·광역시 / 도시 선택 & 선호 진단</span>
@@ -301,7 +305,6 @@
     <p><strong>WEDIGY(웨디지)</strong>는 지역과 24가지 선호 조건, 100점 중요도 배점을 바탕으로 나에게 가장 잘 맞는 웨딩홀 TOP 5와 비교표를 제안합니다.</p>
   </section>
 
-  <div id="topAdRoot"></div>
   <div id="appRoot"></div>
 </div>
 
@@ -448,7 +451,7 @@ const STORAGE_KEY_HALLS = "wedigy_public_halls_v2";
 const STORAGE_KEY_ADS = "wedigy_ads_v1";
 
 function loadState() {
-  return {
+  const defaults = {
     step: 0,
     sidoFilter: "전체",
     sigunguFilter: "전체",
@@ -468,6 +471,18 @@ function loadState() {
     venues: INITIAL_VENUES,
     adminSlots: null
   };
+  try{
+    const nav=performance.getEntriesByType("navigation")[0]?.type;
+    const resume=new URLSearchParams(location.search).get("resume")==="1";
+    if(!resume&&nav!=="back_forward"&&nav!=="reload")return defaults;
+    const saved=JSON.parse(sessionStorage.getItem(STORAGE_KEY)||"null");if(!saved||typeof saved!=="object")return defaults;
+    const restored={...defaults,step:Number.isInteger(saved.step)&&saved.step>=0&&saved.step<=3?saved.step:0,sidoFilter:normalizeSido(saved.sidoFilter),sigunguFilter:String(saved.sigunguFilter||"전체").slice(0,80),preNeeds:{...defaults.preNeeds},weights:{...defaults.weights},answers:{},compareIds:Array.isArray(saved.compareIds)?saved.compareIds.filter(x=>typeof x==="string").slice(0,3):[]};
+    for(const k of Object.keys(defaults.preNeeds)){const v=saved.preNeeds?.[k];if((typeof v==="string"&&v.length<100)||(typeof v==="number"&&Number.isFinite(v)&&v>=0)||v===null)restored.preNeeds[k]=v;}
+    for(const k of Object.keys(defaults.weights)){const v=saved.weights?.[k];if(Number.isFinite(v)&&v>=0&&v<=100)restored.weights[k]=v;}
+    for(const q of QUESTIONS){const n=saved.answers?.[q.id];if(Number.isInteger(n)&&n>=0&&n<q.opts.length)restored.answers[q.id]=n;}
+    if(restored.step===3&&Object.keys(restored.answers).length!==QUESTIONS.length)restored.step=2;
+    return restored;
+  }catch{return defaults;}
 }
 
 let state = loadState();
@@ -518,21 +533,8 @@ async function syncFromRealtimeDB() {
       } catch (e) {}
     }
 
-    const dbAds = adsSnap.val();
-    if (Array.isArray(dbAds) && dbAds.length) {
-      state.adminSlots = dbAds;
-      try {
-        localStorage.setItem(STORAGE_KEY_ADS, JSON.stringify(dbAds));
-      } catch (e) {}
-    } else if (dbAds && typeof dbAds === "object") {
-      const adArr = Object.values(dbAds);
-      if (adArr.length) {
-        state.adminSlots = adArr;
-        try {
-          localStorage.setItem(STORAGE_KEY_ADS, JSON.stringify(adArr));
-        } catch (e) {}
-      }
-    }
+    state.adminSlots=WedigyAds.rows(adsSnap.val());
+    try{localStorage.setItem(STORAGE_KEY_ADS,JSON.stringify(state.adminSlots));}catch{}
 
     render();
   } catch (e) {
@@ -541,7 +543,7 @@ async function syncFromRealtimeDB() {
 }
 
 function saveState() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({...state,venues:[],adminSlots:null})); } catch (e) {}
+  try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({...state,venues:[],adminSlots:null})); } catch (e) {}
 }
 
 function getSdmCostManwon() {
@@ -832,7 +834,8 @@ function render() {
   syncFromAdminStorage();
   const topAdRoot = document.getElementById("topAdRoot");
   const root = document.getElementById("appRoot");
-  if (topAdRoot) topAdRoot.innerHTML = "";
+  const pageAdTarget=window.WedigyAds?.pageTarget("survey",state.sidoFilter,state.sigunguFilter);
+  if (topAdRoot) topAdRoot.innerHTML = window.WedigyAds?.renderPage(state.adminSlots,pageAdTarget,"top")||"";
 
   const steps = ["1. 지역·선호 진단", "2. 중요도 배점(100점)", "3. 웨딩홀 취향 설문(24문항)", "4. TOP 5 & 비교"];
   const stepperHtml = `<div class="stepper">${steps.map((label, idx) => `<div class="${idx === state.step ? "step-item active" : (idx < state.step ? "step-item done" : "step-item")}">${label}</div>`).join("")}</div>`;
@@ -844,7 +847,7 @@ function render() {
   if (state.step === 3) bodyHtml = renderStepResults();
 
   const regionalAds = state.step===3 && state.sidoFilter!=="전체" && window.WedigyAds ? window.WedigyAds.renderRegional(state.adminSlots,state.sidoFilter,state.sigunguFilter) : "";
-  const sideAdHtml = [4,5,6,7,8].map(i=>renderAdSlot(i,"side-banner")).join("");
+  const sideAdHtml = window.WedigyAds?.renderPage(state.adminSlots,pageAdTarget,"side")||"";
   const sideAdCol = sideAdHtml ? `<aside class="side-ad-rail">${sideAdHtml}</aside>` : "";
   const bottomMidAd = `
   <div class="card" style="padding:18px;background:linear-gradient(135deg,#2a2123 0%,#1c1618 100%);color:#fff;border:1px solid rgba(182,149,108,0.45);position:relative;">
@@ -1032,7 +1035,7 @@ function renderStepSurvey() {
         const selected = state.answers[q.id];
         return `<div class="q-card"><div class="q-meta">${catObj.name} · 문항 ${q.id}</div><p class="q-title">${q.q}</p><div class="opt-grid">${q.opts.map((opt, idx) => `<button class="opt-btn ${selected === idx ? "selected" : ""}" onclick="setAnswer(${q.id}, ${idx})">${opt}</button>`).join("")}</div></div>`;
       }).join("")}
-      <div class="actions-row"><button class="btn" onclick="goStep(1)">← 중요도 수정</button><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="fillSampleAnswers()">샘플 응답 채우기</button><button class="btn primary" onclick="goStep(3)">추천 결과 보기 →</button></div></div>
+      <div class="actions-row"><button class="btn" onclick="goStep(1)">← 중요도 수정</button><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="fillSampleAnswers()">샘플 응답 채우기</button><button class="btn primary" onclick="goStep(3)">설문 결과 보기 →</button></div></div>
     </div>
   `;
 }
@@ -1079,7 +1082,7 @@ function renderStepResults() {
               ${CATEGORIES.map(c => `<div class="sub-box"><small>${c.name} 적합도</small><b>${item.fitScores[c.key]}점</b></div>`).join("")}
             </div>
             <div class="reason-box"><strong>선호 조건 분석:</strong> ${eHtml(buildReasonText(item))}</div>
-            <a class="btn sm" href="hall.html?id=${encodeURIComponent(item.id)}&amp;region=${encodeURIComponent(getVenueSido(item))}&amp;name=${encodeURIComponent(item.name)}&amp;hall=${encodeURIComponent(item.hallName)}">상세 정보·후기 보기</a>
+            <a class="btn sm" href="hall.html?id=${encodeURIComponent(item.id)}&amp;region=${encodeURIComponent(getVenueSido(item))}&amp;name=${encodeURIComponent(item.name)}&amp;hall=${encodeURIComponent(item.hallName)}&amp;from=survey" onclick="saveState()">상세 정보·후기 보기</a>
           </div>
           ${idx === 0 ? renderAdSlot("slot-result-infeed-1", "tier-infeed") : ""}${idx === 2 ? renderAdSlot("slot-result-infeed-2", "tier-infeed") : ""}
         `;
