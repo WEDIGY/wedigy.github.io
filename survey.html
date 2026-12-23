@@ -58,6 +58,7 @@
   .brand strong { font-size: 20px; letter-spacing: -0.3px; color: var(--accent); }
   .brand span { font-size: 12px; color: var(--muted); }
   .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .nav-actions .nav-home { background:#F6EFE7; border:1px solid #E8DED0; color:#6F563B; }
 
   .btn {
     border: 1px solid var(--line); background: var(--surface);
@@ -285,10 +286,10 @@
       <strong style="font-family:Georgia,'Times New Roman',serif;font-size:21px;font-weight:700;letter-spacing:0.06em;color:#9A7B56;">WEDIGY</strong>
       <span>쉬운 웨딩 견적 큐레이션 · 내 취향에 딱 맞는 웨딩홀 매칭</span>
     </div>
-    <div class="nav-actions">
-      <a class="btn sm" href="index.html">홈</a><button class="btn sm active" id="tabUserBtn" onclick="window.goHome()">웨딩홀 설문</button><a class="btn sm" href="venues.html">전국 웨딩홀</a><a class="btn sm" href="prices.html">지역별 가격</a>
-      <a class="btn sm" href="admin.html">관리자</a>
-    </div>
+    <nav class="nav-actions" aria-label="주 메뉴">
+      <a class="btn sm nav-home" href="index.html">홈</a><button class="btn sm active" id="tabUserBtn" onclick="window.goHome()">웨딩홀 설문</button><a class="btn sm" href="venues.html">전국 웨딩홀</a><a class="btn sm" href="prices.html">지역별 가격</a>
+      <a class="btn sm" href="community.html">커뮤니티</a><a class="btn sm" href="submit.html">정보 제보</a>
+    </nav>
   </div>
 </header>
 
@@ -1142,6 +1143,7 @@ syncFromRealtimeDB();
     <button type="button" onclick="openWedigyInfoModal('terms')">이용약관</button>
     <button type="button" onclick="openWedigyInfoModal('privacy')">개인정보처리방침</button>
     <a href="submit.html">정보 제보</a>
+    <a href="admin.html">관리자</a>
   </div>
 </footer>
 
