@@ -290,10 +290,10 @@
 <body>
 <header>
   <div class="topbar">
-    <div class="brand" role="button" tabindex="0" onclick="window.goHome(); return false;" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.goHome();}" style="display:inline-flex;align-items:center;gap:10px;cursor:pointer;">
+    <a class="brand" href="index.html" aria-label="웨디지 홈" style="display:inline-flex;align-items:center;gap:10px;cursor:pointer;text-decoration:none;">
       <img src="./logo.png" alt="" style="height:52px;width:52px;object-fit:contain;" />
       <div class="brand-copy"><strong class="brand-wordmark">WEDIGY</strong><span class="brand-tagline">데이터로 비교하고, 취향으로 선택하다</span></div>
-    </div>
+    </a>
     <nav class="nav-actions" aria-label="주 메뉴">
       <a class="btn sm nav-home" href="index.html">홈</a><button class="btn sm active" id="tabUserBtn" onclick="window.goHome()">웨딩홀 설문</button><a class="btn sm" href="venues.html">전국 웨딩홀</a><a class="btn sm" href="prices.html">지역별 가격</a>
       <a class="btn sm" href="community.html">커뮤니티</a><a class="btn sm" href="submit.html">정보 제보</a>
