@@ -2,8 +2,9 @@
   'use strict';
   const P=window.WedigyPortal,S=window.WedigySchema,el=id=>document.getElementById(id);
   const esc=S.esc, fmt=n=>Math.round(n).toLocaleString('ko-KR');
-  let adSlots=[],adTarget=null,adRoot=null;
+  let adSlots=[],adTarget=null,adRoot=null,venueAdTarget=null;
   function showRegionalAds(sido,city){adTarget={sido,city};if(!adRoot){const anchor=el('region-stats')?.parentElement||el('hall-reviews');if(!anchor)return;adRoot=document.createElement('div');adRoot.id='regional-ad-root';anchor.insertAdjacentElement('afterend',adRoot);}adRoot.innerHTML=window.WedigyAds?window.WedigyAds.renderRegional(adSlots,sido,city):'';}
+  function showVenueAd(v){venueAdTarget=v;const root=el('venue-promo-root');if(root)root.innerHTML=window.WedigyAds?window.WedigyAds.renderVenue(adSlots,window.WedigyAds.venueTarget(v)):'';}
   async function ensureAds(){if(window.WedigyAds)return;await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='wedigy-ads.js';script.onload=resolve;script.onerror=reject;document.head.append(script);});}
   const rent=v=>{const n=S.rent(v);return n===null?'미확인':n===0?'0원 표기·조건 문의':fmt(n)+'만 원';};
   const meal=v=>{const n=S.mealPrice(v);return n===null?'미확인':fmt(n)+'원';};
@@ -26,11 +27,11 @@
     const fields=[['대관료',rent(v),provenance('rentalFee')],['성인 1인 식대',meal(v),provenance('mealPriceAdult')],['홀 분위기',known(v.interiorStyle),''],['식사 형태',known(v.foodType),''],['최소보증인원',known(S.guarantee(v),'명'),''],['주차대수',known(v.parkingSpaces,'대'),''],['음식 평가 (5점 만점)',known(v.foodScore),''],['교통 평가 (5점 만점)',known(v.transitLevel),''],['확인일',known(v.lastVerified),'']];
     el('hall-detail').innerHTML='<div class="detail-grid">'+fields.map(([k,val,source])=>'<div><small>'+esc(k)+'</small><b>'+val+'</b>'+source+'</div>').join('')+'</div><p class="notice">가격은 등록된 참고값이며 최종 계약 가격이 아닙니다. 미확인 값과 비공개 견적은 공개하지 않습니다. <a href="'+esc(E.consumerInfo)+'" target="_blank" rel="noopener noreferrer">한국소비자원 공개 가격 안내</a> (참고 자료)</p>';
     const reviews=E.reviews(v,P.regionName(v.sido));const reviewsRoot=el('hall-reviews');
-    reviewsRoot.hidden=false;showRegionalAds(P.regionName(v.sido),v.sigungu);
+    reviewsRoot.hidden=false;showVenueAd(v);
     const link=(url,title,sub)=>'<a class="review-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(title)+'<small>'+esc(sub)+'</small></a>';
     reviewsRoot.innerHTML='<h2>웨딩홀 이용 후기</h2><p class="muted">업체 전체에 관한 후기일 수 있으며, 개별 홀과 예식일이 같은지 확인해 주세요.</p><div class="review-list">'+reviews.map(r=>link(r.url,r.title,'운영자가 제공한 블로그 링크')).join('')+link(E.reviewSearch(v,P.regionName(v.sido)),'네이버 블로그 후기 찾아보기','검색 결과로 연결 · 웨디지가 검증한 후기 아님')+'</div><p class="source-note">블로그 후기는 현재 표시된 가격의 출처나 보증이 아닙니다.</p>';
   }
-  async function loadAds(){if(!document.body.dataset.region&&!el('hall-detail')&&!document.querySelector('[data-ad-slot]'))return;try{await ensureAds();adSlots=await window.WedigyAds.load();for(const target of document.querySelectorAll('[data-ad-slot]')){if(el('hall-detail'))continue;target.innerHTML=window.WedigyAds.render(adSlots,Number(target.dataset.adSlot));}if(adTarget)showRegionalAds(adTarget.sido,adTarget.city);}catch(e){/* ads never block data */}}
+  async function loadAds(){if(!document.body.dataset.region&&!el('hall-detail')&&!document.querySelector('[data-ad-slot]'))return;try{await ensureAds();adSlots=await window.WedigyAds.load();for(const target of document.querySelectorAll('[data-ad-slot]')){if(el('hall-detail'))continue;target.innerHTML=window.WedigyAds.render(adSlots,Number(target.dataset.adSlot));}if(adTarget)showRegionalAds(adTarget.sido,adTarget.city);if(venueAdTarget)showVenueAd(venueAdTarget);}catch(e){/* ads never block data */}}
   loadAds();
   async function boot(){try{const rows=await P.load();if(el('home-summary'))el('home-summary').innerHTML=metrics(P.stats(rows));if(el('region-counts'))for(const n of el('region-counts').querySelectorAll('[data-region-count]'))n.textContent=P.byRegion(rows,n.dataset.regionCount).length+'개';if(el('hall-list'))setupList(rows);if(el('price-rows'))setupPrices(rows);if(el('hall-detail'))setupDetail(rows);}catch(e){for(const id of ['home-summary','hall-list','price-summary','region-stats','hall-detail']){const n=el(id);if(n)n.textContent='데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.';}if(el('list-status'))el('list-status').textContent='연결 실패';if(el('price-rows'))el('price-rows').innerHTML='<tr><td colspan="6">데이터 연결 실패 · 새로고침해 주세요.</td></tr>';}}
   boot();
