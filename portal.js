@@ -21,11 +21,23 @@
   }
   function metrics(m){return '<div class="metric"><small>등록된 개별 홀</small><b>'+fmt(m.count)+'개</b></div><div class="metric"><small>평균 대관료 · '+m.rentalN+'개 기준</small><b>'+(m.rental===null?'미확인':fmt(m.rental)+'만 원')+'</b></div><div class="metric"><small>평균 성인 식대 · '+m.mealN+'개 기준</small><b>'+(m.meal===null?'미확인':fmt(m.meal)+'원')+'</b></div>';}
   function setupPrices(rows){el('price-summary').innerHTML=metrics(P.stats(rows));const body=el('price-rows');body.innerHTML=P.regions.map(r=>{const m=P.stats(P.byRegion(rows,r[1]));return '<tr><td><a href="region-'+r[0]+'.html">'+r[1]+'</a></td><td>'+m.count+'</td><td>'+(m.rental===null?'미확인':fmt(m.rental)+'만 원')+'</td><td>'+m.rentalN+'</td><td>'+(m.meal===null?'미확인':fmt(m.meal)+'원')+'</td><td>'+m.mealN+'</td></tr>';}).join('');}
-  function setupDetail(rows){const q=new URLSearchParams(location.search),id=q.get('id'),region=q.get('region'),name=q.get('name'),hall=q.get('hall');if(q.get('from')==='survey'){const intro=el('hall-title')?.closest('.page-intro');if(intro){const back=document.createElement('a');back.className='btn';back.href='survey.html?resume=1';back.textContent='← 내 설문 TOP 5로 돌아가기';intro.append(back);}}const v=rows.find(x=>x.id===id&&x.name===name&&x.hallName===hall&&P.regionName(x.sido)===region);if(!v){el('hall-detail').textContent='해당 홀을 찾을 수 없습니다. 지역별 목록에서 다시 확인해 주세요.';return;} el('hall-title').textContent=v.name+' · '+v.hallName;document.title=v.name+' '+v.hallName+' | 웨디지';el('hall-location').textContent=[P.regionName(v.sido),v.sigungu,v.address].filter(Boolean).join(' ');
+  function hallLocation(v){
+    const tidy=x=>String(x??'').trim().replace(/\s+/g,' ');
+    const starts=(s,p)=>Boolean(p)&&(s===p||s.startsWith(p+' '));
+    const region=tidy(P.regionName(v.sido)), city=tidy(v.sigungu),address=tidy(v.address);
+    const locality=starts(city,region)?city:[region,city].filter(Boolean).join(' ');
+    if(!address)return locality;
+    if(!locality||starts(address,locality))return address;
+    // An address often already contains the region and district. Do not concatenate them twice.
+    if(region&&P.regionName(address.split(' ')[0])===region)return address.includes(' ')?address:locality;
+    if(starts(address,city))return [starts(city,region)?'':region,address].filter(Boolean).join(' ');
+    return [locality,address].filter(Boolean).join(' ');
+  }
+  function setupDetail(rows){const q=new URLSearchParams(location.search),id=q.get('id'),region=q.get('region'),name=q.get('name'),hall=q.get('hall');if(q.get('from')==='survey'){const intro=el('hall-title')?.closest('.page-intro');if(intro){const back=document.createElement('a');back.className='btn';back.href='survey.html?resume=1';back.textContent='← 내 설문 TOP 5로 돌아가기';intro.append(back);}}const v=rows.find(x=>x.id===id&&x.name===name&&x.hallName===hall&&P.regionName(x.sido)===region);if(!v){el('hall-detail').textContent='해당 홀을 찾을 수 없습니다. 지역별 목록에서 다시 확인해 주세요.';return;} el('hall-title').textContent=v.name+' · '+v.hallName;document.title=v.name+' '+v.hallName+' | 웨디지';el('hall-location').textContent=hallLocation(v);
     const E=window.WedigyEditorial,src=E.sources(v),knownSource=key=>{const field=src[key];if(!field||!['한국소비자원 공개가격','실제 상담 견적','사용자 제보 검수 완료','업체 공식 가격'].includes(field.label))return '출처 확인 중';return esc(field.label)+(field.date?' · '+esc(field.date):'');};
     const provenance=key=>'<span class="provenance">'+(v.publicationHold?'비공개 견적':knownSource(key))+'</span>';
     const fields=[['대관료',rent(v),provenance('rentalFee')],['성인 1인 식대',meal(v),provenance('mealPriceAdult')],['홀 분위기',known(v.interiorStyle),''],['식사 형태',known(v.foodType),''],['최소보증인원',known(S.guarantee(v),'명'),''],['주차대수',known(v.parkingSpaces,'대'),''],['음식 평가 (5점 만점)',known(v.foodScore),''],['교통 평가 (5점 만점)',known(v.transitLevel),''],['확인일',known(v.lastVerified),'']];
-    el('hall-detail').innerHTML=(S.photoGallery?.(v)||'')+'<div class="detail-grid">'+fields.map(([k,val,source])=>'<div><small>'+esc(k)+'</small><b>'+val+'</b>'+source+'</div>').join('')+'</div><p class="notice">가격은 등록된 참고값이며 최종 계약 가격이 아닙니다. 미확인 값과 비공개 견적은 공개하지 않습니다. <a href="'+esc(E.consumerInfo)+'" target="_blank" rel="noopener noreferrer">한국소비자원 공개 가격 안내</a> (참고 자료)</p>';
+    el('hall-detail').innerHTML=(S.photoGallery?.(v)||'')+'<div class="detail-grid">'+fields.map(([k,val,source])=>'<div><small>'+esc(k)+'</small><b>'+val+'</b>'+source+'</div>').join('')+'</div><p class="notice" style="margin:16px 0 0">가격은 등록된 참고값이며 최종 계약 가격이 아닙니다. 미확인 값과 비공개 견적은 공개하지 않습니다. <a href="'+esc(E.consumerInfo)+'" target="_blank" rel="noopener noreferrer">한국소비자원 공개 가격 안내</a> (참고 자료)</p>';
     const reviews=E.reviews(v,P.regionName(v.sido));const reviewsRoot=el('hall-reviews');
     reviewsRoot.hidden=false;showVenueAd(v);
     const link=(url,title,sub)=>'<a class="review-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(title)+'<small>'+esc(sub)+'</small></a>';
