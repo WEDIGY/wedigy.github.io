@@ -274,6 +274,7 @@
     font-size: 12.5px; font-weight: 700; cursor: pointer; color: var(--ink);
   }
   .wedigy-btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+ .ad-layout-split.has-ads{grid-template-columns:minmax(0,1fr) 250px}.ad-layout-split.has-ads .side-ad-rail{display:flex}.wedigy-ad{margin:14px 0;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px;overflow:hidden}.wedigy-ad-label{font-size:11px;color:var(--muted);display:block;margin-bottom:6px}.wedigy-ad img{display:block;width:100%;max-height:220px;object-fit:contain}.side-ad-rail .wedigy-ad img{max-height:280px}@media(max-width:920px){.ad-layout-split.has-ads{grid-template-columns:1fr}.ad-layout-split.has-ads .side-ad-rail{display:none}}
 </style>
 </head>
 <body>
@@ -311,7 +312,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="./firebase-config.js"></script>
-<script src="./wedigy-schema.js"></script>
+<script src="./wedigy-schema.js"></script><script src="./wedigy-ads.js"></script>
 
 <script>
 const DEFAULT_SDM_EXTRA_COST_MANWON = 390; // 스드메·필수 부대비용 기본 기준(만원)
@@ -561,8 +562,8 @@ function updateBudgetHintText() {
     : `현재 기준: 예산 제한 없음 (스드메 ${sdm.toLocaleString()}만 원 기준)`;
 }
 
-function renderAdSlot() {
-  return "";
+function renderAdSlot(id,tier) {
+  return state.step === 3 && window.WedigyAds ? window.WedigyAds.render(state.adminSlots,id,tier) : "";
 }
 
 function goHome() {
@@ -834,7 +835,7 @@ function render() {
   syncFromAdminStorage();
   const topAdRoot = document.getElementById("topAdRoot");
   const root = document.getElementById("appRoot");
-  if (topAdRoot) topAdRoot.innerHTML = renderAdSlot("slot-top-banner", "tier-leaderboard");
+  if (topAdRoot) topAdRoot.innerHTML = "";
 
   const steps = ["1. 지역·선호 진단", "2. 중요도 배점(100점)", "3. 맞춤 설문(24문항)", "4. TOP 5 & 비교"];
   const stepperHtml = `<div class="stepper">${steps.map((label, idx) => `<div class="${idx === state.step ? "step-item active" : (idx < state.step ? "step-item done" : "step-item")}">${label}</div>`).join("")}</div>`;
@@ -845,13 +846,14 @@ function render() {
   if (state.step === 2) bodyHtml = renderStepSurvey();
   if (state.step === 3) bodyHtml = renderStepResults();
 
-  const sideAdCol = `<aside class="side-ad-rail">${renderAdSlot("slot-side-skyscraper", "tier-skyscraper")}${renderAdSlot("slot-side-square-1", "tier-square")}${renderAdSlot("slot-side-square-2", "tier-square")}${renderAdSlot("slot-side-square-3", "tier-square")}${renderAdSlot("slot-side-tall-bottom", "tier-skyscraper")}</aside>`;
+  const sideAdHtml = [4,5,6,7,8].map(i=>renderAdSlot(i,"side-banner")).join("");
+  const sideAdCol = sideAdHtml ? `<aside class="side-ad-rail">${sideAdHtml}</aside>` : "";
   const bottomMidAd = `
   <div class="card" style="padding:18px;background:linear-gradient(135deg,#2a2123 0%,#1c1618 100%);color:#fff;border:1px solid rgba(182,149,108,0.45);position:relative;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
       <div>
         <strong style="font-size:16px;color:#f5e6d3;display:block;margin-bottom:4px;">WEDIGY · 광고 및 제휴 문의</strong>
-        <span style="font-size:12.5px;color:#d6cbc2;">배너 광고·입점 제휴 문의: <a href="submit.html">정보 제보</a></span>
+        <span style="font-size:12.5px;color:#d6cbc2;">배너 광고·입점 제휴는 오픈채팅에서 직접 상담합니다.</span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         <a href="https://open.kakao.com/o/sApnNP1i" target="_blank" rel="noopener noreferrer" style="background:#FEE500;color:#191919;font-weight:700;font-size:13px;padding:8px 12px;border-radius:8px;text-decoration:none;">카카오톡 오픈채팅 문의 →</a>
@@ -860,7 +862,7 @@ function render() {
     </div>
   </div>
 `;
-  root.innerHTML = stepperHtml + `<div class="ad-layout-split"><div>${bodyHtml}${bottomMidAd}</div>${sideAdCol}</div>`;
+  root.innerHTML = stepperHtml + `<div class="ad-layout-split ${sideAdHtml ? "has-ads" : ""}"><div>${bodyHtml}${state.step===3 ? bottomMidAd : ""}</div>${sideAdCol}</div>`;
 }
 
 function renderStepPreNeeds() {
@@ -1079,6 +1081,7 @@ function renderStepResults() {
               ${CATEGORIES.map(c => `<div class="sub-box"><small>${c.name} 적합도</small><b>${item.fitScores[c.key]}점</b></div>`).join("")}
             </div>
             <div class="reason-box"><strong>추천 분석:</strong> ${eHtml(buildReasonText(item))}</div>
+            <a class="btn sm" href="hall.html?id=${encodeURIComponent(item.id)}&amp;region=${encodeURIComponent(getVenueSido(item))}&amp;name=${encodeURIComponent(item.name)}&amp;hall=${encodeURIComponent(item.hallName)}">상세 정보·후기 보기</a>
           </div>
           ${idx === 0 ? renderAdSlot("slot-result-infeed-1", "tier-infeed") : ""}${idx === 2 ? renderAdSlot("slot-result-infeed-2", "tier-infeed") : ""}
         `;
