@@ -33,11 +33,28 @@
     if(starts(address,city))return [starts(city,region)?'':region,address].filter(Boolean).join(' ');
     return [locality,address].filter(Boolean).join(' ');
   }
+  function ratingValue(value){
+    const n=S.num(value,1,5);
+    if(n===null)return '미확인';
+    const pct=n/5*100;
+    return '<span aria-hidden="true" style="display:inline-block;position:relative;line-height:1.3;white-space:nowrap;color:#c8beb3;font-size:18px;letter-spacing:1px">★★★★★<span style="position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;width:'+pct+'%;color:#8f4a58">★★★★★</span></span><span style="display:block">'+esc(n)+' / 5점</span>';
+  }
+  function criteriaTable(caption,headers,rows){
+    const cell='padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere';
+    return '<table style="width:100%;border-collapse:collapse;font-size:13px;line-height:1.6;margin:0 0 12px"><caption style="text-align:left;font-weight:700;color:var(--ink);padding:10px 0 6px;font-size:14px">'+esc(caption)+'</caption><thead><tr>'+headers.map(h=>'<th scope="col" style="'+cell+';background:var(--surface-2)">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((v,i)=>i===0?'<th scope="row" style="'+cell+'">'+esc(v)+'</th>':'<td style="'+cell+'">'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+  }
+  function ratingCriteria(){
+    return '<section style="grid-column:1/-1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fffdfb"><details><summary style="cursor:pointer;font-weight:700;color:var(--accent);font-size:14px;padding:4px 0">웨디지 평가 산정 기준 보기</summary>'+
+      criteriaTable('음식 평가 기준',['점수','산정 기준'],[['5점','복수의 직접적인 긍정 식사 후기'],['4점','한 출처의 직접적인 긍정 식사 후기'],['3점','후기 혼재 또는 정보 부족'],['2점','반복적인 부정 식사 후기'],['1점','심각한 식사 관련 불만']])+
+      '<p class="muted" style="margin:0 0 8px">실제 하객·시식 후기를 참고하며 광고성 후기, 호텔 조식 및 전언은 제외합니다.</p>'+
+      criteriaTable('교통 평가 기준 (대중교통 60% · 차량 40%)',['점수','역·정류장 도보','IC·전용도로 차량 이동'],[['5점','10분 이내','15분 이내'],['4점','15분 이내','20분 이내'],['3점','20분 이내','30분 이내'],['2점','30분 이내','40분 이내'],['1점','30분 초과','40분 초과']])+
+      '<p class="muted" style="margin:0 0 8px">각 구간은 가장 짧은 해당 시간대의 점수를 적용하며, 대중교통 점수 × 60% + 차량 점수 × 40%를 반영합니다. 확인되지 않은 정보에는 잠정 3점이 부여될 수 있습니다. 현재 표시 점수만으로 잠정 평가 여부를 구분할 수 없는 경우가 있습니다.</p></details><p class="source-note" style="margin:8px 0 0">웨디지 자체 검수 기준이며 한국소비자원의 공식 평가 점수가 아닙니다.</p></section>';
+  }
   function setupDetail(rows){const q=new URLSearchParams(location.search),id=q.get('id'),region=q.get('region'),name=q.get('name'),hall=q.get('hall');if(q.get('from')==='survey'){const intro=el('hall-title')?.closest('.page-intro');if(intro){const back=document.createElement('a');back.className='btn';back.href='survey.html?resume=1';back.textContent='← 내 설문 TOP 5로 돌아가기';intro.append(back);}}const v=rows.find(x=>x.id===id&&x.name===name&&x.hallName===hall&&P.regionName(x.sido)===region);if(!v){el('hall-detail').textContent='해당 홀을 찾을 수 없습니다. 지역별 목록에서 다시 확인해 주세요.';return;} el('hall-title').textContent=v.name+' · '+v.hallName;document.title=v.name+' '+v.hallName+' | 웨디지';el('hall-location').textContent=hallLocation(v);
     const E=window.WedigyEditorial,src=E.sources(v),knownSource=key=>{const field=src[key];if(!field||!['한국소비자원 공개가격','실제 상담 견적','사용자 제보 검수 완료','업체 공식 가격'].includes(field.label))return '출처 확인 중';return esc(field.label)+(field.date?' · '+esc(field.date):'');};
     const provenance=key=>'<span class="provenance">'+(v.publicationHold?'비공개 견적':knownSource(key))+'</span>';
-    const fields=[['대관료',rent(v),provenance('rentalFee')],['성인 1인 식대',meal(v),provenance('mealPriceAdult')],['홀 분위기',known(v.interiorStyle),''],['식사 형태',known(v.foodType),''],['최소보증인원',known(S.guarantee(v),'명'),''],['주차대수',known(v.parkingSpaces,'대'),''],['음식 평가 (5점 만점)',known(v.foodScore),''],['교통 평가 (5점 만점)',known(v.transitLevel),''],['확인일',known(v.lastVerified),'']];
-    el('hall-detail').innerHTML=(S.photoGallery?.(v)||'')+'<div class="detail-grid">'+fields.map(([k,val,source])=>'<div><small>'+esc(k)+'</small><b>'+val+'</b>'+source+'</div>').join('')+'</div><p class="notice" style="margin:16px 0 0">가격은 등록된 참고값이며 최종 계약 가격이 아닙니다. 미확인 값과 비공개 견적은 공개하지 않습니다. <a href="'+esc(E.consumerInfo)+'" target="_blank" rel="noopener noreferrer">한국소비자원 공개 가격 안내</a> (참고 자료)</p>';
+    const fields=[['대관료',rent(v),provenance('rentalFee')],['성인 1인 식대',meal(v),provenance('mealPriceAdult')],['홀 분위기',known(v.interiorStyle),''],['식사 형태',known(v.foodType),''],['최소보증인원',known(S.guarantee(v),'명'),''],['주차대수',known(v.parkingSpaces,'대'),''],['음식 평가 (5점 만점)',ratingValue(v.foodScore),'<span class="provenance">하객 식사 및 시식 후기 기반</span>'],['교통 평가 (5점 만점)',ratingValue(v.transitLevel),'<span class="provenance">대중교통 60% · 차량 접근성 40%</span>'],['확인일',known(v.lastVerified),'']];
+    el('hall-detail').innerHTML=(S.photoGallery?.(v)||'')+'<div class="detail-grid">'+fields.map(([k,val,source],i)=>'<div><small>'+esc(k)+'</small><b>'+val+'</b>'+source+'</div>'+(i===7?ratingCriteria():'')).join('')+'</div><p class="notice" style="margin:16px 0 0">가격은 등록된 참고값이며 최종 계약 가격이 아닙니다. 미확인 값과 비공개 견적은 공개하지 않습니다. <a href="'+esc(E.consumerInfo)+'" target="_blank" rel="noopener noreferrer">한국소비자원 공개 가격 안내</a> (참고 자료)</p>';
     const reviews=E.reviews(v,P.regionName(v.sido));const reviewsRoot=el('hall-reviews');
     reviewsRoot.hidden=false;showVenueAd(v);
     const link=(url,title,sub)=>'<a class="review-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(title)+'<small>'+esc(sub)+'</small></a>';
