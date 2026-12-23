@@ -135,6 +135,9 @@
   #adminLoginPanel .primary{width:100%;justify-content:center;padding:13px}
   #adminLoginStatus{color:#8f4a58;font-size:13px;min-height:20px}
 
+  #regionalAdCity { display:block; height:166px; overflow-y:auto; padding:5px; margin-top:4px; }
+  #regionalAdCity option { padding:5px 8px; }
+  .regional-ad-city-hint { display:block; margin-top:5px; font-size:12px; font-weight:400; color:#665e57; }
 </style>
 </head>
 <body class="auth-locked">
@@ -276,7 +279,7 @@
     <div class="card" id="regionalAdsCard">
       <div class="card-head"><h2>지역별 유료 광고 관리</h2><span id="regionalAdStatus" class="count-label" role="status">지역을 선택하세요.</span></div>
       <p style="font-size:13px;color:#665e57">시·도 전체 또는 시·군·구를 선택하면 배너 4개를 각각 설정할 수 있습니다. 동일한 지역에서만 노출되며 활성화 및 게시 기간을 기준으로 표시됩니다.</p>
-      <div class="grid-form"><label>시·도<select id="regionalAdSido"><option value="">시·도 선택</option></select></label><label>시·군·구<input id="regionalAdCity" list="regionalAdCities" placeholder="비워두면 시·도 전체" maxlength="40"><datalist id="regionalAdCities"></datalist></label></div>
+      <div class="grid-form"><label>시·도<select id="regionalAdSido"><option value="">시·도 선택</option></select></label><label>시·군·구<select id="regionalAdCity" size="6" disabled aria-describedby="regionalAdCityHint"><option value="">시·도 먼저 선택</option></select><span id="regionalAdCityHint" class="regional-ad-city-hint">마우스 휠 또는 스크롤바로 이동해 선택하세요.</span></label></div>
       <div class="toolbar-row"><button type="button" class="btn" onclick="window.openRegionalAds()">선택 지역 불러오기</button></div>
       <div id="regionalAdSlots"></div>
       <p style="font-size:12px;color:#665e57">광고주 계약금액, 계좌번호, 연락처 등 비공개 결제 정보는 입력하지 마세요. 광고 이미지·이동 링크·기간은 공개 데이터로 저장됩니다.</p>
@@ -1214,7 +1217,24 @@
     if(!sido||!city)return;
     if(sido.options.length===1)for(const name of WedigyAds.REGIONS){const option=document.createElement("option");option.value=name;option.textContent=name;sido.append(option);}
     function invalidate(){regionalAdTarget=null;document.getElementById("saveRegionalAdsBtn").disabled=true;document.getElementById("regionalAdSlots").innerHTML="";document.getElementById("regionalAdStatus").textContent="선택 지역 불러오기를 눌러 주세요.";}
-    sido.onchange=()=>{city.value="";const list=document.getElementById("regionalAdCities");list.replaceChildren();const options=[...new Set(venues.filter(v=>WedigyAds.regionName(v.sido||v.region)===sido.value).map(v=>WedigyAds.cityName(sido.value,v.sigungu)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ko"));for(const name of options){const e=document.createElement("option");e.value=name;list.append(e);}invalidate();};city.oninput=invalidate;
+    sido.onchange=()=>{
+      const selected=sido.value;
+      const all=document.createElement("option");
+      all.value="";all.textContent=selected?selected+" 전체":"시·도 먼저 선택";
+      city.replaceChildren(all);
+      city.disabled=!selected;
+      if(selected){
+        const options=[...new Set([...venues,...regionalAdRows]
+          .filter(v=>WedigyAds.regionName(v.sido||v.region)===selected)
+          .map(v=>WedigyAds.cityName(selected,v.sigungu)).filter(Boolean))]
+          .sort((a,b)=>a.localeCompare(b,"ko"));
+        for(const name of options){const e=document.createElement("option");e.value=name;e.textContent=name;city.append(e);}
+      }
+      city.selectedIndex=0;
+      city.scrollTop=0;
+      invalidate();
+    };
+    city.onchange=invalidate;
   }
   window.openRegionalAds=async function(){
     if(!dbReady||!window.wedigyDb||!isAllowedAdmin(window.wedigyAuth?.currentUser)){alert("관리자 DB 권한 확인 필요");return;}
