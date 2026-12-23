@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="index, follow" />
-<title>맞춤 웨딩홀 추천 | WEDIGY 웨디지</title>
+<title>웨딩홀 설문 | WEDIGY 웨디지</title>
 <meta name="description" content="복잡한 웨딩 견적은 덜고, 내 취향과 조건만 남긴 쉬운 웨딩홀 비교 및 견적 큐레이션 서비스 WEDIGY(웨디지)입니다." />
 <meta property="og:title" content="WEDIGY | 웨디지 — 쉬운 웨딩 견적 큐레이션" />
 <meta property="og:description" content="지역별 웨딩홀 실시간 견적 비교부터 24가지 선호 조건 맞춤 TOP 5 추천까지, 나만의 웨딩을 쉽게 설계하세요." />
@@ -283,7 +283,7 @@
       <span>쉬운 웨딩 견적 큐레이션 · 내 취향에 딱 맞는 웨딩홀 매칭</span>
     </div>
     <div class="nav-actions">
-      <a class="btn sm" href="index.html">홈</a><button class="btn sm active" id="tabUserBtn" onclick="window.goHome()">맞춤 추천</button><a class="btn sm" href="venues.html">전국 웨딩홀</a><a class="btn sm" href="prices.html">지역별 가격</a>
+      <a class="btn sm" href="index.html">홈</a><button class="btn sm active" id="tabUserBtn" onclick="window.goHome()">웨딩홀 설문</button><a class="btn sm" href="venues.html">전국 웨딩홀</a><a class="btn sm" href="prices.html">지역별 가격</a>
       <a class="btn sm" href="admin.html">관리자</a>
     </div>
   </div>
@@ -834,7 +834,7 @@ function render() {
   const root = document.getElementById("appRoot");
   if (topAdRoot) topAdRoot.innerHTML = "";
 
-  const steps = ["1. 지역·선호 진단", "2. 중요도 배점(100점)", "3. 맞춤 설문(24문항)", "4. TOP 5 & 비교"];
+  const steps = ["1. 지역·선호 진단", "2. 중요도 배점(100점)", "3. 웨딩홀 취향 설문(24문항)", "4. TOP 5 & 비교"];
   const stepperHtml = `<div class="stepper">${steps.map((label, idx) => `<div class="${idx === state.step ? "step-item active" : (idx < state.step ? "step-item done" : "step-item")}">${label}</div>`).join("")}</div>`;
 
   let bodyHtml = "";
@@ -1017,7 +1017,7 @@ function renderStepSurvey() {
   const visibleQs = state.activeCatTab === "all" ? QUESTIONS : QUESTIONS.filter(q => q.cat === state.activeCatTab);
   return `
     <div class="card">
-      <h2>3단계 · 맞춤 설문 (${answeredCount} / ${QUESTIONS.length} 응답)</h2>
+      <h2>3단계 · 웨딩홀 취향 설문 (${answeredCount} / ${QUESTIONS.length} 응답)</h2>
       <p class="lead">적용 기준: ${eHtml(getPreBudgetSummaryText())}</p>
       <div class="cat-tabs">
         <button class="btn sm ${state.activeCatTab === "all" ? "active" : ""}" onclick="state.activeCatTab='all';render()">전체 (24)</button>
@@ -1078,7 +1078,7 @@ function renderStepResults() {
             <div class="sub-scores">
               ${CATEGORIES.map(c => `<div class="sub-box"><small>${c.name} 적합도</small><b>${item.fitScores[c.key]}점</b></div>`).join("")}
             </div>
-            <div class="reason-box"><strong>추천 분석:</strong> ${eHtml(buildReasonText(item))}</div>
+            <div class="reason-box"><strong>선호 조건 분석:</strong> ${eHtml(buildReasonText(item))}</div>
             <a class="btn sm" href="hall.html?id=${encodeURIComponent(item.id)}&amp;region=${encodeURIComponent(getVenueSido(item))}&amp;name=${encodeURIComponent(item.name)}&amp;hall=${encodeURIComponent(item.hallName)}">상세 정보·후기 보기</a>
           </div>
           ${idx === 0 ? renderAdSlot("slot-result-infeed-1", "tier-infeed") : ""}${idx === 2 ? renderAdSlot("slot-result-infeed-2", "tier-infeed") : ""}
