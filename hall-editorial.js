@@ -6,10 +6,10 @@
   // Operator-supplied public venue-level review URLs. These are not evidence of a specific hall's displayed price.
   const names={
     grand:['그랜드힐스턴호텔','그랜드힐스턴','그랜드힐스턴웨딩홀','그랜드힐스턴호텔웨딩홀'],
-    beautiful:['아름다운웨딩홀','아름다운컨벤션','아름다운컨벤션웨딩홀','아름다운웨딩컨벤션','아름다운웨딩컨벤션홀','아름다운'],
+    beautiful:['아름다운웨딩홀','아름다운컨벤션','아름다운컨벤션웨딩홀','아름다운컨벤션웨딩','아름다운웨딩컨벤션','아름다운웨딩컨벤션홀','아름다운'],
     western:['더웨스턴헤라','더웨스턴헤라웨딩홀','웨스턴헤라','더웨스틴헤라','웨스틴헤라'],
     may:['더메이호텔','더메이호텔웨딩홀','더메이웨딩홀','더메이'],
-    alpensia:['알펜시아','알펜시아웨딩홀','알펜시아컨벤션','알펜시아컨벤션웨딩홀']
+    alpensia:['알펜시아','알펜시아웨딩홀','알펜시아컨벤션','알펜시아컨벤션웨딩홀','알펜시아웨딩컨벤션']
   };
   const make=(aliases,title,id,scope='업체 전체 후기',halls=null)=>({region:'전북특별자치도',city:'전주시',aliases,title,url:'https://blog.naver.com/qhals9164/'+id,scope,halls,author:'뽀밍뿌'});
   const venueReviews=[

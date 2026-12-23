@@ -50,3 +50,6 @@
 /* Approved guide editorial illustrations; isolated from venue imagery */
 .guide-cards .guide-card{padding:0;overflow:hidden;min-width:0}.guide-card-image{display:block;width:100%;height:auto;aspect-ratio:455/256;object-fit:cover;background:var(--surface-2)}.guide-card-copy{display:flex;flex-direction:column;flex:1;padding:18px 20px;min-width:0}.guide-card-copy h3{overflow-wrap:anywhere}.guide-image-note{margin-top:10px}
 @media(max-width:720px){.guide-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.guide-card-copy{padding:12px}.guide-card-copy h3{font-size:15px;line-height:1.45;word-break:keep-all}.guide-card-copy .muted{font-size:12px;line-height:1.5}.guide-card-copy .kicker,.guide-card-copy .guide-more{font-size:12px}}
+
+/* Local venue planning and editorial guidance */
+.regional-editorial>p,.hall-planning>p{margin:10px 0 15px;line-height:1.75}.regional-editorial h3,.hall-planning h3{margin:18px 0 8px;font-size:17px}.regional-editorial li,.hall-planning li{margin:6px 0;line-height:1.65}.regional-editorial ul,.hall-planning ul{padding-left:20px}.regional-guide-actions{justify-content:flex-start;margin-top:16px}.hall-planning[hidden]{display:none}
