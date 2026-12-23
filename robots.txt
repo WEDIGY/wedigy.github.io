@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://wedigy.github.io/sitemap.xml

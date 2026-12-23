@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="index, follow" />
+<title>웨딩홀 설문 | WEDIGY 웨디지</title>
+<meta name="description" content="복잡한 웨딩 견적은 덜고, 내 취향과 조건만 남긴 쉬운 웨딩홀 비교 및 견적 큐레이션 서비스 WEDIGY(웨디지)입니다." />
+<meta property="og:title" content="WEDIGY | 웨디지 — 쉬운 웨딩 견적 큐레이션" />
+<meta property="og:description" content="지역별 웨딩홀 실시간 견적 비교부터 24가지 선호 조건 맞춤 TOP 5 추천까지, 나만의 웨딩을 쉽게 설계하세요." />
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6889709836572488"
+    crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5T87HX76"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<style>
+  :root {
+    --bg: #FDFBF8;
+    --surface: #ffffff;
+    --surface-2: #f5f1ec;
+    --ink: #1c1a18;
+    --muted: #6d665f;
+    --line: #e8e1d9;
+    --accent: #8f4a58;
+    --accent-2: #b6956c;
+    --accent-ink: #ffffff;
+    --accent-soft: #f8eef0;
+    --ok: #1f6f50;
+    --danger: #b91c1c;
+    --radius: 18px;
+    --shadow: 0 12px 36px rgba(42, 34, 28, 0.055);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .container { max-width: 1120px; margin: 0 auto; padding: 0 20px 64px; }
+
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(255, 253, 251, 0.88); backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(214, 202, 189, 0.65);
+  }
+  .topbar {
+    max-width: 1120px; margin: 0 auto; padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: baseline; gap: 10px; cursor: pointer; }
+  .brand strong { font-size: 20px; letter-spacing: -0.3px; color: var(--accent); }
+  .brand span { font-size: 12px; color: var(--muted); }
+  .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .nav-actions .nav-home { background:#F6EFE7; border:1px solid #E8DED0; color:#6F563B; }
+
+  .btn {
+    border: 1px solid var(--line); background: var(--surface);
+    padding: 9px 15px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    transition: all .15s ease; text-decoration: none; display: inline-flex; align-items: center;
+  }
+  .btn:hover { border-color: #c9c0b5; background: var(--surface-2); }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn.primary:hover { filter: brightness(0.95); }
+  .btn.primary:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  .btn.sm { padding: 6px 12px; font-size: 12px; }
+
+  .hero {
+    margin: 24px 0 20px; padding: 32px 30px;
+    background:
+      radial-gradient(circle at 92% 18%, rgba(182, 149, 108, 0.12) 0%, transparent 45%),
+      linear-gradient(135deg, #ffffff 0%, #fcf8f5 55%, #f9f1f3 100%);
+    border: 1px solid #e5dcd2; border-radius: var(--radius);
+    box-shadow: 0 14px 40px rgba(45, 36, 30, 0.06);
+    position: relative;
+  }
+  .hero::after {
+    content: ""; position: absolute; inset: 6px;
+    border: 1px solid rgba(182, 149, 108, 0.22); border-radius: 13px; pointer-events: none;
+  }
+  .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .pill {
+    font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .pill.neutral { background: var(--surface-2); color: var(--muted); }
+  .hero h1 { margin: 0 0 8px; font-size: clamp(22px, 3.6vw, 32px); letter-spacing: -0.5px; }
+  .hero p { margin: 0; color: var(--muted); font-size: 14px; max-width: 780px; }
+
+  .stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
+  .step-item {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 12px; font-size: 13px; color: var(--muted); font-weight: 600; text-align: center;
+  }
+  .step-item.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .step-item.done { color: var(--ink); background: #fcfbfa; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 24px; box-shadow: var(--shadow); margin-bottom: 18px;
+  }
+  .card h2 { margin: 0 0 6px; font-size: 20px; }
+  .lead { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--ink); }
+  .field label small { font-weight: 400; color: var(--muted); margin-left: 6px; }
+  .filter-sub { display: inline-block; margin-left: 6px; font-size: 12px; font-weight: 500; color: var(--muted); }
+
+  .pill-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+  .choice-chip {
+    border: 1px solid var(--line); background: #fcfbfa; padding: 10px 14px;
+    border-radius: 12px; font-size: 13px; font-weight: 600; transition: all .15s ease;
+  }
+  .choice-chip:hover { border-color: #c9c0b5; }
+  .choice-chip.selected {
+    border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700;
+  }
+  .budget-custom-wrap {
+    margin-top: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px;
+  }
+  .budget-custom-wrap input {
+    width: 180px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 10px;
+    background: #fff; font-size: 13px;
+  }
+  .budget-hint { font-size: 12px; font-weight: 700; color: var(--accent); }
+  .notice-box {
+    background: #fbf8f5; border: 1px solid var(--line); border-radius: 12px;
+    padding: 13px 16px; font-size: 13px; color: var(--ink); margin-top: 8px;
+  }
+
+  .weight-box { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; background: #fcfbfa; }
+  .weight-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .weight-top strong { font-size: 15px; }
+  .weight-top small { color: var(--muted); display: block; font-size: 12px; }
+  .weight-controls { display: flex; align-items: center; gap: 12px; }
+  .weight-controls input[type="range"] { flex: 1; accent-color: var(--accent); }
+  .weight-num { width: 72px; text-align: right; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; font-weight: 700; }
+  .sum-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 18px; border-radius: 12px; background: var(--surface-2); margin-top: 14px; font-weight: 700;
+  }
+  .sum-ok { color: var(--ok); }
+  .sum-bad { color: var(--danger); }
+
+  .cat-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .q-card { border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 12px; background: #fff; }
+  .q-meta { font-size: 11px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+  .q-title { font-size: 15px; font-weight: 700; margin: 0 0 10px; }
+  .opt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; }
+  .opt-btn {
+    text-align: left; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--line); background: #fcfbfa; font-size: 13px;
+  }
+  .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+
+  .venue-card { border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 14px; background: #fff; }
+  .venue-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .rank-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 800; color: var(--accent); background: var(--accent-soft);
+    padding: 4px 10px; border-radius: 999px;
+  }
+  .total-score { font-size: 26px; font-weight: 800; color: var(--accent); }
+  .sub-scores { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+  .sub-box { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; text-align: center; }
+  .sub-box small { display: block; font-size: 11px; color: var(--muted); }
+  .sub-box b { font-size: 14px; }
+  .reason-box {
+    background: #fbf8f5; border-left: 3px solid var(--accent);
+    padding: 10px 14px; border-radius: 8px; font-size: 13px; margin: 10px 0;
+  }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 680px; }
+  th, td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { background: var(--surface-2); font-weight: 700; }
+  tr:last-child td { border-bottom: 0; }
+
+  .actions-row { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  .muted { color: var(--muted); font-size: 12px; }
+
+  .ad-slot {
+    border: 1px dashed #d3c6b8;
+    background: linear-gradient(180deg, rgba(255,255,255,0.92) 0%, #f7f2ec 100%);
+    border-radius: 15px; padding: 14px 16px; margin: 14px 0; position: relative; transition: all .15s ease;
+  }
+  .ad-slot.tier-leaderboard { min-height: 96px; display: flex; flex-direction: column; justify-content: center; }
+  .ad-slot.tier-infeed { min-height: 112px; display: flex; flex-direction: column; justify-content: center; }
+  .ad-slot.tier-skyscraper { min-height: 220px; display: flex; flex-direction: column; justify-content: space-between; }
+  .ad-slot.tier-square { min-height: 165px; display: flex; flex-direction: column; justify-content: space-between; }
+  .ad-layout-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: stretch; }
+  .side-ad-rail { display: none; flex-direction: column; justify-content: space-between; gap: 14px; height: 100%; padding-bottom: 18px; }
+  .side-ad-rail .ad-slot { margin: 0; flex: 1 1 auto; }
+  @media (max-width: 920px) { .ad-layout-split { grid-template-columns: 1fr; } }
+  @media (max-width: 820px) {
+    .stepper { grid-template-columns: repeat(2, 1fr); }
+    .sub-scores { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 480px) { .sub-scores { grid-template-columns: repeat(2, 1fr); } }
+
+  .staff-modal-backdrop {
+    position: fixed; inset: 0; background: rgba(25, 20, 22, 0.55); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px;
+  }
+  .staff-modal-backdrop.open { display: flex; }
+  .staff-modal-card {
+    width: 100%; max-width: 390px; background: #fff; border-radius: 18px; padding: 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18); border: 1px solid rgba(139, 94, 102, 0.15);
+  }
+  .staff-modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .staff-modal-header h3 { margin: 0; font-size: 18px; color: #2f2326; }
+  .staff-modal-close { border: none; background: transparent; font-size: 22px; cursor: pointer; color: #7a6a6e; line-height: 1; padding: 4px; }
+  .staff-modal-desc { margin: 0 0 16px; font-size: 13px; color: #6b5b5f; line-height: 1.5; }
+  .staff-field { margin-bottom: 14px; }
+  .staff-field label { display: block; font-size: 13px; font-weight: 600; color: #3c2e31; margin-bottom: 6px; }
+  .staff-field input { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #dfd3d6; font-size: 14px; outline: none; }
+  .staff-field input:focus { border-color: #8b5e66; box-shadow: 0 0 0 3px rgba(139, 94, 102, 0.12); }
+  .staff-login-err {
+    display: none; margin-bottom: 12px; padding: 9px 12px; border-radius: 8px;
+    background: #fff2f2; color: #b42318; font-size: 12.5px; border: 1px solid #fecdca;
+  }
+  .staff-login-err.show { display: block; }
+  .staff-modal-actions { display: flex; gap: 8px; margin-top: 18px; }
+  .staff-modal-actions .btn { flex: 1; justify-content: center; }
+
+  .wedigy-footer {
+    max-width: 1120px;
+    margin: 24px auto 0;
+    padding: 20px 20px 44px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .wedigy-footer-title { font-weight: 800; color: var(--ink); font-size: 14px; }
+  .wedigy-footer-links { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .wedigy-footer-links a, .wedigy-footer-links button {
+    background: none; border: 0; padding: 0; font: inherit;
+    color: var(--accent); font-weight: 700; cursor: pointer; text-decoration: underline;
+  }
+  .wedigy-modal-bg {
+    position: fixed; inset: 0; background: rgba(24, 20, 18, 0.55);
+    display: none; align-items: center; justify-content: center;
+    z-index: 9999; padding: 16px;
+  }
+  .wedigy-modal-bg.open { display: flex; }
+  .wedigy-modal-box {
+    width: 100%; max-width: 560px; max-height: 85vh; overflow-y: auto;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    padding: 22px 24px; box-shadow: 0 18px 46px rgba(0,0,0,0.2);
+    color: var(--ink); line-height: 1.65; font-size: 13.5px;
+  }
+  .wedigy-modal-box h3 { margin: 0 0 10px; font-size: 18px; color: var(--accent); }
+  .wedigy-modal-box p { margin: 0 0 10px; color: #4a423c; }
+  .wedigy-modal-box ul { margin: 6px 0 12px; padding-left: 18px; color: #4a423c; }
+  .wedigy-modal-actions {
+    margin-top: 16px; display: flex; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: wrap;
+  }
+  .wedigy-btn {
+    border: 1px solid var(--line); background: var(--surface); padding: 8px 14px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 700; cursor: pointer; color: var(--ink);
+  }
+  .wedigy-btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+ .ad-layout-split.has-ads{grid-template-columns:minmax(0,1fr) 250px}.ad-layout-split.has-ads .side-ad-rail{display:flex}.wedigy-ad{margin:14px 0;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px;overflow:hidden}.wedigy-ad-label{font-size:11px;color:var(--muted);display:block;margin-bottom:6px}.wedigy-ad img{display:block;width:100%;max-height:220px;object-fit:contain}.side-ad-rail .wedigy-ad img{max-height:280px}@media(max-width:920px){.ad-layout-split.has-ads{grid-template-columns:1fr}.ad-layout-split.has-ads .side-ad-rail{display:none}}
+.regional-ad-section{margin:0 0 18px}.regional-ad-title{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.regional-ad-title h2{font-size:17px}.regional-ad-title span{font-size:11px;color:var(--muted)}.regional-ad-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.regional-ad-grid .wedigy-ad{margin:0}.regional-ad-grid .wedigy-ad img{aspect-ratio:16/9;object-fit:contain}@media(max-width:820px){.regional-ad-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+
+.page-top-ad-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}.page-top-ad-grid>div{min-width:0}.page-top-ad-grid .wedigy-ad{margin:0;padding:8px;box-sizing:border-box}.page-top-ad-grid .wedigy-ad img{width:100%;aspect-ratio:4/1;max-height:150px;object-fit:contain;display:block}.page-top-ad-grid .wedigy-ad-label{font-size:11px}@media(max-width:600px){.page-top-ad-grid{gap:8px}.page-top-ad-grid .wedigy-ad{padding:5px}}
+.side-ad-rail{justify-content:flex-start!important;height:auto;align-self:start}.side-ad-rail .wedigy-ad{margin:0!important}.side-ad-rail .wedigy-ad img{max-height:420px;aspect-ratio:2/3;object-fit:contain}@media(max-width:920px){.ad-layout-split.has-ads{grid-template-columns:minmax(0,1fr)}.ad-layout-split.has-ads .side-ad-rail{display:none}}</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div class="brand" role="button" tabindex="0" onclick="window.goHome(); return false;" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.goHome();}" style="display:inline-flex;align-items:center;gap:10px;cursor:pointer;">
+      <img src="./logo.png" alt="WEDIGY 로고" style="height:36px;width:auto;object-fit:contain;" />
+      <strong style="font-family:Georgia,'Times New Roman',serif;font-size:21px;font-weight:700;letter-spacing:0.06em;color:#9A7B56;">WEDIGY</strong>
+      <span>쉬운 웨딩 견적 큐레이션 · 내 취향에 딱 맞는 웨딩홀 매칭</span>
+    </div>
+    <nav class="nav-actions" aria-label="주 메뉴">
+      <a class="btn sm nav-home" href="index.html">홈</a><button class="btn sm active" id="tabUserBtn" onclick="window.goHome()">웨딩홀 설문</button><a class="btn sm" href="venues.html">전국 웨딩홀</a><a class="btn sm" href="prices.html">지역별 가격</a>
+      <a class="btn sm" href="community.html">커뮤니티</a><a class="btn sm" href="submit.html">정보 제보</a>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+  <div id="topAdRoot"></div>
+  <section class="hero">
+    <div class="badge-row">
+      <span class="pill">1단계: 도·광역시 / 도시 선택 & 선호 진단</span>
+      <span class="pill neutral">6개 항목 · 24문항 정밀 평가</span>
+      <span class="pill neutral">중요도 100점 커스텀</span>
+      <span class="pill neutral">금액·견적 관리자 통합 관리</span>
+    </div>
+    <h1>복잡한 웨딩 견적은 덜고, 내 취향과 조건만 남긴 쉬운 웨딩 비교</h1>
+    <p><strong>WEDIGY(웨디지)</strong>는 지역과 24가지 선호 조건, 100점 중요도 배점을 바탕으로 나에게 가장 잘 맞는 웨딩홀 TOP 5와 비교표를 제안합니다.</p>
+  </section>
+
+  <div id="appRoot"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="./firebase-config.js"></script>
+<script src="./wedigy-schema.js"></script><script src="./wedigy-ads.js"></script>
+
+<script>
+const DEFAULT_SDM_EXTRA_COST_MANWON = 390; // 스드메·필수 부대비용 기본 기준(만원)
+
+const BUDGET_PRESETS = [
+  { value: null, label: "상관없음" },
+  { value: 800, label: "800만 원 이하" },
+  { value: 1200, label: "1,200만 원대" },
+  { value: 1600, label: "1,600만 원대" },
+  { value: 2200, label: "2,200만 원대" },
+  { value: 3000, label: "3,000만 원 이상" }
+];
+
+const CATEGORIES = [
+  { key: "rental", name: "대관 조건", desc: "홀 대여 구성 및 예산 대비 비율 적합성" },
+  { key: "meal", name: "식사 방향", desc: "연회 대접 성향 및 만족도 균형" },
+  { key: "food", name: "음식", desc: "음식 종류, 맛, 구성, 연회 만족도" },
+  { key: "interior", name: "인테리어", desc: "홀 디자인, 분위기, 조명, 공간·연출" },
+  { key: "parking", name: "주차", desc: "주차 공간, 하객 대비 주차 여유" },
+  { key: "transport", name: "교통", desc: "대중교통, 주요 역·버스 접근성, 위치" }
+];
+
+const PRE_NEEDS = {
+  budgetStyle: [
+    { id: "none", label: "아직 정하지 않았어요 (전체 균형)" },
+    { id: "value", label: "실속·가성비 중심" },
+    { id: "small", label: "스몰웨딩 후보 (대관료 100만원 이하)" },
+    { id: "balanced", label: "적정 균형 중심" },
+    { id: "premium", label: "퀄리티·분위기 우선" }
+  ],
+  hallMoodPref: [{id:"none",label:"상관없음"},...WedigySchema.moods.map(([id,label])=>({id,label}))],
+  diningPref: [{id:"none",label:"상관없음"},{id:"buffet",label:"뷔페"},{id:"course",label:"코스·정찬"},{id:"korean",label:"한정식·한상"},{id:"semi",label:"세미뷔페·혼합"}],
+  guestScalePref: [{id:"none",label:"아직 미정"},...[50,100,150,200,250,300,400,500].map(n=>({id:String(n),label:n+"명"}))],
+
+  dayType: [
+    { id: "sat", label: "토요일" },
+    { id: "sun", label: "일요일" },
+    { id: "weekday", label: "평일" },
+    { id: "any", label: "상관없음" }
+  ]
+};
+
+const QUESTIONS = [
+  { id: 1, cat: "rental", q: "홀 대여 조건을 고를 때 가장 중요하게 생각하는 기준은 무엇인가요?", opts: ["가장 실속 있는 조건", "가성비 중심(합리적 수준)", "적정 예산 내 균형", "퀄리티가 받쳐주면 높은 등급 수용", "최상급 홀 공간 우선"] },
+  { id: 2, cat: "rental", q: "희망 수준을 소폭 넘더라도 홀 컨디션이 월등하면 선택하실 건가요?", opts: ["전혀 불가(기준 엄수)", "소폭 초과만 가능", "조건 보고 결정", "유동적으로 수용 가능", "컨디션 우선으로 적극 수용"] },
+  { id: 3, cat: "rental", q: "기본 포함 항목(연출·원판·폐백 등)이 넓을수록 선호도가 높아지나요?", opts: ["별도 항목 직접 선택 선호", "거의 영향 없음", "보통 수준 반영", "포함 항목 많으면 유리", "기본 포함 구성 매우 선호"] },
+  { id: 4, cat: "rental", q: "할인·프로모션 적용 조건이 단순하고 명확한 구성을 선호하나요?", opts: ["상관없음", "약간 유리하면 좋음", "보통", "조건 단순한 쪽 선호", "명확하고 단순한 혜택 필수"] },
+  { id: 5, cat: "meal", q: "원하시는 하객 식사 대접 수준을 선택해 주세요.", opts: ["가장 실속 있는 수준", "합리적·가성비 수준", "무난한 중간 수준", "만족도 높은 수준", "고급 연회 수준"] },
+  { id: 6, cat: "meal", q: "하객 인원 변동에 따른 식사 총액 부담을 얼마나 민감하게 보시나요?", opts: ["거의 민감하지 않음", "약간 민감", "보통", "꽤 민감한 편", "매우 민감(총액 중요)"] },
+  { id: 7, cat: "meal", q: "하객들에게 '식사가 훌륭하다'는 평가를 듣는 것이 중요한가요?", opts: ["실속 우선", "적당하면 됨", "균형 중시", "중요한 편", "매우 중요(식사 대접 최우선)"] },
+  { id: 8, cat: "meal", q: "주류·음료 포함 여부나 추가 정산 여부에 대해 어떻게 생각하시나요?", opts: ["상관없음", "무료 포함이면 좋음", "보통", "추가 정산 리스크 줄이고 싶음", "주류·음료 조건 명확 필수"] },
+  { id: 9, cat: "food", q: "선호하는 연회 식사 형태는 무엇인가요?", opts: ["코스 요리 위주", "세미 뷔페/혼합", "일반 뷔페 위주", "다양한 핫·콜드 뷔페", "하객 취향 폭넓은 연회"] },
+  { id: 10, cat: "food", q: "하객 만족도를 결정짓는 가장 큰 음식 요소는 무엇이라고 보시나요?", opts: ["메뉴 가짓수/다양성", "식재료 신선도", "조리 맛·간", "배식 동선·속도", "전반적 조화(맛·구성·동선)"] },
+  { id: 11, cat: "food", q: "어르신 및 타 지역 하객을 위한 한식·보양·따뜻한 메뉴 비중이 중요한가요?", opts: ["중요하지 않음", "약간 중요", "보통", "중요한 편", "매우 중요"] },
+  { id: 12, cat: "food", q: "연회장 좌석 여유와 음식 제공 동선(혼잡도)이 얼마나 중요한가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요(쾌적함 필수)"] },
+  { id: 13, cat: "interior", q: "원하는 주된 홀 분위기(스타일)는 무엇인가요?", opts: [...WedigySchema.moods.map(x=>x[1]), "상관없음"] },
+  { id: 14, cat: "interior", q: "버진로드 길이·폭과 천장 높이, 홀 개방감의 중요도는 어느 정도인가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요(웅장·개방감 중시)"] },
+  { id: 15, cat: "interior", q: "꽃장식(생화/연출), 조명·샹들리에 등 시각적 연출 요소가 중요한가요?", opts: ["간결해도 괜찮음", "약간 중요", "보통", "중요한 편", "매우 중요"] },
+  { id: 16, cat: "interior", q: "신부대기실·로비·폐백실 등 부대공간 분위기와 동선은 얼마나 중요한가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요"] },
+  { id: 17, cat: "parking", q: "자차 이용 하객 비중이 어느 정도일 것으로 예상되나요?", opts: ["20% 미만", "20~40%", "40~60%", "60~80%", "80% 이상(대부분 자차)"] },
+  { id: 18, cat: "parking", q: "예식 시간대(주말 피크 타임) 주차 혼잡도 대응이 얼마나 중요한가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요"] },
+  { id: 19, cat: "parking", q: "예상 하객 수 대비 주차 공간이 충분해야 하나요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요"] },
+  { id: 20, cat: "parking", q: "주차 안내 인력·발렛/추가 주차장 확보 여부가 중요한가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요"] },
+  { id: 21, cat: "transport", q: "타 지역(KTX/고속버스/시외)에서 오는 하객 비중은 어느 정도인가요?", opts: ["거의 없음", "소수(10~20%)", "보통(20~40%)", "많은 편(40~60%)", "매우 많음(60% 이상)"] },
+  { id: 22, cat: "transport", q: "주요 역·터미널·간선도로에서의 접근성이 얼마나 중요한가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요"] },
+  { id: 23, cat: "transport", q: "시내버스·대중교통 노선 편의성은 얼마나 중요한가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요"] },
+  { id: 24, cat: "transport", q: "초행길 하객이 찾기 쉬운 위치·인지도·진입로 편의성이 중요한가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요"] }
+];
+
+const INITIAL_VENUES = [];
+window.WEDIGY_INITIAL_VENUES = INITIAL_VENUES;
+
+const SIDO_LIST = [
+  "전체", "서울특별시", "경기도", "인천광역시", "대전광역시", "부산광역시",
+  "대구광역시", "광주광역시", "울산광역시", "세종특별자치시", "강원특별자치도",
+  "충청북도", "충청남도", "전북특별자치도", "전라남도", "경상북도", "경상남도", "제주특별자치도"
+];
+
+function normalizeSido(val) {
+  const s = String(val || "").trim();
+  if (!s || s === "전체") return "전체";
+  const map = {
+    "서울": "서울특별시", "부산": "부산광역시", "대구": "대구광역시", "인천": "인천광역시",
+    "광주": "광주광역시", "대전": "대전광역시", "울산": "울산광역시", "세종": "세종특별자치시",
+    "경기": "경기도", "강원": "강원특별자치도", "충북": "충청북도", "충남": "충청남도",
+    "전북": "전북특별자치도", "전라북도": "전북특별자치도", "전남": "전라남도",
+    "경북": "경상북도", "경남": "경상남도", "제주": "제주특별자치도"
+  };
+  if (map[s]) return map[s];
+  for (const [k, v] of Object.entries(map)) {
+    if (s.startsWith(k) || v.startsWith(s)) return v;
+  }
+  return s;
+}
+
+function getVenueSido(v) { return normalizeSido(v.sido || v.region || "전북특별자치도"); }
+function getVenueSigungu(v) {
+  const sg = String(v.sigungu || "").trim();
+  if (sg) return sg;
+  const parts = String(v.address || "").trim().split(/\s+/);
+  return parts.length >= 2 ? parts[1] : "전체";
+}
+
+// Region picker: Seoul and metropolitan cities use districts/counties; provinces use cities/counties.
+function isDistrictRegion(sido) {
+  sido = normalizeSido(sido);
+  return sido === "서울특별시" || sido.endsWith("광역시");
+}
+function hasSecondRegion(sido) {
+  sido = normalizeSido(sido);
+  return isDistrictRegion(sido) || (sido !== "전체" && sido.endsWith("도"));
+}
+function normalizeCityRegion(sido, value) {
+  sido = normalizeSido(sido);
+  const raw = String(value || "전체").trim();
+  if (!raw || raw === "전체" || !hasSecondRegion(sido)) return "전체";
+  if (isDistrictRegion(sido)) return raw;
+  // Keep counties and combine city + district, e.g. 천안시 동남구 -> 천안시.
+  const first = raw.split(/\s+/)[0];
+  if (/[시군]$/.test(first)) return first;
+  const joined = first.match(/^(.+시)[^\s]+구$/);
+  return joined ? joined[1] : first;
+}
+function getVenueCity(v) { return normalizeCityRegion(getVenueSido(v), getVenueSigungu(v)); }
+
+function getVenueRentalFee(v){return WedigySchema.rent(v);}
+function getActiveVenues(){return (state.venues||[]).filter(v=>v&&v.name&&v.hallName);}
+function getGuestCount(){return WedigySchema.num(state.preNeeds?.guestScalePref,1);}
+function rentalLabel(v){const n=getVenueRentalFee(v);return n===null?"문의":n===0?"0원 표기·조건 문의":n.toLocaleString()+"만 원";}
+function mealLabel(v){const n=WedigySchema.mealPrice(v);return n===null?"문의":n.toLocaleString()+"원";}
+const eHtml=WedigySchema.esc;
+
+const STORAGE_KEY = "wedigy_state_v15";
+try {localStorage.removeItem("wedigy_state_v14");localStorage.removeItem("wedigy_halls_v1");}catch(e){}
+const STORAGE_KEY_HALLS = "wedigy_public_halls_v2";
+const STORAGE_KEY_ADS = "wedigy_ads_v1";
+
+function loadState() {
+  const defaults = {
+    step: 0,
+    sidoFilter: "전체",
+    sigunguFilter: "전체",
+    preNeeds: {
+      budgetStyle: "none",
+      hallMoodPref: "none",
+      diningPref: "none",
+      guestScalePref: "none",
+      dayType: "sat",
+      venueBudgetManwon: null,
+      sdmCostManwon: DEFAULT_SDM_EXTRA_COST_MANWON
+    },
+    activeCatTab: "all",
+    weights: { rental: 25, meal: 20, food: 20, interior: 20, parking: 10, transport: 5 },
+    answers: {},
+    compareIds: [],
+    venues: INITIAL_VENUES,
+    adminSlots: null
+  };
+  try{
+    const nav=performance.getEntriesByType("navigation")[0]?.type;
+    const resume=new URLSearchParams(location.search).get("resume")==="1";
+    if(!resume&&nav!=="back_forward"&&nav!=="reload")return defaults;
+    const saved=JSON.parse(sessionStorage.getItem(STORAGE_KEY)||"null");if(!saved||typeof saved!=="object")return defaults;
+    const restored={...defaults,step:Number.isInteger(saved.step)&&saved.step>=0&&saved.step<=3?saved.step:0,sidoFilter:normalizeSido(saved.sidoFilter),sigunguFilter:String(saved.sigunguFilter||"전체").slice(0,80),preNeeds:{...defaults.preNeeds},weights:{...defaults.weights},answers:{},compareIds:Array.isArray(saved.compareIds)?saved.compareIds.filter(x=>typeof x==="string").slice(0,3):[]};
+    for(const k of Object.keys(defaults.preNeeds)){const v=saved.preNeeds?.[k];if((typeof v==="string"&&v.length<100)||(typeof v==="number"&&Number.isFinite(v)&&v>=0)||v===null)restored.preNeeds[k]=v;}
+    for(const k of Object.keys(defaults.weights)){const v=saved.weights?.[k];if(Number.isFinite(v)&&v>=0&&v<=100)restored.weights[k]=v;}
+    for(const q of QUESTIONS){const n=saved.answers?.[q.id];if(Number.isInteger(n)&&n>=0&&n<q.opts.length)restored.answers[q.id]=n;}
+    if(restored.step===3&&Object.keys(restored.answers).length!==QUESTIONS.length)restored.step=2;
+    return restored;
+  }catch{return defaults;}
+}
+
+let state = loadState();
+window.wedigyFilterState = state.preNeeds;
+
+function syncFromAdminStorage() {
+  try {
+    const savedHalls = localStorage.getItem(STORAGE_KEY_HALLS);
+    if (savedHalls) {
+      const parsed = JSON.parse(savedHalls);
+      if (Array.isArray(parsed)) {
+        state.venues = parsed.filter(Boolean).map(WedigySchema.publicVenue);
+      }
+    }
+  } catch (e) {}
+  try {
+    const savedAds = localStorage.getItem(STORAGE_KEY_ADS);
+    if (savedAds) state.adminSlots = JSON.parse(savedAds);
+  } catch (e) {}
+  if (state.preNeeds && state.preNeeds.sdmCostManwon === undefined) {
+    state.preNeeds.sdmCostManwon = DEFAULT_SDM_EXTRA_COST_MANWON;
+  }
+  window.wedigyFilterState = state.preNeeds;
+}
+syncFromAdminStorage();
+
+async function syncFromRealtimeDB() {
+  try {
+    if (!window.wedigyDb) return;
+    const [hallsSnap, adsSnap] = await Promise.all([
+      window.wedigyDb.ref("halls").once("value"),
+      window.wedigyDb.ref("adSlots").once("value")
+    ]);
+
+    const dbHalls = hallsSnap.val();
+    let normalizedHalls = [];
+    if (Array.isArray(dbHalls)) {
+      normalizedHalls = dbHalls.filter(Boolean);
+    } else if (dbHalls && typeof dbHalls === "object") {
+      normalizedHalls = Object.values(dbHalls).filter(Boolean);
+    }
+
+    {
+      normalizedHalls=normalizedHalls.map(WedigySchema.publicVenue);
+      state.venues = normalizedHalls;
+      try {
+        localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(normalizedHalls));
+      } catch (e) {}
+    }
+
+    state.adminSlots=WedigyAds.rows(adsSnap.val());
+    try{localStorage.setItem(STORAGE_KEY_ADS,JSON.stringify(state.adminSlots));}catch{}
+
+    render();
+  } catch (e) {
+    console.warn("RealtimeDB 동기화 실패:", e);
+  }
+}
+
+function saveState() {
+  try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({...state,venues:[],adminSlots:null})); } catch (e) {}
+}
+
+function getSdmCostManwon() {
+  const raw = Number(state.preNeeds?.sdmCostManwon);
+  return Number.isFinite(raw) && raw >= 0 ? raw : DEFAULT_SDM_EXTRA_COST_MANWON;
+}
+
+function updateBudgetHintText() {
+  const hint = document.getElementById("budgetSummaryText");
+  if (!hint) return;
+  const budget = state.preNeeds?.venueBudgetManwon;
+  const sdm = getSdmCostManwon();
+  hint.textContent = budget
+    ? `현재 기준: 대관+식대+스드메(${sdm.toLocaleString()}만) 목표 ${Number(budget).toLocaleString()}만 원`
+    : `현재 기준: 예산 제한 없음 (스드메 ${sdm.toLocaleString()}만 원 기준)`;
+}
+
+function renderAdSlot(id,tier) {
+  return state.step === 3 && (!state.sidoFilter || state.sidoFilter === "전체") && window.WedigyAds ? window.WedigyAds.render(state.adminSlots,id,tier) : "";
+}
+
+function goHome() {
+  state.step = 0;
+  state.activeCatTab = "all";
+  saveState();
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+window.goHome = goHome;
+
+function getAnsweredCount() { return QUESTIONS.filter(q => state.answers[q.id] !== undefined).length; }
+
+function goStep(step) {
+  if (step === 3 && getAnsweredCount() < QUESTIONS.length) {
+    alert(`모든 질문에 답변해야 종합평가 결과를 볼 수 있습니다. (현재 ${getAnsweredCount()} / ${QUESTIONS.length} 응답)`);
+    state.step = 2;
+    saveState();
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+  state.step = step;
+  saveState();
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function selectSido(sido) { state.sidoFilter = sido; state.sigunguFilter = "전체"; saveState(); render(); }
+function selectSigungu(sigungu) { state.sigunguFilter = normalizeCityRegion(state.sidoFilter, sigungu); saveState(); render(); }
+
+function getFilteredPool() {
+  const sido = normalizeSido(state.sidoFilter || "전체");
+  const sigungu = normalizeCityRegion(sido, state.sigunguFilter);
+  const activePool = getActiveVenues();
+  return activePool.filter(v => {
+    if (sido !== "전체" && getVenueSido(v) !== sido) return false;
+    if (sigungu !== "전체" && getVenueCity(v) !== sigungu) return false;
+    const n=state.preNeeds||{},g=getGuestCount(),min=WedigySchema.guarantee(v);
+    if(g!==null&&min!==null&&min>g)return false;
+    if(n.hallMoodPref!=="none"&&WedigySchema.mood(v.interiorStyle)!==n.hallMoodPref)return false;
+    if(!WedigySchema.mealMatches(v.foodType,n.diningPref))return false;
+    if(n.budgetStyle==="small"&&!WedigySchema.small(v))return false;
+    return true;
+  });
+}
+
+function getRegionSummaryLabel() {
+  const sido = normalizeSido(state.sidoFilter || "전체");
+  const sigungu = normalizeCityRegion(sido, state.sigunguFilter);
+  if (sido === "전체") return "전국 전체";
+  if (sigungu === "전체") return `${sido} 전체`;
+  return `${sido} · ${sigungu}`;
+}
+
+function setPreNeed(field, id) {
+  state.preNeeds[field] = id;
+  window.wedigyFilterState = state.preNeeds;
+  saveState();
+  render();
+}
+
+function selectBudgetPreset(val) {
+  const num = val === "" || val === null || val === undefined ? null : Number(val);
+  state.preNeeds.venueBudgetManwon = Number.isFinite(num) && num > 0 ? num : null;
+  window.wedigyFilterState = state.preNeeds;
+  saveState();
+  render();
+}
+window.selectBudgetPreset = selectBudgetPreset;
+
+function handleCustomBudgetInput(value) {
+  const num = Number(value);
+  if (!value || !Number.isFinite(num) || num <= 0) {
+    state.preNeeds.venueBudgetManwon = null;
+  } else {
+    state.preNeeds.venueBudgetManwon = Math.round(num);
+  }
+  window.wedigyFilterState = state.preNeeds;
+  saveState();
+  updateBudgetHintText();
+
+  document.querySelectorAll("#budgetPresetRow .choice-chip").forEach(btn => {
+    const presetVal = btn.getAttribute("data-budget");
+    const isMatch = state.preNeeds.venueBudgetManwon === null
+      ? presetVal === ""
+      : Number(presetVal) === state.preNeeds.venueBudgetManwon;
+    btn.classList.toggle("selected", isMatch);
+  });
+}
+window.handleCustomBudgetInput = handleCustomBudgetInput;
+
+function handleSdmCostInput(value) {
+  const num = Number(value);
+  if (value === "" || !Number.isFinite(num) || num < 0) {
+    state.preNeeds.sdmCostManwon = DEFAULT_SDM_EXTRA_COST_MANWON;
+  } else {
+    state.preNeeds.sdmCostManwon = Math.round(num);
+  }
+  window.wedigyFilterState = state.preNeeds;
+  saveState();
+  updateBudgetHintText();
+}
+window.handleSdmCostInput = handleSdmCostInput;
+
+function weightSum() { return CATEGORIES.reduce((acc, c) => acc + Number(state.weights[c.key] || 0), 0); }
+function setWeight(key, val) { state.weights[key] = Math.max(0, Math.min(100, Number(val) || 0)); saveState(); render(); }
+function setAnswer(qId, optIdx) { state.answers[qId] = optIdx; saveState(); render(); }
+
+function getPreBudgetSummaryText() {
+  const n = state.preNeeds || {};
+  const parts = [`지역: ${getRegionSummaryLabel()}`];
+  const bs = PRE_NEEDS.budgetStyle.find(x => x.id === n.budgetStyle);
+  const hm = PRE_NEEDS.hallMoodPref.find(x => x.id === n.hallMoodPref);
+  const dp = PRE_NEEDS.diningPref.find(x => x.id === n.diningPref);
+  const gs = PRE_NEEDS.guestScalePref.find(x => x.id === n.guestScalePref);
+  if (bs && bs.id !== "none") parts.push(bs.label);
+  if (hm && hm.id !== "none") parts.push(hm.label);
+  if (dp && dp.id !== "none") parts.push(dp.label);
+  if (gs && gs.id !== "none") parts.push(gs.label);
+  const dt = PRE_NEEDS.dayType.find(x => x.id === (n.dayType || "sat"));
+  if (dt) parts.push(dt.id === "any" ? "요일 상관없음" : `${dt.label} 예식`);
+  if (n.venueBudgetManwon) parts.push(`목표 식장예산 약 ${Number(n.venueBudgetManwon).toLocaleString()}만 원`);
+  parts.push(`스드메 ${getSdmCostManwon().toLocaleString()}만 원`);
+  return parts.join(" · ");
+}
+
+function evaluateVenueBudgetFit(v,extraCostManwon=null){
+  const budget=Number(state.preNeeds?.venueBudgetManwon||0);
+  const total=WedigySchema.total(v,getGuestCount(),extraCostManwon===null?getSdmCostManwon():extraCostManwon);
+  if(!budget||total===null)return null;
+  const pct=total/budget*100;
+  if(pct<=85)return 98;if(pct<=100)return 92;if(pct<=115)return 78;if(pct<=130)return 64;return 52;
+}
+
+function evaluateVenueByAI(v) {
+  const n = state.preNeeds || {};
+  const tier = String(v.tierGrade || "");
+  const isHigh = tier.includes("하이엔드") || tier.includes("프리미엄");
+  const isValue = tier.includes("실속") || tier.includes("가성비") || (n.budgetStyle==="small"&&WedigySchema.small(v));
+
+  const budgetFit = evaluateVenueBudgetFit(v);
+  let rentalFit = budgetFit !== null
+    ? budgetFit
+    : (n.budgetStyle === "value" ? (isValue ? 96 : (isHigh ? 70 : 85))
+      : n.budgetStyle === "premium" ? (isHigh ? 96 : (isValue ? 72 : 85))
+      : n.budgetStyle === "balanced" ? ((!isHigh && !isValue) ? 95 : 84)
+      : 84);
+
+  const q1 = state.answers[1] ?? 2;
+  const q2 = state.answers[2] ?? 2;
+  const q3 = state.answers[3] ?? 2;
+  const q4 = state.answers[4] ?? 2;
+  rentalFit -= Math.abs(q1 - (isHigh ? 4 : isValue ? 0 : 2)) * (budgetFit !== null ? 1.5 : 3);
+  rentalFit += (q2 >= 3 && isHigh) ? 2 : ((q2 <= 1 && isValue) ? 2 : 0);
+  rentalFit += (q3 >= 3) ? (isValue ? 2 : 1) : 0;
+  rentalFit += (q4 >= 3 && !isHigh) ? 2 : 0;
+
+  const dayPref = n.dayType || "sat";
+  const hallText = String(v.hallName || "");
+  if (dayPref === "weekday") rentalFit += isValue ? 3 : (!isHigh ? 1 : -2);
+  else if (dayPref === "sun") rentalFit += hallText.includes("(일)") ? 4 : (hallText.includes("(토)") ? -3 : (isValue ? 1 : 0));
+  else if (dayPref === "sat") rentalFit += hallText.includes("(토)") ? 4 : (hallText.includes("(일)") ? -3 : (isHigh ? 1 : 0));
+  rentalFit = Math.max(50, Math.min(100, Math.round(rentalFit)));
+
+  const q5 = state.answers[5] ?? 2;
+  const q6 = state.answers[6] ?? 2;
+  const q7 = state.answers[7] ?? 2;
+  const q8 = state.answers[8] ?? 2;
+  let mealFit = 92 - Math.abs(q5 - (isHigh ? 4 : isValue ? 1 : 2)) * 5;
+  mealFit += (q6 >= 3 && isValue) ? 4 : ((q6 >= 3 && isHigh) ? -3 : 0);
+  mealFit += (q7 >= 3) ? ((Number(v.foodScore || 3) >= 4) ? 4 : -2) : 0;
+  mealFit += (q8 >= 3 && isValue) ? 2 : 0;
+  mealFit = Math.max(55, Math.min(100, Math.round(mealFit)));
+
+  const baseFood = (Number(v.foodScore || 3) / 5) * 92;
+  const q9 = state.answers[9] ?? 2;
+  const q10 = state.answers[10] ?? 2;
+  const q11 = state.answers[11] ?? 2;
+  const q12 = state.answers[12] ?? 2;
+  const match=kind=>WedigySchema.mealMatches(v.foodType,kind);
+  const foodFormBonus=(q9>=2&&match("buffet")||q9===0&&match("course")||q9===1&&match("semi"))?6:0;
+  const diningBonus=n.diningPref!=="none"&&match(n.diningPref)?4:0;
+  let foodDetailBonus=0;
+  if(q10===0&&match("buffet"))foodDetailBonus+=2;
+  if(q11>=3&&match("korean"))foodDetailBonus+=2;
+
+  const foodFit = Math.max(55, Math.min(100, Math.round(baseFood + foodFormBonus + diningBonus + foodDetailBonus)));
+
+  const styleOpts=QUESTIONS.find(q=>q.id===13).opts;
+  const desiredStyle=styleOpts[state.answers[13]??(styleOpts.length-1)];
+  let interiorFit=desiredStyle==="상관없음"?88:(WedigySchema.mood(v.interiorStyle)===WedigySchema.mood(desiredStyle)?95:78);
+  if(n.hallMoodPref!=="none"&&WedigySchema.mood(v.interiorStyle)===n.hallMoodPref)interiorFit+=4;
+
+  const q14 = state.answers[14] ?? 2;
+  const q15 = state.answers[15] ?? 2;
+  const q16 = state.answers[16] ?? 2;
+  if (q14 >= 3 && Number(v.ceilingLevel || 3) >= 4) interiorFit += 3;
+  if (q15 >= 3 && v.freshFlower) interiorFit += 3;
+  if (q16 >= 3 && isHigh) interiorFit += 2;
+  interiorFit = Math.max(55, Math.min(100, Math.round(interiorFit)));
+
+  const q17 = state.answers[17] ?? 2;
+  const q18 = state.answers[18] ?? 2;
+  const q19 = state.answers[19] ?? 2;
+  const q20 = state.answers[20] ?? 2;
+  const spaces=WedigySchema.num(v.parkingSpaces);
+  let parkingFit=spaces===null?75:72+Math.round(Math.min(1,spaces/1000)*20);
+  if(spaces!==null){if(q17>=3&&spaces<400)parkingFit-=8;if(q18>=3&&spaces<500)parkingFit-=4;if(q19>=3&&getGuestCount()!==null)parkingFit+=spaces>=getGuestCount()/2?3:-3;if(q20>=3&&spaces>=600)parkingFit+=2;}
+  parkingFit=Math.max(55,Math.min(100,Math.round(parkingFit)));
+
+  const q21 = state.answers[21] ?? 2;
+  const q22 = state.answers[22] ?? 2;
+  const q23 = state.answers[23] ?? 2;
+  const q24 = state.answers[24] ?? 2;
+  const transitLv = Number(v.transitLevel || 3);
+  const baseTransit = 70 + transitLv * 6;
+  let transportFit = baseTransit - (q21 >= 3 && transitLv < 3 ? 6 : 0);
+  if (q22 >= 3 && transitLv >= 4) transportFit += 3;
+  if (q23 >= 3 && transitLv >= 3) transportFit += 2;
+  if (q24 >= 3 && transitLv >= 4) transportFit += 2;
+  transportFit = Math.max(55, Math.min(100, Math.round(transportFit)));
+
+  const fitScores = {
+    rental: Math.round(rentalFit),
+    meal: Math.round(mealFit),
+    food: Math.round(foodFit),
+    interior: Math.round(interiorFit),
+    parking: Math.round(parkingFit),
+    transport: Math.round(transportFit)
+  };
+
+  let weightedTotal = 0;
+  CATEGORIES.forEach(c => {
+    weightedTotal += (fitScores[c.key] / 100) * Number(state.weights[c.key] || 0);
+  });
+
+  return { ...v, fitScores, finalScore: Math.round(weightedTotal * 10) / 10 };
+}
+
+function getRankedVenues() {
+  const pool = getFilteredPool();
+  const list = pool;
+  return list.map(evaluateVenueByAI).sort((a, b) => b.finalScore - a.finalScore);
+}
+
+function buildReasonText(item) {
+  const topCats = [...CATEGORIES]
+    .sort((a, b) => (state.weights[b.key] * item.fitScores[b.key]) - (state.weights[a.key] * item.fitScores[a.key]))
+    .slice(0, 2)
+    .map(c => `${c.name}(적합도 ${item.fitScores[c.key]}점)`);
+  const locText = `${getVenueSido(item)} ${getVenueSigungu(item)}`;
+  const rental = getVenueRentalFee(item);
+  return `${item.name} ${item.hallName}(${locText})은(는) ${topCats.join(", ")} 항목에서 강점을 보이며, 대관료 ${rentalLabel(item)}, ${item.interiorStyle||"분위기 미확인"}, ${item.foodType||"식사형태 미확인"} 정보가 반영되었습니다.`;
+}
+
+function toggleCompare(id) {
+  const idx = state.compareIds.indexOf(id);
+  if (idx >= 0) state.compareIds.splice(idx, 1);
+  else {
+    if (state.compareIds.length >= 3) { alert("비교함에는 최대 3개 홀까지 담을 수 있습니다."); return; }
+    state.compareIds.push(id);
+  }
+  saveState();
+  render();
+}
+
+function render() {
+  syncFromAdminStorage();
+  const topAdRoot = document.getElementById("topAdRoot");
+  const root = document.getElementById("appRoot");
+  const pageAdTarget=window.WedigyAds?.pageTarget("survey",state.sidoFilter,state.sigunguFilter);
+  if (topAdRoot) topAdRoot.innerHTML = window.WedigyAds?.renderPage(state.adminSlots,pageAdTarget,"top")||"";
+
+  const steps = ["1. 지역·선호 진단", "2. 중요도 배점(100점)", "3. 웨딩홀 취향 설문(24문항)", "4. TOP 5 & 비교"];
+  const stepperHtml = `<div class="stepper">${steps.map((label, idx) => `<div class="${idx === state.step ? "step-item active" : (idx < state.step ? "step-item done" : "step-item")}">${label}</div>`).join("")}</div>`;
+
+  let bodyHtml = "";
+  if (state.step === 0) bodyHtml = renderStepPreNeeds();
+  if (state.step === 1) bodyHtml = renderStepWeights();
+  if (state.step === 2) bodyHtml = renderStepSurvey();
+  if (state.step === 3) bodyHtml = renderStepResults();
+
+  const regionalAds = state.step===3 && state.sidoFilter!=="전체" && window.WedigyAds ? window.WedigyAds.renderRegional(state.adminSlots,state.sidoFilter,state.sigunguFilter) : "";
+  const sideAdHtml = window.WedigyAds?.renderPage(state.adminSlots,pageAdTarget,"side")||"";
+  const sideAdCol = sideAdHtml ? `<aside class="side-ad-rail">${sideAdHtml}</aside>` : "";
+  const bottomMidAd = `
+  <div class="card" style="padding:18px;background:linear-gradient(135deg,#2a2123 0%,#1c1618 100%);color:#fff;border:1px solid rgba(182,149,108,0.45);position:relative;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div>
+        <strong style="font-size:16px;color:#f5e6d3;display:block;margin-bottom:4px;">WEDIGY · 광고 및 제휴 문의</strong>
+        <span style="font-size:12.5px;color:#d6cbc2;">배너 광고·입점 제휴는 오픈채팅에서 직접 상담합니다.</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <a href="https://open.kakao.com/o/sApnNP1i" target="_blank" rel="noopener noreferrer" style="background:#FEE500;color:#191919;font-weight:700;font-size:13px;padding:8px 12px;border-radius:8px;text-decoration:none;">카카오톡 오픈채팅 문의 →</a>
+        <button type="button" onclick="openWedigyInfoModal('privacy')" style="background:none;border:0;font-size:12px;color:#bfb4aa;text-decoration:underline;padding:4px 6px;cursor:pointer;">개인정보처리방침</button>
+      </div>
+    </div>
+  </div>
+`;
+  root.innerHTML = stepperHtml + `<div class="ad-layout-split ${sideAdHtml ? "has-ads" : ""}"><div>${regionalAds}${bodyHtml}${state.step===3 ? bottomMidAd : ""}</div>${sideAdCol}</div>`;
+}
+
+function renderStepPreNeeds() {
+  const currentSido = normalizeSido(state.sidoFilter || "전체");
+  const currentSigungu = normalizeCityRegion(currentSido, state.sigunguFilter);
+  const activeVenues = getActiveVenues();
+  const matchedCount = getFilteredPool().length;
+  const n = state.preNeeds || {};
+  const selectedBudget = n.venueBudgetManwon ?? null;
+  const selectedSdm = getSdmCostManwon();
+
+  const sigunguOptions = !hasSecondRegion(currentSido)
+    ? []
+    : ["전체", ...[...new Set(activeVenues.filter(v => getVenueSido(v) === currentSido).map(v => getVenueCity(v)).filter(x => x && x !== "전체"))].sort((a,b) => a.localeCompare(b,"ko"))];
+
+  return `
+    <div class="card">
+      <h2>1단계 · 도·광역시 / 도시 선택 및 선호 스타일 진단</h2>
+      <p class="lead">원하시는 지역과 예식 스타일을 선택해 주세요. (미확인·조건부 0원 금액은 상담이 필요합니다.)</p>
+
+      <div class="field">
+        <label>도 / 광역시 선택 (1차 지역)</label>
+        <div class="pill-grid">
+          ${SIDO_LIST.map(s => {
+            const cnt = s === "전체" ? activeVenues.length : activeVenues.filter(v => getVenueSido(v) === s).length;
+            return `<button type="button" class="choice-chip ${currentSido === s ? "selected" : ""}" onclick="selectSido('${s}')">${s} <small style="opacity:.75">(${cnt})</small></button>`;
+          }).join("")}
+        </div>
+      </div>
+
+      ${hasSecondRegion(currentSido) ? `
+        <div class="field">
+          <label>${isDistrictRegion(currentSido) ? "구 / 군 선택" : "시 / 군 선택"} (2차 지역) <small>${eHtml(currentSido)}</small></label>
+          <div class="pill-grid">
+            ${sigunguOptions.length ? sigunguOptions.map(sg => {
+              const sgCnt = sg === "전체"
+                ? activeVenues.filter(v => getVenueSido(v) === currentSido).length
+                : activeVenues.filter(v => getVenueSido(v) === currentSido && getVenueCity(v) === sg).length;
+              return `<button type="button" class="choice-chip ${currentSigungu === sg ? "selected" : ""}" onclick="selectSigungu(${eHtml(JSON.stringify(sg))})">${eHtml(sg)} <small style="opacity:.75">(${sgCnt})</small></button>`;
+            }).join("") : `<span class="muted">해당 지역 세부 도시 데이터 준비 중입니다.</span>`}
+          </div>
+        </div>
+      ` : ""}
+
+      <div class="field">
+        <label>1) 전체 방향성 선택 <small>아직 정하지 않았으면 '아직 정하지 않았어요' 선택</small></label>
+        <div class="pill-grid">
+          ${PRE_NEEDS.budgetStyle.map(opt => `<button type="button" class="choice-chip ${n.budgetStyle === opt.id ? "selected" : ""}" onclick="setPreNeed('budgetStyle','${opt.id}')">${opt.label}</button>`).join("")}
+        </div>
+      </div>
+
+      <div class="field">
+        <label>2) 선호 홀 분위기</label>
+        <div class="pill-grid">
+          ${PRE_NEEDS.hallMoodPref.map(opt => `<button type="button" class="choice-chip ${n.hallMoodPref === opt.id ? "selected" : ""}" onclick="setPreNeed('hallMoodPref','${opt.id}')">${opt.label}</button>`).join("")}
+        </div>
+      </div>
+
+      <div class="field">
+        <label>3) 선호 연회 구성</label>
+        <div class="pill-grid">
+          ${PRE_NEEDS.diningPref.map(opt => `<button type="button" class="choice-chip ${n.diningPref === opt.id ? "selected" : ""}" onclick="setPreNeed('diningPref','${opt.id}')">${opt.label}</button>`).join("")}
+        </div>
+      </div>
+
+      <div class="field">
+        <label>4) 예상 하객 인원 (보증인원 미확인 홀 포함)</label>
+        <div class="pill-grid">
+          ${PRE_NEEDS.guestScalePref.map(opt => `<button type="button" class="choice-chip ${n.guestScalePref === opt.id ? "selected" : ""}" onclick="setPreNeed('guestScalePref','${opt.id}')">${opt.label}</button>`).join("")}
+        </div>
+      </div>
+
+      <div class="field">
+        <label>5) 예식 희망 요일</label>
+        <div class="pill-grid">
+          ${PRE_NEEDS.dayType.map(opt => `<button type="button" class="choice-chip ${n.dayType === opt.id ? "selected" : ""}" onclick="setPreNeed('dayType','${opt.id}')">${opt.label}</button>`).join("")}
+        </div>
+      </div>
+
+      <div class="field">
+        <label>
+          6) 예상 식장 비용 (대관료 + 식대 + 스드메)
+          <span class="filter-sub">대관료 + 식대 + 입력한 스드메 금액 합산 비중으로 점수화됩니다.</span>
+        </label>
+        <div class="pill-grid" id="budgetPresetRow">
+          ${BUDGET_PRESETS.map(p => {
+            const isSelected = selectedBudget === p.value;
+            const attrVal = p.value === null ? "" : String(p.value);
+            const handlerVal = p.value === null ? "null" : String(p.value);
+            return `<button type="button" class="choice-chip ${isSelected ? "selected" : ""}" data-budget="${attrVal}" onclick="selectBudgetPreset(${handlerVal})">${p.label}</button>`;
+          }).join("")}
+        </div>
+        <div class="budget-custom-wrap">
+          <label for="customBudgetManwon" style="margin:0;">예산 직접 입력(만원)</label>
+          <input
+            type="number"
+            id="customBudgetManwon"
+            min="100"
+            step="50"
+            placeholder="예: 2200"
+            value="${selectedBudget !== null ? selectedBudget : ""}"
+            oninput="handleCustomBudgetInput(this.value)"
+          />
+          <label for="customSdmManwon" style="margin:0 0 0 8px;">스드메 직접 입력(만원)</label>
+          <input
+            type="number"
+            id="customSdmManwon"
+            min="0"
+            step="10"
+            placeholder="기본 390"
+            value="${selectedSdm}"
+            oninput="handleSdmCostInput(this.value)"
+            style="width:130px;"
+          />
+          <span class="budget-hint" id="budgetSummaryText">
+            ${selectedBudget
+              ? `현재 기준: 대관+식대+스드메(${selectedSdm.toLocaleString()}만) 목표 ${Number(selectedBudget).toLocaleString()}만 원`
+              : `현재 기준: 예산 제한 없음 (스드메 ${selectedSdm.toLocaleString()}만 원 기준)`}
+          </span>
+        </div>
+      </div>
+
+      <div class="notice-box">
+        <strong>현재 선택 기준:</strong> ${eHtml(getPreBudgetSummaryText())} (매칭 홀 ${matchedCount}곳)
+      </div>
+
+      <div class="actions-row">
+        <button type="button" class="btn" onclick="state.sidoFilter='전체';state.sigunguFilter='전체';state.preNeeds={budgetStyle:'none',hallMoodPref:'none',diningPref:'none',guestScalePref:'none',dayType:'sat',venueBudgetManwon:null,sdmCostManwon:DEFAULT_SDM_EXTRA_COST_MANWON};window.wedigyFilterState=state.preNeeds;saveState();render()">선택 초기화</button>
+        <button type="button" class="btn primary" onclick="goStep(1)">중요도 배점하기 →</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderStepWeights() {
+  const sum = weightSum();
+  const isValid = sum === 100;
+  return `
+    <div class="card">
+      <h2>2단계 · 항목별 중요도 배점 (총합 100점)</h2>
+      <p class="lead">6개 항목에 직접 중요도를 배분하세요. 0점도 가능하며, 합계가 정확히 <strong>100점</strong>이어야 합니다.</p>
+      ${CATEGORIES.map(c => {
+        const val = Number(state.weights[c.key] || 0);
+        return `<div class="weight-box"><div class="weight-top"><div><strong>${c.name}</strong><small>${c.desc}</small></div><span class="pill">${val}점</span></div><div class="weight-controls"><input type="range" min="0" max="100" step="5" value="${val}" oninput="setWeight('${c.key}', this.value)" /><input type="number" class="weight-num" min="0" max="100" step="1" value="${val}" onchange="setWeight('${c.key}', this.value)" /></div></div>`;
+      }).join("")}
+      <div class="sum-bar"><span>현재 중요도 총합</span><span class="${isValid ? "sum-ok" : "sum-bad"}">${sum} / 100점 ${isValid ? "(제출 가능)" : "(100점으로 맞춰주세요)"}</span></div>
+      <div class="actions-row"><button class="btn" onclick="goStep(0)">← 지역·선호 진단</button><button class="btn primary" ${isValid ? "" : "disabled"} onclick="goStep(2)">24문항 설문 시작 →</button></div>
+    </div>
+  `;
+}
+
+function renderStepSurvey() {
+  const answeredCount = Object.keys(state.answers).length;
+  const visibleQs = state.activeCatTab === "all" ? QUESTIONS : QUESTIONS.filter(q => q.cat === state.activeCatTab);
+  return `
+    <div class="card">
+      <h2>3단계 · 웨딩홀 취향 설문 (${answeredCount} / ${QUESTIONS.length} 응답)</h2>
+      <p class="lead">적용 기준: ${eHtml(getPreBudgetSummaryText())}</p>
+      <div class="cat-tabs">
+        <button class="btn sm ${state.activeCatTab === "all" ? "active" : ""}" onclick="state.activeCatTab='all';render()">전체 (24)</button>
+        ${CATEGORIES.map(c => {
+          const cQs = QUESTIONS.filter(q => q.cat === c.key);
+          const done = cQs.filter(q => state.answers[q.id] !== undefined).length;
+          return `<button class="btn sm ${state.activeCatTab === c.key ? "active" : ""}" onclick="state.activeCatTab='${c.key}';render()">${c.name} (${done}/${cQs.length})</button>`;
+        }).join("")}
+      </div>
+      ${visibleQs.map(q => {
+        const catObj = CATEGORIES.find(c => c.key === q.cat);
+        const selected = state.answers[q.id];
+        return `<div class="q-card"><div class="q-meta">${catObj.name} · 문항 ${q.id}</div><p class="q-title">${q.q}</p><div class="opt-grid">${q.opts.map((opt, idx) => `<button class="opt-btn ${selected === idx ? "selected" : ""}" onclick="setAnswer(${q.id}, ${idx})">${opt}</button>`).join("")}</div></div>`;
+      }).join("")}
+      <div class="actions-row"><button class="btn" onclick="goStep(1)">← 중요도 수정</button><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="fillSampleAnswers()">샘플 응답 채우기</button><button class="btn primary" onclick="goStep(3)">설문 결과 보기 →</button></div></div>
+    </div>
+  `;
+}
+
+function fillSampleAnswers() {
+  QUESTIONS.forEach((q, i) => { state.answers[q.id] = i % q.opts.length; });
+  saveState();
+  render();
+}
+
+function renderStepResults() {
+  if (getAnsweredCount() < QUESTIONS.length) {
+    state.step = 2;
+    saveState();
+    return renderStepSurvey();
+  }
+  const activeVenues = getActiveVenues();
+  const ranked = getRankedVenues().slice(0, 5);
+  const compared = activeVenues.filter(v => state.compareIds.includes(v.id)).map(evaluateVenueByAI);
+  return `
+    <div class="card">
+      <h2>4단계 · 나에게 맞는 웨딩홀 TOP 5</h2>
+      <p class="lead">적용 기준: <strong>${eHtml(getPreBudgetSummaryText())}</strong> · 중요도 합계 ${weightSum()}점</p>
+      ${ranked.length ? "" : "<div class=notice-box>선택 조건에 맞는 웨딩홀이 없습니다. 필터를 변경해 주세요.</div>"}
+      ${ranked.map((item, idx) => {
+        const isCompared = state.compareIds.includes(item.id);
+        const rental = getVenueRentalFee(item);
+        return `
+          <div class="venue-card">
+            <div class="venue-head">
+              <div>
+                <span class="rank-badge">TOP ${idx + 1}</span>
+                <span class="pill neutral" style="margin-left:6px">${eHtml(getVenueSido(item))} ${eHtml(getVenueSigungu(item))} · ${eHtml(item.tierGrade||"미확인")}</span>
+                <h3 style="margin:8px 0 2px;font-size:18px">${eHtml(item.name)} — ${eHtml(item.hallName)}</h3>
+                <div class="muted">대관료 ${rentalLabel(item)} · 식대 ${mealLabel(item)} · 보증 ${WedigySchema.guarantee(item)??"미확인"}${WedigySchema.guarantee(item)?"명":""} · ${eHtml(item.interiorStyle||"미확인")} · ${eHtml(item.foodType||"미확인")} · 확인일 ${eHtml(item.lastVerified)}</div>
+              </div>
+              <div style="text-align:right">
+                <div class="total-score">${item.finalScore}점</div>
+                <button class="btn sm ${isCompared ? "active" : ""}" style="margin-top:6px" onclick="toggleCompare(${eHtml(JSON.stringify(item.id))})">${isCompared ? "비교함에서 빼기" : "+ 비교하기"}</button>
+              </div>
+            </div>
+            <div class="muted">예상 합계(대관+식대+스드메): ${WedigySchema.total(item,getGuestCount(),getSdmCostManwon())===null?"상담 필요 (가격 또는 하객 정보 부족)":Math.round(WedigySchema.total(item,getGuestCount(),getSdmCostManwon())).toLocaleString()+"만 원"}${item.publicationHold?" · 견적 비공개":""}</div>
+            <div class="sub-scores">
+              ${CATEGORIES.map(c => `<div class="sub-box"><small>${c.name} 적합도</small><b>${item.fitScores[c.key]}점</b></div>`).join("")}
+            </div>
+            <div class="reason-box"><strong>선호 조건 분석:</strong> ${eHtml(buildReasonText(item))}</div>
+            <a class="btn sm" href="hall.html?id=${encodeURIComponent(item.id)}&amp;region=${encodeURIComponent(getVenueSido(item))}&amp;name=${encodeURIComponent(item.name)}&amp;hall=${encodeURIComponent(item.hallName)}&amp;from=survey" onclick="saveState()">상세 정보·후기 보기</a>
+          </div>
+          ${idx === 0 ? renderAdSlot("slot-result-infeed-1", "tier-infeed") : ""}${idx === 2 ? renderAdSlot("slot-result-infeed-2", "tier-infeed") : ""}
+        `;
+      }).join("")}
+      ${compared.length >= 2 ? `
+        <div class="card" style="background:#fcfbfa;margin-top:16px">
+          <h3 style="margin:0 0 10px">선택한 웨딩홀(${compared.length}곳) 항목별 비교</h3>
+          <div class="table-wrap"><table><thead><tr><th>구분</th>${compared.map(v => `<th>${eHtml(v.name)} (${eHtml(v.hallName)})</th>`).join("")}</tr></thead><tbody>
+            <tr><td><strong>최종 적합도</strong></td>${compared.map(v => `<td><strong>${v.finalScore}점</strong></td>`).join("")}</tr>
+            ${CATEGORIES.map(c => `<tr><td>${c.name} 적합도</td>${compared.map(v => `<td>${v.fitScores[c.key]}점</td>`).join("")}</tr>`).join("")}
+            <tr><td>지역 / 체급</td>${compared.map(v => `<td>${eHtml(getVenueSido(v))} ${eHtml(getVenueSigungu(v))} / ${eHtml(v.tierGrade || "미확인")}</td>`).join("")}</tr>
+            <tr><td>식대 / 대관료 / 보증</td>${compared.map(v=>`<td>${mealLabel(v)} / ${rentalLabel(v)} / ${WedigySchema.guarantee(v)??"미확인"}</td>`).join("")}</tr>
+            <tr><td>분위기 / 연회</td>${compared.map(v => `<td>${eHtml(v.interiorStyle||"미확인")} / ${eHtml(v.foodType||"미확인")}</td>`).join("")}</tr>
+          </tbody></table></div>
+        </div>
+      ` : `<p class="muted">※ 홀 카드의 <strong>+ 비교하기</strong> 버튼을 2~3개 선택하면 항목별 비교표가 나타납니다.</p>`}
+      <div class="actions-row"><button class="btn" onclick="goStep(0)">← 지역·선호 다시 선택</button><button class="btn" onclick="goStep(2)">← 설문 수정</button></div>
+    </div>
+  `;
+}
+
+render();
+syncFromRealtimeDB();
+
+
+</script>
+<!-- 자주 묻는 질문 (FAQ) -->
+<section class="card" style="max-width:1120px;margin:0 auto 24px;">
+  <h2 style="margin:0 0 12px;font-size:18px;color:var(--accent);">자주 묻는 질문 (FAQ)</h2>
+  <div style="display:flex;flex-direction:column;gap:10px;">
+    <details style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface);">
+      <summary style="font-weight:700;cursor:pointer;">표시된 대관료와 식대가 실제 계약가와 같나요?</summary>
+      <p style="margin:8px 0 0;color:var(--muted);font-size:13.5px;">웨디지에 표시된 금액은 수집·검증된 참고용 기준입니다. 예식 시즌, 요일, 시간대, 당일 계약 프로모션에 따라 실제 계약가와 차이가 있을 수 있으니 투어 시 최종 견적을 확인해 주세요.</p>
+    </details>
+    <details style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface);">
+      <summary style="font-weight:700;cursor:pointer;">예산 계산에 스드메 비용도 포함되나요?</summary>
+      <p style="margin:8px 0 0;color:var(--muted);font-size:13.5px;">네, 1단계에서 입력하신 스드메 비용(기본 390만 원)을 대관료와 최소보증인원 기준 식대에 합산해 예산 적합도를 계산합니다. 직접 금액을 수정해 보실 수 있습니다.</p>
+    </details>
+    <details style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface);">
+      <summary style="font-weight:700;cursor:pointer;">일부 지역이나 웨딩홀이 검색되지 않는 이유는 무엇인가요?</summary>
+      <p style="margin:8px 0 0;color:var(--muted);font-size:13.5px;">대관료·식대·보증인원이 미확인된 홀도 검색되며, 미확인·조건부 금액은 상담 필요로 표시합니다. 누락된 홀이나 최신 정보 제보는 <a href="submit.html">정보 제보</a>으로 보내주시면 반영하겠습니다.</p>
+    </details>
+    <details style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface);">
+      <summary style="font-weight:700;cursor:pointer;">회원가입 없이 무료로 이용할 수 있나요?</summary>
+      <p style="margin:8px 0 0;color:var(--muted);font-size:13.5px;">네, 별도의 회원가입이나 결제 없이 모든 지역 필터, 24문항 진단, 중요도 배점, 비교표 기능을 무료로 이용하실 수 있습니다.</p>
+    </details>
+  </div>
+</section>
+<footer class="wedigy-footer">
+  <div class="wedigy-footer-title">웨디지 (Wedigy) — 웨딩홀 견적 비교 및 정보 안내</div>
+  <div>
+    본 페이지의 비교 정보는 참고용 안내이며, 실제 계약 조건은 각 식장 및 업체의 최신 안내를 따릅니다.
+    이용 중 불편 사항이나 정보 정정 요청은 하단 문의하기로 접수해 주세요.
+  </div>
+  <div class="wedigy-footer-links">
+    <button type="button" onclick="openWedigyInfoModal('about')">서비스 소개</button>
+    <button type="button" onclick="openWedigyInfoModal('terms')">이용약관</button>
+    <button type="button" onclick="openWedigyInfoModal('privacy')">개인정보처리방침</button>
+    <a href="submit.html">정보 제보</a>
+    <a href="admin.html">관리자</a>
+  </div>
+</footer>
+
+<div id="wedigyWelcomeBanner" class="wedigy-modal-bg" onclick="if(event.target===this) closeWedigyWelcome(false)">
+  <div class="wedigy-modal-box">
+    <h3>웨디지(WEDIGY)에 오신 것을 환영합니다</h3>
+    <p>
+      <strong>웨디지</strong>는 전국 웨딩홀의 <strong>식대, 대관료, 최소보증인원, 주차·분위기</strong>를
+      한눈에 비교해 결혼 준비 예산을 현실적으로 잡을 수 있도록 돕는 무료 견적 비교 서비스입니다.
+    </p>
+    <ul>
+      <li>지역·예산·하객 수에 맞는 웨딩홀 후보를 빠르게 추려볼 수 있습니다.</li>
+      <li>표시된 금액은 수집·검증된 참고용 기준이며, 시즌·프로모션에 따라 실제 계약가와 다를 수 있습니다.</li>
+    </ul>
+    <div class="wedigy-modal-actions">
+      <button type="button" class="wedigy-btn" onclick="closeWedigyWelcome(true)">오늘 하루 보지 않기</button>
+      <button type="button" class="wedigy-btn primary" onclick="closeWedigyWelcome(false)">확인하고 시작하기</button>
+    </div>
+  </div>
+</div>
+
+<div id="wedigyInfoModal" class="wedigy-modal-bg" onclick="if(event.target===this) closeWedigyInfoModal()">
+  <div class="wedigy-modal-box">
+    <h3 id="wedigyInfoTitle">안내</h3>
+    <div id="wedigyInfoBody"></div>
+    <div class="wedigy-modal-actions">
+      <button type="button" class="wedigy-btn primary" onclick="closeWedigyInfoModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const WELCOME_KEY = "wedigy_welcome_hide_date";
+    const today = new Date().toISOString().slice(0, 10);
+
+    try {
+      if (false) {
+        document.getElementById("wedigyWelcomeBanner")?.classList.add("open");
+      }
+    } catch (e) {}
+
+    window.closeWedigyWelcome = function(hideToday) {
+      try {
+        if (hideToday) localStorage.setItem(WELCOME_KEY, today);
+      } catch (e) {}
+      document.getElementById("wedigyWelcomeBanner")?.classList.remove("open");
+    };
+
+    const CONTENT_MAP = {
+      about: {
+        title: "서비스 소개",
+        body: `
+          <p><strong>웨디지(WEDIGY)</strong>는 예비부부가 웨딩홀 투어 전 대관료·식대·보증인원 기준을 미리 파악하고 불필요한 발품을 줄일 수 있도록 만든 웨딩홀 견적 비교 서비스입니다.</p>
+          <p>지역별, 체급별(실속·표준·프리미엄·하이엔드) 조건과 24문항 진단·100점 중요도 배점을 바탕으로 예상 총액과 적합도 TOP 5를 비교할 수 있으며, 잘못된 정보나 최신 프로모션 제보는 정보 제보 페이지에서 접수하고 있습니다.</p>
+        `
+      },
+      terms: {
+        title: "이용약관",
+        body: `
+          <p><strong>제1조 (목적)</strong> 본 약관은 웨디지(WEDIGY)가 제공하는 웨딩홀 정보 비교 서비스의 이용 조건과 책임 범위를 규정합니다.</p>
+          <p><strong>제2조 (정보의 성격 및 면책)</strong> 본 사이트에 게시된 식대, 대관료, 최소보증인원, 프로모션 정보는 참고용 자료입니다. 예식장 사정, 시즌, 당일 계약 조건에 따라 실제 견적과 차이가 발생할 수 있으므로 최종 계약 전 반드시 해당 웨딩홀의 공식 안내를 확인하시기 바랍니다.</p>
+          <p><strong>제3조 (서비스 변경 및 중단)</strong> 운영자는 데이터 정비나 기술적 사유로 서비스 내용의 일부를 수정하거나 일시 중단할 수 있습니다.</p>
+          <p><strong>제4조 (저작권)</strong> 사이트 내 정리된 UI, 가이드 문구 및 편집 콘텐츠의 무단 복제·재배포를 금합니다.</p>
+        `
+      },
+      privacy: {
+        title: "개인정보처리방침",
+        body: `
+          <p>웨디지(WEDIGY)는 별도의 회원가입 없이 이용 가능하며, 민감한 개인정보를 수집·저장하지 않습니다.</p>
+          <p>다만 서비스 품질 개선, 이용 통계 분석 및 광고 게재를 위해 최소한의 접속 정보나 브라우저 쿠키가 활용될 수 있으며, 제3자 광고 사업자(Google AdSense 등)가 맞춤형 광고 제공을 위해 쿠키를 사용할 수 있습니다.</p>
+          <p>개인정보 및 서비스 관련 문의: <a href="submit.html">문의 및 정보 제보</a></p>
+        `
+      }
+    };
+
+    window.openWedigyInfoModal = function(key) {
+      const data = CONTENT_MAP[key];
+      if (!data) return;
+      document.getElementById("wedigyInfoTitle").textContent = data.title;
+      document.getElementById("wedigyInfoBody").innerHTML = data.body;
+      document.getElementById("wedigyInfoModal")?.classList.add("open");
+    };
+
+    window.closeWedigyInfoModal = function() {
+      document.getElementById("wedigyInfoModal")?.classList.remove("open");
+    };
+  })();
+</script>
+</body>
+</html>
+

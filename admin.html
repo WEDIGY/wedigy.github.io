@@ -10,7 +10,7 @@
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-    background: #f6f3ef;
+    background: #FDFBF8;
     color: #1f1c1a;
     line-height: 1.5;
   }
@@ -245,11 +245,37 @@
     </div>
 
     <div class="card">
-      <h2>광고 슬롯 설정 (Realtime DB 동기화)</h2>
+      <h2>전국 공통 광고 슬롯 설정</h2>
       <div id="adSlotsList"></div>
       <div style="margin-top:12px;">
         <button type="button" class="btn primary" onclick="window.saveAdSlots()">광고 설정 저장</button>
       </div>
+    </div>
+    <div class="card" id="regionalAdsCard">
+      <div class="card-head"><h2>지역별 유료 광고 관리</h2><span id="regionalAdStatus" class="count-label" role="status">지역을 선택하세요.</span></div>
+      <p style="font-size:13px;color:#665e57">시·도 전체 또는 시·군·구를 선택하면 배너 4개를 각각 설정할 수 있습니다. 동일한 지역에서만 노출되며 활성화 및 게시 기간을 기준으로 표시됩니다.</p>
+      <div class="grid-form"><label>시·도<select id="regionalAdSido"><option value="">시·도 선택</option></select></label><label>시·군·구<input id="regionalAdCity" list="regionalAdCities" placeholder="비워두면 시·도 전체" maxlength="40"><datalist id="regionalAdCities"></datalist></label></div>
+      <div class="toolbar-row"><button type="button" class="btn" onclick="window.openRegionalAds()">선택 지역 불러오기</button></div>
+      <div id="regionalAdSlots"></div>
+      <p style="font-size:12px;color:#665e57">광고주 계약금액, 계좌번호, 연락처 등 비공개 결제 정보는 입력하지 마세요. 광고 이미지·이동 링크·기간은 공개 데이터로 저장됩니다.</p>
+      <button type="button" class="btn primary" id="saveRegionalAdsBtn" onclick="window.saveRegionalAds()" disabled>선택 지역 광고 저장</button>
+    </div>
+    <div class="card" id="venueAdsCard">
+      <div class="card-head"><h2>웨딩홀 업체별 제휴·프로모션</h2><span id="venueAdStatus" class="count-label" role="status">업체를 선택하세요.</span></div>
+      <p style="font-size:13px;color:#665e57">업체 상세 페이지에만 전용 배너를 노출합니다. 같은 지역·업체명·주소의 개별 홀은 하나의 배너를 공유합니다. 주소가 없는 홀은 개별 등록됩니다.</p>
+      <div class="grid-form"><label>업체 검색<input id="venueAdSearch" placeholder="업체명, 지역, 주소" maxlength="100"></label><label>업체 선택<select id="venueAdSelect"><option value="">업체 선택</option></select></label></div>
+      <div class="toolbar-row"><button type="button" class="btn" onclick="window.openVenueAd()">선택 업체 광고 불러오기</button></div>
+      <div id="venueAdForm"></div>
+      <p style="font-size:12px;color:#665e57">업체의 공개 승인된 프로모션만 등록하세요. 비공개 계약금액·개인정보는 입력하지 마세요.</p>
+      <button type="button" id="saveVenueAdBtn" class="btn primary" onclick="window.saveVenueAd()" disabled>업체 광고 저장</button>
+    </div>
+    <div class="card" id="pageAdsCard">
+      <div class="card-head"><h2>페이지별 상단·설문 우측 광고</h2><span id="pageAdStatus" class="count-label" role="status">페이지 선택</span></div>
+      <p style="font-size:13px;color:#665e57">각 페이지 상단 배너 2개 및 설문 우측 세로 배너 2개를 개별 판매·관리합니다. 지역 선택 시 해당 지역 전용, 업체 상세는 해당 업체 전용으로만 노출됩니다.</p>
+      <div class="grid-form"><label>페이지 종류<select id="pageAdPage"></select></label><label>지역·업체 검색<input id="pageAdSearch" placeholder="서울, 전주시, 업체명" maxlength="100"></label><label>노출 대상<select id="pageAdTarget"><option value="">대상 선택</option></select></label></div>
+      <div class="toolbar-row"><button type="button" class="btn" onclick="window.openPageAds()">선택 페이지 광고 불러오기</button></div>
+      <div id="pageAdForm"></div>
+      <button type="button" id="savePageAdsBtn" class="btn primary" onclick="window.savePageAds()" disabled>페이지 광고 저장</button>
     </div>
   </div>
 </div>
@@ -346,7 +372,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="./firebase-config.js"></script>
-<script src="./wedigy-schema.js"></script>
+<script src="./wedigy-schema.js"></script><script src="./wedigy-ads.js"></script>
 
 <script>
 (function() {
@@ -409,6 +435,8 @@
     codeOrImg: "",
     linkUrl: ""
   }));
+  let regionalAdRows=[];
+  let regionalAdTarget=null;
   let isInitialized = false;
   let dbReady=false;
   let lastSaved=[];
@@ -459,11 +487,11 @@
       const [h,p,a]=await Promise.all([window.wedigyDb.ref("halls").once("value"),window.wedigyDb.ref("hallAdminMeta").once("value"),window.wedigyDb.ref("adSlots").once("value")]);
       const data=h.val(),meta=p.val()||{};
       venues=(Array.isArray(data)?data:Object.values(data||{})).filter(Boolean).map(v=>WedigySchema.mergePrivate(v,meta[v.id]));
-      const ads=a.val();if(ads)adSlots=Object.values(ads).filter(Boolean);
+      const ads=a.val();const allAds=WedigyAds.rows(ads);adSlots=adSlots.map(def=>({...def,...(allAds.find(x=>x.id===def.id&&WedigyAds.isGlobal(x))||{})}));regionalAdRows=allAds.filter(WedigyAds.isRegional);
       ensureVenueIds();lastSaved=JSON.parse(JSON.stringify(venues));dbReady=true;
       if(badge)badge.textContent="Realtime DB 연결됨";
     }catch(err){if(badge)badge.textContent="DB 연결/관리자 권한 확인 필요 (저장 잠김)";console.warn(err);}
-    populateSearchSidoOptions();renderVenueTable();renderAdSlots();
+    populateSearchSidoOptions();renderVenueTable();renderAdSlots();setupRegionalAds();setupVenueAds();setupPageAds();
   }
 
   async function persistVenues() {
@@ -1146,23 +1174,105 @@
   };
 
   window.saveAdSlots = async function() {
-    adSlots = adSlots.map((s, i) => ({
-      ...s,
-      enabled: !!document.getElementById(`adEn_${i}`).checked,
-      codeOrImg: document.getElementById(`adImg_${i}`).value.trim(),
-      linkUrl: document.getElementById(`adLink_${i}`).value.trim()
-    }));
-    localStorage.setItem(STORAGE_KEY_ADS, JSON.stringify(adSlots));
-    if (window.wedigyDb) {
-      try {
-        await window.wedigyDb.ref("adSlots").set(adSlots);
-      } catch (err) {
-        console.error(err);
-        alert("광고 설정 DB 저장 중 오류가 발생했습니다.");
-        return;
-      }
+    if(!dbReady||!window.wedigyDb||!isAllowedAdmin(window.wedigyAuth?.currentUser)){alert("관리자 DB 권한 확인 필요");return;}
+    const next=adSlots.map((s,i)=>({...s,enabled:!!document.getElementById(`adEn_${i}`).checked,codeOrImg:document.getElementById(`adImg_${i}`).value.trim(),linkUrl:document.getElementById(`adLink_${i}`).value.trim()}));
+    if(next.some(s=>s.enabled&&(!WedigyAds.url(s.codeOrImg,true)||(s.linkUrl&&!WedigyAds.url(s.linkUrl))))){alert("광고 이미지 또는 링크를 확인해 주세요.");return;}
+    try{
+      const result=await window.wedigyDb.ref("adSlots").transaction(current=>WedigyAds.mergeGlobal(current,next));
+      if(!result.committed)throw Error("저장이 취소됨");
+      adSlots=next;regionalAdRows=WedigyAds.rows(result.snapshot.val()).filter(WedigyAds.isRegional);
+      localStorage.setItem(STORAGE_KEY_ADS,JSON.stringify(result.snapshot.val()));
+      alert("광고 슬롯 설정이 저장되었습니다.");
+    }catch(err){console.error(err);alert("광고 설정 DB 저장 중 오류가 발생했습니다.");}
+  };
+  function setupRegionalAds(){
+    const sido=document.getElementById("regionalAdSido"),city=document.getElementById("regionalAdCity");
+    if(!sido||!city)return;
+    if(sido.options.length===1)for(const name of WedigyAds.REGIONS){const option=document.createElement("option");option.value=name;option.textContent=name;sido.append(option);}
+    function invalidate(){regionalAdTarget=null;document.getElementById("saveRegionalAdsBtn").disabled=true;document.getElementById("regionalAdSlots").innerHTML="";document.getElementById("regionalAdStatus").textContent="선택 지역 불러오기를 눌러 주세요.";}
+    sido.onchange=()=>{city.value="";const list=document.getElementById("regionalAdCities");list.replaceChildren();const options=[...new Set(venues.filter(v=>WedigyAds.regionName(v.sido||v.region)===sido.value).map(v=>WedigyAds.cityName(sido.value,v.sigungu)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ko"));for(const name of options){const e=document.createElement("option");e.value=name;list.append(e);}invalidate();};city.oninput=invalidate;
+  }
+  window.openRegionalAds=async function(){
+    if(!dbReady||!window.wedigyDb||!isAllowedAdmin(window.wedigyAuth?.currentUser)){alert("관리자 DB 권한 확인 필요");return;}
+    const t=WedigyAds.target(document.getElementById("regionalAdSido").value,document.getElementById("regionalAdCity").value);
+    if(!t){alert("시·도를 선택해 주세요.");return;}
+    const save=document.getElementById("saveRegionalAdsBtn");save.disabled=true;
+    try{regionalAdRows=WedigyAds.rows((await window.wedigyDb.ref("adSlots").once("value")).val()).filter(WedigyAds.isRegional);}catch{alert("지역별 광고 데이터 연결 실패");return;}
+    const selected=WedigyAds.target(document.getElementById("regionalAdSido").value,document.getElementById("regionalAdCity").value);
+    if(!selected||selected.sido!==t.sido||selected.sigungu!==t.sigungu)return;
+    regionalAdTarget=t;const slots=WedigyAds.getRegional(regionalAdRows,t.sido,t.sigungu);
+    document.getElementById("regionalAdStatus").textContent=t.sido+" "+(t.sigungu||"전체")+" · 4개 슬롯";
+    const wrap=document.getElementById("regionalAdSlots");wrap.innerHTML=[1,2,3,4].map(position=>{const s=slots.find(x=>x.position===position)||{};return `<section class="card" style="margin:12px 0;padding:14px;background:#fffdfb"><div class="card-head"><h3 style="font-size:15px;margin:0">배너 ${position}</h3><label><input type="checkbox" id="regEnabled${position}" ${s.enabled===true?"checked":""}> 사용</label></div><div class="grid-form"><label>공개 광고주명<input id="regLabel${position}" maxlength="100" value="${escapeHtml(s.label||"")}" placeholder="웨딩홀·업체명"></label><label>배너 이미지 URL<input id="regImage${position}" maxlength="1000" value="${escapeHtml(s.codeOrImg||"")}" placeholder="https:// 또는 ./banner.png"></label><label>이동 링크<input id="regLink${position}" maxlength="1000" value="${escapeHtml(s.linkUrl||"")}" placeholder="https://업체 페이지"></label><label>노출 시작일<input type="date" id="regStart${position}" value="${escapeHtml(s.startDate||"")}"></label><label>노출 종료일<input type="date" id="regEnd${position}" value="${escapeHtml(s.endDate||"")}"></label></div></section>`;}).join("");
+    save.disabled=false;
+  };
+  window.saveRegionalAds=async function(){
+    if(!regionalAdTarget||!dbReady||!window.wedigyDb||!isAllowedAdmin(window.wedigyAuth?.currentUser)){alert("지역 또는 관리자 권한 확인 필요");return;}
+    const t=regionalAdTarget;const save=document.getElementById("saveRegionalAdsBtn");
+    const next=[1,2,3,4].map(position=>({id:WedigyAds.regionalId(t,position),scope:"regional",sido:t.sido,sigungu:t.sigungu,position,type:"banner",enabled:document.getElementById("regEnabled"+position).checked,label:document.getElementById("regLabel"+position).value.trim(),codeOrImg:document.getElementById("regImage"+position).value.trim(),linkUrl:document.getElementById("regLink"+position).value.trim(),startDate:document.getElementById("regStart"+position).value,endDate:document.getElementById("regEnd"+position).value}));
+    for(const s of next){if(s.enabled&&(!s.label||!WedigyAds.url(s.codeOrImg,true)||(s.linkUrl&&!WedigyAds.url(s.linkUrl)))){alert("배너 "+s.position+"의 광고주명, 이미지, HTTPS 링크를 확인해 주세요.");return;}if(s.startDate&&s.endDate&&s.startDate>s.endDate){alert("배너 "+s.position+"의 게시 기간을 확인해 주세요.");return;}}
+    save.disabled=true;
+    try{const result=await window.wedigyDb.ref("adSlots").transaction(current=>WedigyAds.mergeRegion(current,t.sido,t.sigungu,next));if(!result.committed)throw Error("저장 취소");regionalAdRows=WedigyAds.rows(result.snapshot.val()).filter(WedigyAds.isRegional);try{localStorage.setItem(STORAGE_KEY_ADS,JSON.stringify(result.snapshot.val()));}catch{}alert(t.sido+" "+(t.sigungu||"전체")+" 지역 광고가 저장되었습니다.");}catch(e){alert("권한 또는 연결 오류로 지역 광고 저장에 실패했습니다.");console.error(e);}finally{if(regionalAdTarget===t)save.disabled=false;}
+  };
+
+  let selectedVenueAd=null,venueAdTargets=new Map();
+  function setupVenueAds(){
+    const search=document.getElementById("venueAdSearch"),select=document.getElementById("venueAdSelect"),save=document.getElementById("saveVenueAdBtn");
+    function invalidate(){selectedVenueAd=null;save.disabled=true;document.getElementById("venueAdForm").innerHTML="";document.getElementById("venueAdStatus").textContent="업체를 선택한 뒤 불러오세요.";}
+    function refresh(){invalidate();venueAdTargets=new Map();select.replaceChildren(new Option("업체 선택",""));const q=search.value.trim().toLowerCase();
+      for(const v of venues){const t=WedigyAds.venueTarget(v);if(t&&!venueAdTargets.has(t.key))venueAdTargets.set(t.key,t);}
+      const items=[...venueAdTargets.values()].filter(t=>[t.name,t.sido,t.sigungu,t.address].join(" ").toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name,"ko"));
+      for(const t of items)select.add(new Option(t.name+" · "+[t.sido,t.sigungu,t.address||("주소 미등록 · "+t.hallName+" ("+t.hallId+")")].filter(Boolean).join(" "),t.key));
     }
-    alert("광고 슬롯 설정이 저장되었습니다.");
+    search.oninput=refresh;select.onchange=invalidate;refresh();
+  }
+  window.openVenueAd=async function(){
+    if(!dbReady||!window.wedigyDb||!isAllowedAdmin(window.wedigyAuth?.currentUser)){alert("관리자 DB 권한 확인 필요");return;}
+    const select=document.getElementById("venueAdSelect"),save=document.getElementById("saveVenueAdBtn"),t=venueAdTargets.get(select.value);if(!t){alert("업체를 선택해 주세요.");return;}
+    save.disabled=true;selectedVenueAd=null;
+    let s;try{s=WedigyAds.getVenue((await window.wedigyDb.ref("adSlots").once("value")).val(),t)||{};}catch{alert("광고 데이터 연결 실패");return;}
+    if(select.value!==t.key)return;selectedVenueAd=t;
+    document.getElementById("venueAdStatus").textContent=t.name+" · 업체 전용 배너";
+    document.getElementById("venueAdForm").innerHTML=`<div class="grid-form"><label><input id="venueAdEnabled" type="checkbox" ${s.enabled===true?"checked":""}> 광고 사용</label><label>혜택 제목<input id="venueAdLabel" maxlength="100" value="${escapeHtml(s.label||"")}" placeholder="업체 제공 혜택 제목"></label><label>배너 이미지 URL<input id="venueAdImage" maxlength="1000" value="${escapeHtml(s.codeOrImg||"")}" placeholder="https://…"></label><label>상담·혜택 링크<input id="venueAdLink" maxlength="1000" value="${escapeHtml(s.linkUrl||"")}" placeholder="https://…"></label><label>게시 시작일<input id="venueAdStart" type="date" value="${escapeHtml(s.startDate||"")}"></label><label>게시 종료일<input id="venueAdEnd" type="date" value="${escapeHtml(s.endDate||"")}"></label><label>공개 혜택 내용<textarea id="venueAdText" maxlength="500" rows="4" placeholder="혜택과 적용 조건 (선택)">${escapeHtml(s.promoText||"")}</textarea></label></div>`;
+    save.disabled=false;
+  };
+  window.saveVenueAd=async function(){
+    const t=selectedVenueAd,save=document.getElementById("saveVenueAdBtn");if(!t||!dbReady||!window.wedigyDb||!isAllowedAdmin(window.wedigyAuth?.currentUser)){alert("업체 또는 관리자 권한 확인 필요");return;}
+    const get=id=>document.getElementById(id).value.trim();
+    const s={id:WedigyAds.venueId(t),scope:"venue",venueKey:t.key,type:"banner",enabled:document.getElementById("venueAdEnabled").checked,label:get("venueAdLabel"),codeOrImg:get("venueAdImage"),linkUrl:get("venueAdLink"),startDate:get("venueAdStart"),endDate:get("venueAdEnd"),promoText:get("venueAdText")};
+    if(s.enabled&&(!s.label||!WedigyAds.url(s.codeOrImg,true)||!WedigyAds.url(s.linkUrl)||!s.startDate||!s.endDate)){alert("혜택 제목, 이미지, HTTPS 상담 링크, 시작·종료일을 입력해 주세요.");return;}
+    if(s.startDate&&s.endDate&&s.startDate>s.endDate){alert("게시 기간을 확인해 주세요.");return;}
+    save.disabled=true;try{const r=await window.wedigyDb.ref("adSlots").transaction(current=>WedigyAds.mergeVenue(current,t,s));if(!r.committed)throw Error("저장 취소");try{localStorage.setItem(STORAGE_KEY_ADS,JSON.stringify(r.snapshot.val()));}catch{}alert(t.name+" 업체 광고가 저장되었습니다.");}catch(e){console.error(e);alert("업체 광고 저장 실패 · 권한 또는 연결 확인");}finally{if(selectedVenueAd===t)save.disabled=false;}
+  };
+
+  let selectedPageAd=null,pageAdTargets=new Map();
+  function setupPageAds(){
+    const page=document.getElementById("pageAdPage"),search=document.getElementById("pageAdSearch"),select=document.getElementById("pageAdTarget"),save=document.getElementById("savePageAdsBtn");
+    for(const [key,label] of Object.entries(WedigyAds.PAGES))page.add(new Option(label,key));
+    function invalidate(){selectedPageAd=null;save.disabled=true;document.getElementById("pageAdForm").innerHTML="";document.getElementById("pageAdStatus").textContent="노출 대상 선택 후 불러오세요.";}
+    function refresh(){invalidate();pageAdTargets=new Map();select.replaceChildren(new Option("대상 선택",""));
+      const p=page.value,q=search.value.trim().toLowerCase(),targets=[];
+      if(p==="region"||p==="survey"){if(p==="survey")targets.push(WedigyAds.pageTarget(p));for(const sido of WedigyAds.REGIONS)targets.push(WedigyAds.pageTarget(p,sido));for(const v of venues)if(v.sigungu)targets.push(WedigyAds.pageTarget(p,v.sido||v.region,v.sigungu));}
+      else if(p==="hall"){for(const v of venues){const t=WedigyAds.venueTarget(v);if(t)targets.push(WedigyAds.pageTarget(p,"","",t));}}
+      else targets.push(WedigyAds.pageTarget(p));
+      for(const t of targets)if(t&&t.label.toLowerCase().includes(q)&&!pageAdTargets.has(t.key)){pageAdTargets.set(t.key,t);select.add(new Option(t.label,t.key));}
+      if(select.options.length===2)select.selectedIndex=1;
+    }
+    page.onchange=()=>{search.value="";refresh();};search.oninput=refresh;select.onchange=invalidate;refresh();
+  }
+  window.openPageAds=async function(){
+    if(!dbReady||!window.wedigyDb||!isAllowedAdmin(window.wedigyAuth?.currentUser)){alert("관리자 DB 권한 확인 필요");return;}
+    const select=document.getElementById("pageAdTarget"),save=document.getElementById("savePageAdsBtn"),t=pageAdTargets.get(select.value);if(!t){alert("노출 대상을 선택해 주세요.");return;}
+    save.disabled=true;selectedPageAd=null;
+    let slots;try{slots=WedigyAds.getPage((await window.wedigyDb.ref("adSlots").once("value")).val(),t);}catch{alert("페이지 광고 불러오기 실패");return;}
+    if(select.value!==t.key)return;selectedPageAd=t;document.getElementById("pageAdStatus").textContent=t.label;
+    document.getElementById("pageAdForm").innerHTML=WedigyAds.pagePositions(t).map(pos=>{const s=slots.find(x=>x.position===pos)||{},label=pos.startsWith("top")?"상단 가로 "+pos.slice(-1):"우측 세로 "+pos.slice(-1);return `<section class="card" style="margin:12px 0;padding:14px"><h3>${label}</h3><div class="grid-form"><label><input type="checkbox" id="pageEnabled${pos}" ${s.enabled===true?"checked":""}> 사용</label><label>광고주명<input id="pageLabel${pos}" maxlength="100" value="${escapeHtml(s.label||"")}"></label><label>이미지 URL<input id="pageImage${pos}" maxlength="1000" value="${escapeHtml(s.codeOrImg||"")}"></label><label>HTTPS 이동 링크<input id="pageLink${pos}" maxlength="1000" value="${escapeHtml(s.linkUrl||"")}"></label><label>시작일<input id="pageStart${pos}" type="date" value="${escapeHtml(s.startDate||"")}"></label><label>종료일<input id="pageEnd${pos}" type="date" value="${escapeHtml(s.endDate||"")}"></label></div></section>`;}).join("");
+    save.disabled=false;
+  };
+  window.savePageAds=async function(){
+    const t=selectedPageAd,save=document.getElementById("savePageAdsBtn");if(!t||!dbReady||!window.wedigyDb||!isAllowedAdmin(window.wedigyAuth?.currentUser)){alert("대상 및 관리자 권한 확인 필요");return;}
+    const next=WedigyAds.pagePositions(t).map(pos=>{const get=id=>document.getElementById(id+pos).value.trim();return {id:WedigyAds.pageId(t,pos),scope:"page",pageKey:t.key,position:pos,type:"banner",enabled:document.getElementById("pageEnabled"+pos).checked,label:get("pageLabel"),codeOrImg:get("pageImage"),linkUrl:get("pageLink"),startDate:get("pageStart"),endDate:get("pageEnd")};});
+    for(const s of next){if(s.enabled&&(!s.label||!WedigyAds.url(s.codeOrImg,true)||!WedigyAds.url(s.linkUrl)||!s.startDate||!s.endDate)){alert(s.position+" 광고주명·이미지·HTTPS 링크·게시 기간을 입력해 주세요.");return;}if(s.startDate&&s.endDate&&s.startDate>s.endDate){alert("게시 기간 확인 필요");return;}}
+    save.disabled=true;try{const r=await window.wedigyDb.ref("adSlots").transaction(current=>WedigyAds.mergePage(current,t,next));if(!r.committed)throw Error("저장 취소");try{localStorage.setItem(STORAGE_KEY_ADS,JSON.stringify(r.snapshot.val()));}catch{}alert(t.label+" 광고 저장 완료");}catch(e){console.error(e);alert("권한 또는 연결 오류로 페이지 광고 저장 실패");}finally{if(selectedPageAd===t)save.disabled=false;}
   };
 
   window.logoutAdmin = async function() {
@@ -1177,3 +1287,4 @@
 </script>
 </body>
 </html>
+
