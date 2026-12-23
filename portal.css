@@ -24,3 +24,20 @@
 /* Header emblem only: hide the wordmark embedded in the source image. */
 .site-header .brand img{clip-path:inset(0 0 28% 0);transform:translateY(8px) scale(1.12);flex-shrink:0}
 @media(max-width:560px){.site-header .brand img{transform:translateY(6px) scale(1.12)}}
+
+/* Mood browsing — actual approved hall photos where present, compact colour cards otherwise. */
+.mood-showcase{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.mood-card{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-height:148px;min-width:0;overflow:hidden;border-radius:16px;border:1px solid var(--line);color:#352c26;background:#f1e8df;transition:box-shadow .15s,border-color .15s}
+.mood-card[data-mood="hotel"]{background:#e5dbd1}.mood-card[data-mood="bright"]{background:#faf4eb}.mood-card[data-mood="garden"]{background:#e7ebe2}.mood-card[data-mood="outdoor"]{background:#e5e9de}.mood-card[data-mood="chapel"]{background:#f0e9e1}.mood-card[data-mood="modern"]{background:#eee3e1}
+.mood-card:hover{border-color:var(--gold);box-shadow:var(--shadow)}
+.mood-card>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.mood-card.has-photo{color:white}
+.mood-card.has-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(28,19,16,.85),rgba(28,19,16,.1));z-index:-1}
+.mood-copy{width:100%;padding:17px 19px;min-width:0}
+.mood-copy>strong{display:block;font-size:20px;letter-spacing:-.5px;line-height:1.35;margin:3px 0}
+.mood-sub{font-size:12px;opacity:.8}
+.mood-photo-credit{display:none;font-size:11px;overflow-wrap:anywhere;margin-top:4px;opacity:.9}
+.mood-card.has-photo .mood-photo-credit{display:block}
+.mood-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin-top:8px}
+.mood-bottom>span:last-child{margin-left:auto;font-size:20px;line-height:1}
+@media(max-width:720px){.mood-showcase{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mood-copy{padding:13px}.mood-copy>strong{font-size:17px}.mood-card{min-height:132px}}
