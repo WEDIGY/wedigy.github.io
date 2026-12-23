@@ -3,17 +3,17 @@
 <style>
 *{box-sizing:border-box}body{margin:0;padding:12px;background:#FDFBF8;color:#24211e;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}main{max-width:760px;margin:auto;background:white;border:1px solid #E8DED0;border-radius:16px;padding:24px}h1{font-size:24px;margin:0 0 8px}p{color:#6d665f}form{display:grid;gap:14px}label{display:grid;gap:5px;font-weight:600}input,select,textarea{width:100%;padding:11px;border:1px solid #d9cfc4;border-radius:9px;font:inherit;background:white;color:#24211e}textarea{min-height:100px;resize:vertical}.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}.notice{background:#f5efe8;border-radius:9px;padding:12px;font-size:13px}.check{display:flex;gap:9px;align-items:flex-start;font-size:13px}.check input{width:auto;margin-top:5px}button{padding:13px;border:0;border-radius:24px;background:#8f4a58;color:white;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:wait}.trap{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}#status{min-height:24px;color:#554336}a{color:#81543e}@media(max-width:550px){body{padding:5px}main{padding:17px}.split{grid-template-columns:1fr}}
 </style></head><body><main>
-<h1>웨딩홀 실제 견적 제보</h1><p>견적서를 첨부해 주세요. 운영자가 확인한 뒤 공개 가능한 정보만 반영합니다.</p>
+<h1>웨딩홀 정보 제보</h1><p>견적서 또는 수정 정보의 증빙 자료를 첨부해 주세요. 운영자가 확인한 뒤 공개 가능한 정보만 반영합니다.</p>
 <form id="report">
 <input type="hidden" name="token" id="token">
 <label class="trap" aria-hidden="true">비워 두세요<input name="trap" tabindex="-1" autocomplete="off"></label>
-<label>제보 유형<select name="type" required><option>실제 견적</option><option>신규 웨딩홀</option><option>기존 정보 수정</option></select></label>
-<div class="split"><label>지역<input name="region" required maxlength="80" placeholder="예: 전북 전주시"></label><label>웨딩홀·홀 이름<input name="hall" required maxlength="120"></label></div>
+<label>제보 유형<select name="type" required><option>실제 견적</option><option>신규 웨딩홀</option><option <? if (correction) { ?>selected<? } ?>>기존 정보 수정</option></select></label>
+<div class="split"><label>지역<input name="region" value="<?= region ?>" required maxlength="80" placeholder="예: 전북 전주시"></label><label>웨딩홀·홀 이름<input name="hall" value="<?= hall ?>" required maxlength="120"></label></div>
 <div class="split"><label>대관료 (만원, 선택)<input name="rental" type="number" min="0" max="1000000" step="1"></label><label>성인 1인 식대 (원, 선택)<input name="meal" type="number" min="0" max="10000000" step="1"></label></div>
 <div class="split"><label>예식 예정일 (선택)<input name="date" type="date"></label><label>최소 보증인원 (선택)<input name="guests" type="number" min="1" max="10000" step="1"></label></div>
 <label>추가 내용<textarea name="details" maxlength="1500" placeholder="상담일, 식사 형태, 가격 적용 조건 등"></textarea></label>
-<label>견적서 첨부 (필수)<input type="file" name="proof" id="proof" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required></label>
-<p class="notice">PDF·PNG·JPG 1개, 최대 5MB. 계약자 이름, 연락처, 서명, 계좌정보 및 비공개 조건을 가린 파일만 제출하세요. 제보 내용과 첨부는 운영자 이메일로 전달되며 자동 게시되지 않습니다.</p>
+<label>증빙 자료 첨부 (필수)<input type="file" name="proof" id="proof" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required></label>
+<p class="notice">실제 견적은 견적서, 정보 수정은 공식 자료 또는 직접 촬영한 증빙 사진을 첨부해 주세요. PDF·PNG·JPG 1개, 최대 5MB. 계약자 이름, 연락처, 서명, 계좌정보 및 비공개 조건을 가린 파일만 제출하세요. 제보 내용과 첨부는 운영자 이메일로 전달되며 자동 게시되지 않습니다.</p>
 <label class="check"><input type="checkbox" name="consent" value="yes" required><span>제보 내용과 증빙 파일이 검수 목적으로 운영자 이메일에 전달되는 것에 동의하며, 개인정보와 비공개 정보를 삭제했습니다. <a href="https://wedigy.github.io/privacy.html" target="_blank" rel="noopener noreferrer">개인정보처리방침</a></span></label>
 <button id="send" type="submit" disabled>정보 제보하기</button>
 <div id="status" role="status" aria-live="polite">접수 준비 중...</div>
@@ -21,6 +21,6 @@
 </main><script>
 const form=document.getElementById('report'),status=document.getElementById('status'),send=document.getElementById('send'),token=document.getElementById('token');
 function prepare(){send.disabled=true;google.script.run.withSuccessHandler(t=>{token.value=t;send.disabled=false;status.textContent='';}).withFailureHandler(()=>{status.textContent='접수 서비스 연결 실패. 잠시 뒤 새로고침해 주세요.';}).startReport();}
-form.addEventListener('submit',e=>{e.preventDefault();if(send.disabled||!form.reportValidity())return;const f=document.getElementById('proof').files[0];if(!f||f.size>5*1024*1024||!['application/pdf','image/png','image/jpeg'].includes(f.type)){status.textContent='PDF, PNG, JPG 형식의 5MB 이하 견적서를 첨부해 주세요.';return;}send.disabled=true;status.textContent='견적서를 전송하고 있습니다...';google.script.run.withSuccessHandler(result=>{if(result&&result.ok){form.reset();send.disabled=true;status.textContent='제보 접수 완료! 접수번호: '+result.id;return;}status.textContent='접수 상태를 확인할 수 없습니다.';}).withFailureHandler(err=>{status.textContent=String(err&&err.message||'제보 실패. 다시 시도해 주세요.').replace(/^Exception:\s*/,'').slice(0,200);send.disabled=false;}).submitReport(form);});
+form.addEventListener('submit',e=>{e.preventDefault();if(send.disabled||!form.reportValidity())return;const f=document.getElementById('proof').files[0];if(!f||f.size>5*1024*1024||!['application/pdf','image/png','image/jpeg'].includes(f.type)){status.textContent='PDF, PNG, JPG 형식의 5MB 이하 증빙 자료를 첨부해 주세요.';return;}send.disabled=true;status.textContent='증빙 자료를 전송하고 있습니다...';google.script.run.withSuccessHandler(result=>{if(result&&result.ok){form.reset();send.disabled=true;status.textContent='제보 접수 완료! 접수번호: '+result.id;return;}status.textContent='접수 상태를 확인할 수 없습니다.';}).withFailureHandler(err=>{status.textContent=String(err&&err.message||'제보 실패. 다시 시도해 주세요.').replace(/^Exception:\s*/,'').slice(0,200);send.disabled=false;}).submitReport(form);});
 prepare();
 </script></body></html>

@@ -3,8 +3,13 @@ const MAX_UPLOAD = 5 * 1024 * 1024;
 const MAX_DAILY_REPORTS = 20;
 const MIN_INTERVAL_MS = 2500;
 const TYPES = ['실제 견적','신규 웨딩홀','기존 정보 수정'];
-function doGet() {
-  return HtmlService.createHtmlOutputFromFile('Report')
+function doGet(e) {
+  const p = e && e.parameter || {};
+  const t = HtmlService.createTemplateFromFile('Report');
+  t.correction = p.type === 'correction';
+  t.region = t.correction ? String(p.region || '').slice(0,80) : '';
+  t.hall = t.correction ? String(p.hall || '').slice(0,120) : '';
+  return t.evaluate()
     .setTitle('웨디지 실제 견적 제보')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
@@ -26,9 +31,9 @@ function number_(value, max, floor) {
   return s;
 }
 function checkUpload_(blob) {
-  if (!blob || typeof blob.getBytes !== 'function') fail_('견적서를 반드시 첨부해 주세요.');
+  if (!blob || typeof blob.getBytes !== 'function') fail_('증빙 자료를 반드시 첨부해 주세요.');
   const bytes = blob.getBytes();
-  if (!bytes.length || bytes.length > MAX_UPLOAD) fail_('견적서는 5MB 이하 파일만 첨부할 수 있습니다.');
+  if (!bytes.length || bytes.length > MAX_UPLOAD) fail_('증빙 자료는 5MB 이하 파일만 첨부할 수 있습니다.');
   const b = bytes.map(x => x & 255);
   let mime = '', ext = '';
   if (b.length > 5 && b[0]===37 && b[1]===80 && b[2]===68 && b[3]===70 && b[4]===45) {mime='application/pdf';ext='pdf';}

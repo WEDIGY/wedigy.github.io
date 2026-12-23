@@ -17,13 +17,8 @@
     for(const card of host.querySelectorAll('[data-mood]')){
       const key=card.dataset.mood,items=moodItems(rows,key),count=card.querySelector('.mood-count'),credit=card.querySelector('.mood-photo-credit');
       if(count)count.textContent=fmt(items.length)+'개 홀';
-      const chosen=items.find(v=>S.photoRecord?.(v));const record=chosen&&S.photoRecord(chosen);
-      if(record){
-        const image=document.createElement('img');image.src=S.photoUrl(record.cover);image.alt='';image.loading='lazy';image.decoding='async';image.referrerPolicy='no-referrer';
-        image.onerror=()=>{card.classList.remove('has-photo');image.remove();};
-        if(credit)credit.textContent=chosen.name+' · '+chosen.hallName;
-        card.classList.add('has-photo');card.prepend(image);
-      }
+      const image=document.createElement('img');image.src='mood-'+key+'.webp';image.alt='';image.loading='lazy';image.decoding='async';image.onerror=()=>{card.classList.remove('has-photo');image.remove();};
+      if(credit)credit.textContent='AI 생성 예시 이미지';card.classList.add('has-photo');card.prepend(image);
     }
   }
   function setupList(rows){
@@ -71,10 +66,12 @@
       '<p class="muted" style="margin:0 0 8px">각 구간은 가장 짧은 해당 시간대의 점수를 적용하며, 대중교통 점수 × 60% + 차량 점수 × 40%를 반영합니다. 확인되지 않은 정보에는 잠정 3점이 부여될 수 있습니다. 현재 표시 점수만으로 잠정 평가 여부를 구분할 수 없는 경우가 있습니다.</p></details><p class="source-note" style="margin:8px 0 0">웨디지 자체 검수 기준이며 한국소비자원의 공식 평가 점수가 아닙니다.</p></section>';
   }
   function setupDetail(rows){const q=new URLSearchParams(location.search),id=q.get('id'),region=q.get('region'),name=q.get('name'),hall=q.get('hall');if(q.get('from')==='survey'){const intro=el('hall-title')?.closest('.page-intro');if(intro){const back=document.createElement('a');back.className='btn';back.href='survey.html?resume=1';back.textContent='← 내 설문 TOP 5로 돌아가기';intro.append(back);}}const v=rows.find(x=>x.id===id&&x.name===name&&x.hallName===hall&&P.regionName(x.sido)===region);if(!v){el('hall-detail').textContent='해당 홀을 찾을 수 없습니다. 지역별 목록에서 다시 확인해 주세요.';return;} el('hall-title').textContent=v.name+' · '+v.hallName;document.title=v.name+' '+v.hallName+' | 웨디지';el('hall-location').textContent=hallLocation(v);
+    const reportUrl='submit.html?'+new URLSearchParams({type:'correction',region:[P.regionName(v.sido),v.sigungu].filter(Boolean).join(' '),hall:[v.name,v.hallName].filter(Boolean).join(' · ')}).toString();
+    const reportLink=el('hall-report-link');if(reportLink)reportLink.href=reportUrl;
     const E=window.WedigyEditorial,src=E.sources(v),knownSource=key=>{const field=src[key];if(!field||!['한국소비자원 공개가격','실제 상담 견적','사용자 제보 검수 완료','업체 공식 가격'].includes(field.label))return '출처 확인 중';return esc(field.label)+(field.date?' · '+esc(field.date):'');};
     const provenance=key=>'<span class="provenance">'+(v.publicationHold?'비공개 견적':knownSource(key))+'</span>';
     const fields=[['대관료',rent(v),provenance('rentalFee')],['성인 1인 식대',meal(v),provenance('mealPriceAdult')],['홀 분위기',known(v.interiorStyle),''],['식사 형태',known(v.foodType),''],['최소보증인원',known(S.guarantee(v),'명'),''],['주차대수',known(v.parkingSpaces,'대'),''],['음식 평가 (5점 만점)',ratingValue(v.foodScore),'<span class="provenance">하객 식사 및 시식 후기 기반</span>'],['교통 평가 (5점 만점)',ratingValue(v.transitLevel),'<span class="provenance">대중교통 60% · 차량 접근성 40%</span>'],['확인일',known(v.lastVerified),'']];
-    el('hall-detail').innerHTML=(S.photoGallery?.(v)||'')+'<div class="detail-grid">'+fields.map(([k,val,source],i)=>'<div><small>'+esc(k)+'</small><b>'+val+'</b>'+source+'</div>'+(i===7?ratingCriteria():'')).join('')+'</div><p class="notice" style="margin:16px 0 0">가격은 등록된 참고값이며 최종 계약 가격이 아닙니다. 미확인 값과 비공개 견적은 공개하지 않습니다. <a href="'+esc(E.consumerInfo)+'" target="_blank" rel="noopener noreferrer">한국소비자원 공개 가격 안내</a> (참고 자료)</p>';
+    el('hall-detail').innerHTML=(S.photoGallery?.(v)||'')+'<div class="detail-grid">'+fields.map(([k,val,source],i)=>'<div><small>'+esc(k)+'</small><b>'+val+'</b>'+source+'</div>'+(i===7?ratingCriteria():'')).join('')+'</div><p class="notice" style="margin:16px 0 0">가격은 등록된 참고값이며 최종 계약 가격이 아닙니다. 미확인 값과 비공개 견적은 공개하지 않습니다. <a href="'+esc(E.consumerInfo)+'" target="_blank" rel="noopener noreferrer">한국소비자원 공개 가격 안내</a> (참고 자료)</p><p class="notice" style="margin:10px 0 0">등록 정보는 실제와 다를 수 있습니다. 잘못된 분위기·가격·시설 정보는 <a href="'+esc(reportUrl)+'">정보 수정 제보하기 →</a>로 알려주세요.</p>';
     const reviews=E.reviews(v,P.regionName(v.sido));const reviewsRoot=el('hall-reviews');
     reviewsRoot.hidden=false;showVenueAd(v);
     const link=(url,title,sub)=>'<a class="review-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(title)+'<small>'+esc(sub)+'</small></a>';
