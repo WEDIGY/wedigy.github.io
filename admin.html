@@ -323,6 +323,7 @@
   </div>
 </div>
 
+<div id="hallBlogModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hallBlogTitle"><div class="modal-card"><div class="card-head"><h2 id="hallBlogTitle">협업 블로그 관리</h2><button type="button" class="btn sm" onclick="window.closeHallBlogs()">닫기</button></div><p id="hallBlogName" style="font-weight:700"></p><p style="font-size:13px">해당 세부 홀에만 후기 링크를 노출합니다. 네이버 블로그 게시글 주소를 등록하세요. 기존 운영진 후기는 유지됩니다.</p><label>등록 슬롯 (최대 10개)<select id="hallBlogSlot" onchange="window.changeHallBlog()"></select></label><p id="hallBlogStatus" role="status" aria-live="polite"></p><form id="hallBlogForm" hidden onsubmit="return window.saveHallBlog(event)"><div class="grid-form"><label>블로그 닉네임<input id="hallBlogAuthor" maxlength="80" required></label><label>후기 제목<input id="hallBlogPost" maxlength="150" required></label><label>네이버 블로그 게시글 URL<input id="hallBlogUrl" type="url" maxlength="1000" placeholder="https://blog.naver.com/블로그ID/글번호" required></label><label>경제적 이해관계<select id="hallBlogDisclosure" required><option value="">선택</option><option value="none">대가성 없음</option><option value="sponsored">광고·협찬·제휴 등 대가성 있음</option></select></label></div><p style="font-size:13px">게시글과 홀의 일치 여부 및 공개 링크를 확인해 주세요. 대가성 링크는 협찬·광고로 표시됩니다.</p><div class="toolbar-row"><button class="btn primary" id="hallBlogSave">링크 저장</button><button type="button" class="btn danger" id="hallBlogDelete" onclick="window.deleteHallBlog()">선택 링크 삭제</button></div></form></div></div>
 <!-- 세부 항목 수정 모달 -->
 <div id="editVenueModal" class="modal-backdrop" onclick="if(event.target===this) window.closeEditModal()">
   <div class="modal-card">
@@ -678,7 +679,7 @@
           <td>식대 ${meal} / 대관 ${rental} / 보증 ${minG}<br>${escapeHtml(v.interiorStyle||"분위기 미확인")} / ${escapeHtml(v.foodType||"식사형태 미확인")}${WedigySchema.isHold(v)?" · 비공개 견적":""}</td>
           <td style="white-space:nowrap;">
             <button type="button" class="btn sm" onclick="window.openEditModal(${idx})">수정</button>
-            <button type="button" class="btn sm" onclick="window.openHallPhotos(${idx})">사진 관리</button>
+            <button type="button" class="btn sm" onclick="window.openHallPhotos(${idx})">사진 관리</button><button type="button" class="btn sm" onclick="window.openHallBlogs(${idx})">블로그 관리</button>
             <button type="button" class="btn sm danger" onclick="window.deleteVenue(${idx})">삭제</button>
           </td>
         </tr>
@@ -983,6 +984,18 @@
   };
 
 
+  function canonicalBlogUrl(value){try{const u=new URL(String(value||'').trim());if(u.protocol!=='https:'||!['blog.naver.com','m.blog.naver.com'].includes(u.hostname)||u.username||u.password||u.port)return '';const m=u.pathname.match(/^\/([A-Za-z0-9_-]+)\/([0-9]+)\/?$/);if(m)return 'https://blog.naver.com/'+m[1]+'/'+m[2];if(u.pathname==='/PostView.naver'&&/^[A-Za-z0-9_-]+$/.test(u.searchParams.get('blogId')||'')&&/^[0-9]+$/.test(u.searchParams.get('logNo')||''))return 'https://blog.naver.com/'+u.searchParams.get('blogId')+'/'+u.searchParams.get('logNo');return '';}catch{return '';}}
+  let blogHall=null,blogRecords={},blogBusy=false,blogDirty=false,blogSlot='1';
+  const bh=id=>document.getElementById(id), blogStatus=msg=>bh('hallBlogStatus').textContent=msg;
+  function blogAllowed(){return dbReady&&window.wedigyDb&&isAllowedAdmin(window.wedigyAuth?.currentUser);}
+  function blogLock(b){blogBusy=b;['hallBlogSlot','hallBlogSave','hallBlogDelete'].forEach(id=>bh(id).disabled=b);}
+  function blogDisplay(){const s=bh('hallBlogSlot');s.replaceChildren();for(let i=1;i<=10;i++){const r=blogRecords[i];s.add(new Option(i+'번 · '+(r?.title||'미등록'),String(i)));}s.value=blogSlot;const r=blogRecords[blogSlot]||{};bh('hallBlogAuthor').value=r.author||'';bh('hallBlogPost').value=r.title||'';bh('hallBlogUrl').value=r.url||'';bh('hallBlogDisclosure').value=r.disclosure||'';blogDirty=false;bh('hallBlogForm').hidden=false;bh('hallBlogDelete').disabled=!blogRecords[blogSlot];}
+  window.openHallBlogs=async function(index){if(blogBusy||!blogAllowed())return;const v=venues[index];if(!v||!WedigySchema.cleanId(v.id,''))return;blogHall=v;blogSlot='1';blogRecords={};blogDirty=false;bh('hallBlogModal').classList.add('open');bh('hallBlogName').textContent=[v.name,v.hallName,v.sido||v.region,v.sigungu].filter(Boolean).join(' · ');bh('hallBlogForm').hidden=true;bh('hallBlogSlot').replaceChildren();blogStatus('블로그 등록 정보 불러오는 중…');blogLock(true);try{blogRecords=(await window.wedigyDb.ref('hallReviews/'+v.id).once('value')).val()||{};blogLock(false);blogDisplay();blogStatus('슬롯을 선택해 등록 또는 수정하세요.');}catch{blogStatus('연결 실패. Firebase hallReviews 규칙을 게시했는지 확인하세요.');}finally{blogLock(false);if(!bh('hallBlogForm').hidden)bh('hallBlogDelete').disabled=!blogRecords[blogSlot];}};
+  window.closeHallBlogs=function(){if(blogBusy)return;if(blogDirty&&!confirm('저장하지 않은 변경사항을 닫을까요?'))return;blogHall=null;blogDirty=false;bh('hallBlogModal').classList.remove('open');};
+  window.changeHallBlog=function(){if(blogDirty&&!confirm('저장하지 않은 변경사항을 버릴까요?')){bh('hallBlogSlot').value=blogSlot;return;}blogSlot=bh('hallBlogSlot').value;blogDisplay();blogStatus('슬롯을 선택해 등록 또는 수정하세요.');};
+  bh('hallBlogForm').addEventListener('input',()=>{blogDirty=true;});
+  window.saveHallBlog=async function(event){event.preventDefault();if(blogBusy||!blogHall||!blogAllowed())return false;const v=blogHall,slot=blogSlot,url=canonicalBlogUrl(bh('hallBlogUrl').value),author=bh('hallBlogAuthor').value.trim(),title=bh('hallBlogPost').value.trim(),disclosure=bh('hallBlogDisclosure').value;if(!url||!author||!title||!['none','sponsored'].includes(disclosure)){blogStatus('닉네임, 제목, 네이버 게시글 URL, 대가성 여부를 확인하세요.');return false;}if(Object.entries(blogRecords).some(([k,r])=>k!==slot&&r.url===url)){blogStatus('이미 등록된 링크입니다.');return false;}const record={name:String(v.name),hallName:String(v.hallName),author,title,url,disclosure};blogLock(true);try{await window.wedigyDb.ref('hallReviews/'+v.id+'/'+slot).set(record);blogRecords[slot]=record;blogLock(false);blogDisplay();blogStatus('저장 완료 · 해당 세부 홀 후기 영역에 공개됩니다.');}catch{blogStatus('저장 실패. Firebase 규칙 또는 관리자 권한을 확인하세요.');}finally{blogLock(false);bh('hallBlogDelete').disabled=!blogRecords[blogSlot];}return false;};
+  window.deleteHallBlog=async function(){if(blogBusy||!blogHall||!blogAllowed()||!blogRecords[blogSlot]||!confirm('선택한 블로그 링크를 삭제할까요?'))return;blogLock(true);try{await window.wedigyDb.ref('hallReviews/'+blogHall.id+'/'+blogSlot).remove();delete blogRecords[blogSlot];blogLock(false);blogDisplay();blogStatus('삭제 완료.');}catch{blogStatus('삭제 실패. 다시 시도하세요.');}finally{blogLock(false);bh('hallBlogDelete').disabled=!blogRecords[blogSlot];}};
   // Photo records are saved independently; editing photos never writes price or ad data.
   let hallPhotoGroup=[],hallPhotoCurrent=null,hallPhotoVersion=0,hallPhotoBusy=false,hallPhotoDirty=false;
   const hp=id=>document.getElementById(id),hpSchema=()=>window.WedigySchema;

@@ -225,6 +225,36 @@
           ".validate": "newData.val() == true"
         }
       }
+    },
+    "hallReviews": {
+      ".read": true,
+      "$hallId": {
+        "$slot": {
+          ".write": "auth != null && (auth.uid === 'cHIBYR1VZ1VBdzbt62Spw3m5Qqy2' || auth.uid === '8jk4etaBgYVN2mgeeRquV3kksAG2') && $slot.matches(/^([1-9]|10)$/)",
+          ".validate": "newData.hasChildren(['name','hallName','author','title','url','disclosure'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+          },
+          "hallName": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+          },
+          "author": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+          },
+          "title": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 150"
+          },
+          "url": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1000 && newData.val().matches(/^https:\\/\\/blog\\.naver\\.com\\/[A-Za-z0-9_-]+\\/[0-9]+$/)"
+          },
+          "disclosure": {
+            ".validate": "newData.val() === 'none' || newData.val() === 'sponsored'"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }
