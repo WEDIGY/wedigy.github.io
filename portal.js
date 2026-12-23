@@ -18,7 +18,7 @@
       const key=card.dataset.mood,items=moodItems(rows,key),count=card.querySelector('.mood-count'),credit=card.querySelector('.mood-photo-credit');
       if(count)count.textContent=fmt(items.length)+'개 홀';
       const image=document.createElement('img');image.src='mood-'+key+'.webp';image.alt='';image.loading='lazy';image.decoding='async';image.onerror=()=>{card.classList.remove('has-photo');image.remove();};
-      if(credit)credit.textContent='AI 생성 예시 이미지';card.classList.add('has-photo');card.prepend(image);
+      if(credit)credit.textContent='예시';card.classList.add('has-photo');card.prepend(image);
     }
   }
   function setupList(rows){
