@@ -260,6 +260,15 @@
       <p style="font-size:12px;color:#665e57">광고주 계약금액, 계좌번호, 연락처 등 비공개 결제 정보는 입력하지 마세요. 광고 이미지·이동 링크·기간은 공개 데이터로 저장됩니다.</p>
       <button type="button" class="btn primary" id="saveRegionalAdsBtn" onclick="window.saveRegionalAds()" disabled>선택 지역 광고 저장</button>
     </div>
+    <div class="card" id="venueAdsCard">
+      <div class="card-head"><h2>웨딩홀 업체별 제휴·프로모션</h2><span id="venueAdStatus" class="count-label" role="status">업체를 선택하세요.</span></div>
+      <p style="font-size:13px;color:#665e57">업체 상세 페이지에만 전용 배너를 노출합니다. 같은 지역·업체명·주소의 개별 홀은 하나의 배너를 공유합니다. 주소가 없는 홀은 개별 등록됩니다.</p>
+      <div class="grid-form"><label>업체 검색<input id="venueAdSearch" placeholder="업체명, 지역, 주소" maxlength="100"></label><label>업체 선택<select id="venueAdSelect"><option value="">업체 선택</option></select></label></div>
+      <div class="toolbar-row"><button type="button" class="btn" onclick="window.openVenueAd()">선택 업체 광고 불러오기</button></div>
+      <div id="venueAdForm"></div>
+      <p style="font-size:12px;color:#665e57">업체의 공개 승인된 프로모션만 등록하세요. 비공개 계약금액·개인정보는 입력하지 마세요.</p>
+      <button type="button" id="saveVenueAdBtn" class="btn primary" onclick="window.saveVenueAd()" disabled>업체 광고 저장</button>
+    </div>
   </div>
 </div>
 
@@ -470,11 +479,11 @@
       const [h,p,a]=await Promise.all([window.wedigyDb.ref("halls").once("value"),window.wedigyDb.ref("hallAdminMeta").once("value"),window.wedigyDb.ref("adSlots").once("value")]);
       const data=h.val(),meta=p.val()||{};
       venues=(Array.isArray(data)?data:Object.values(data||{})).filter(Boolean).map(v=>WedigySchema.mergePrivate(v,meta[v.id]));
-      const ads=a.val();const allAds=WedigyAds.rows(ads);adSlots=adSlots.map(def=>({...def,...(allAds.find(x=>x.id===def.id&&!WedigyAds.isRegional(x))||{})}));regionalAdRows=allAds.filter(WedigyAds.isRegional);
+      const ads=a.val();const allAds=WedigyAds.rows(ads);adSlots=adSlots.map(def=>({...def,...(allAds.find(x=>x.id===def.id&&WedigyAds.isGlobal(x))||{})}));regionalAdRows=allAds.filter(WedigyAds.isRegional);
       ensureVenueIds();lastSaved=JSON.parse(JSON.stringify(venues));dbReady=true;
       if(badge)badge.textContent="Realtime DB 연결됨";
     }catch(err){if(badge)badge.textContent="DB 연결/관리자 권한 확인 필요 (저장 잠김)";console.warn(err);}
-    populateSearchSidoOptions();renderVenueTable();renderAdSlots();setupRegionalAds();
+    populateSearchSidoOptions();renderVenueTable();renderAdSlots();setupRegionalAds();setupVenueAds();
   }
 
   async function persistVenues() {
@@ -1195,6 +1204,36 @@
     for(const s of next){if(s.enabled&&(!s.label||!WedigyAds.url(s.codeOrImg,true)||(s.linkUrl&&!WedigyAds.url(s.linkUrl)))){alert("배너 "+s.position+"의 광고주명, 이미지, HTTPS 링크를 확인해 주세요.");return;}if(s.startDate&&s.endDate&&s.startDate>s.endDate){alert("배너 "+s.position+"의 게시 기간을 확인해 주세요.");return;}}
     save.disabled=true;
     try{const result=await window.wedigyDb.ref("adSlots").transaction(current=>WedigyAds.mergeRegion(current,t.sido,t.sigungu,next));if(!result.committed)throw Error("저장 취소");regionalAdRows=WedigyAds.rows(result.snapshot.val()).filter(WedigyAds.isRegional);try{localStorage.setItem(STORAGE_KEY_ADS,JSON.stringify(result.snapshot.val()));}catch{}alert(t.sido+" "+(t.sigungu||"전체")+" 지역 광고가 저장되었습니다.");}catch(e){alert("권한 또는 연결 오류로 지역 광고 저장에 실패했습니다.");console.error(e);}finally{if(regionalAdTarget===t)save.disabled=false;}
+  };
+
+  let selectedVenueAd=null,venueAdTargets=new Map();
+  function setupVenueAds(){
+    const search=document.getElementById("venueAdSearch"),select=document.getElementById("venueAdSelect"),save=document.getElementById("saveVenueAdBtn");
+    function invalidate(){selectedVenueAd=null;save.disabled=true;document.getElementById("venueAdForm").innerHTML="";document.getElementById("venueAdStatus").textContent="업체를 선택한 뒤 불러오세요.";}
+    function refresh(){invalidate();venueAdTargets=new Map();select.replaceChildren(new Option("업체 선택",""));const q=search.value.trim().toLowerCase();
+      for(const v of venues){const t=WedigyAds.venueTarget(v);if(t&&!venueAdTargets.has(t.key))venueAdTargets.set(t.key,t);}
+      const items=[...venueAdTargets.values()].filter(t=>[t.name,t.sido,t.sigungu,t.address].join(" ").toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name,"ko"));
+      for(const t of items)select.add(new Option(t.name+" · "+[t.sido,t.sigungu,t.address||("주소 미등록 · "+t.hallName+" ("+t.hallId+")")].filter(Boolean).join(" "),t.key));
+    }
+    search.oninput=refresh;select.onchange=invalidate;refresh();
+  }
+  window.openVenueAd=async function(){
+    if(!dbReady||!window.wedigyDb||!isAllowedAdmin(window.wedigyAuth?.currentUser)){alert("관리자 DB 권한 확인 필요");return;}
+    const select=document.getElementById("venueAdSelect"),save=document.getElementById("saveVenueAdBtn"),t=venueAdTargets.get(select.value);if(!t){alert("업체를 선택해 주세요.");return;}
+    save.disabled=true;selectedVenueAd=null;
+    let s;try{s=WedigyAds.getVenue((await window.wedigyDb.ref("adSlots").once("value")).val(),t)||{};}catch{alert("광고 데이터 연결 실패");return;}
+    if(select.value!==t.key)return;selectedVenueAd=t;
+    document.getElementById("venueAdStatus").textContent=t.name+" · 업체 전용 배너";
+    document.getElementById("venueAdForm").innerHTML=`<div class="grid-form"><label><input id="venueAdEnabled" type="checkbox" ${s.enabled===true?"checked":""}> 광고 사용</label><label>혜택 제목<input id="venueAdLabel" maxlength="100" value="${escapeHtml(s.label||"")}" placeholder="업체 제공 혜택 제목"></label><label>배너 이미지 URL<input id="venueAdImage" maxlength="1000" value="${escapeHtml(s.codeOrImg||"")}" placeholder="https://…"></label><label>상담·혜택 링크<input id="venueAdLink" maxlength="1000" value="${escapeHtml(s.linkUrl||"")}" placeholder="https://…"></label><label>게시 시작일<input id="venueAdStart" type="date" value="${escapeHtml(s.startDate||"")}"></label><label>게시 종료일<input id="venueAdEnd" type="date" value="${escapeHtml(s.endDate||"")}"></label><label>공개 혜택 내용<textarea id="venueAdText" maxlength="500" rows="4" placeholder="혜택과 적용 조건 (선택)">${escapeHtml(s.promoText||"")}</textarea></label></div>`;
+    save.disabled=false;
+  };
+  window.saveVenueAd=async function(){
+    const t=selectedVenueAd,save=document.getElementById("saveVenueAdBtn");if(!t||!dbReady||!window.wedigyDb||!isAllowedAdmin(window.wedigyAuth?.currentUser)){alert("업체 또는 관리자 권한 확인 필요");return;}
+    const get=id=>document.getElementById(id).value.trim();
+    const s={id:WedigyAds.venueId(t),scope:"venue",venueKey:t.key,type:"banner",enabled:document.getElementById("venueAdEnabled").checked,label:get("venueAdLabel"),codeOrImg:get("venueAdImage"),linkUrl:get("venueAdLink"),startDate:get("venueAdStart"),endDate:get("venueAdEnd"),promoText:get("venueAdText")};
+    if(s.enabled&&(!s.label||!WedigyAds.url(s.codeOrImg,true)||!WedigyAds.url(s.linkUrl)||!s.startDate||!s.endDate)){alert("혜택 제목, 이미지, HTTPS 상담 링크, 시작·종료일을 입력해 주세요.");return;}
+    if(s.startDate&&s.endDate&&s.startDate>s.endDate){alert("게시 기간을 확인해 주세요.");return;}
+    save.disabled=true;try{const r=await window.wedigyDb.ref("adSlots").transaction(current=>WedigyAds.mergeVenue(current,t,s));if(!r.committed)throw Error("저장 취소");try{localStorage.setItem(STORAGE_KEY_ADS,JSON.stringify(r.snapshot.val()));}catch{}alert(t.name+" 업체 광고가 저장되었습니다.");}catch(e){console.error(e);alert("업체 광고 저장 실패 · 권한 또는 연결 확인");}finally{if(selectedVenueAd===t)save.disabled=false;}
   };
 
   window.logoutAdmin = async function() {
