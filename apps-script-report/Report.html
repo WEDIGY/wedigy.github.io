@@ -59,5 +59,20 @@ form.addEventListener('submit',e=>{
     send.disabled=false;
   }).submitReport(form);
 });
+// When embedded on WEDIGY, size the outer form to the actual content.
+// No input values, attachments or other personal data leave the form.
+(function(){
+  const main=document.querySelector('main');
+  const notify=()=>{
+    if(window.top===window)return;
+    const bottom=main.getBoundingClientRect().bottom+window.scrollY;
+    const padding=parseFloat(getComputedStyle(document.body).paddingBottom)||0;
+    window.top.postMessage({type:'wedigy-report-height',height:Math.ceil(bottom+padding)},'https://wedigy.github.io');
+  };
+  if(typeof ResizeObserver==='function')new ResizeObserver(notify).observe(main);
+  window.addEventListener('resize',notify);
+  window.addEventListener('load',notify);
+  notify();
+})();
 prepare();
 </script></body></html>

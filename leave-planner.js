@@ -71,7 +71,80 @@ function init(){
  }
  form.addEventListener('input',update);form.addEventListener('change',e=>{if(e.target.type==='number'&&e.target.value!==''){const t=e.target;t.value=amount(t.value,Number(t.max),Number(t.step));}update();if(e.target.matches('[data-count-choice]')&&e.target.value==='manual')byId(e.target.id+'-manual').focus();});
  form.addEventListener('submit',e=>e.preventDefault());
- form.addEventListener('reset',()=>setTimeout(update,0));byId('lp-print').addEventListener('click',()=>window.print());update();
+ form.addEventListener('reset',()=>setTimeout(update,0)); // Export the current calculated schedule as an image; no server or third-party library.
+ const saveButton=byId('lp-save'),saveStatus=byId('lp-save-status'),saveLink=byId('lp-save-preview'),shareButton=byId('lp-share');
+ let imageUrl='',imageFile=null;
+ function scheduleImage(){
+  update();
+  const canvas=document.createElement('canvas'),W=900,margin=40,inner=W-margin*2;
+  canvas.width=W;
+  const ctx=canvas.getContext('2d');if(!ctx)throw Error('canvas unavailable');
+  const family='-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+  const actions=[];let y=42;
+  function line(text,size=24,color='#292522',weight=400,x=margin,max=inner){
+   ctx.font=weight+' '+size+'px '+family;
+   let part='';const lines=[];
+   for(const ch of String(text||'')){if(part&&ctx.measureText(part+ch).width>max){lines.push(part.trimEnd());part=ch.trimStart();}else part+=ch;}
+   if(part)lines.push(part);
+   for(const str of lines){actions.push({str,x,y,size,color,weight});y+=Math.ceil(size*1.5);}
+  }
+  function gap(n=12){y+=n;}
+  function rule(){actions.push({rule:true,y:y+5});y+=22;}
+  const val=id=>byId(id).textContent.trim();
+  line('WEDIGY',20,'#8b7355',700);line('웨딩 D-DAY 연차 일정표',42,'#292522',750);
+  line(val('lp-date-status'),26,'#8f4a58',650);gap();
+  line('내 연차 종합 결론',30,'#8f4a58',700);
+  line('총 일반 연차 '+val('lp-final-total')+'  |  경조휴가 '+val('lp-final-special'));
+  line('실제 사용 연차 '+val('lp-final-used')+'  |  예상 잔여 연차 '+val('lp-final-remain'),27,'#405b39',700);
+  line('예식 준비 '+val('lp-final-used-prep')+' · 신혼여행 '+val('lp-final-used-honey')+' · 예식 당일 '+val('lp-final-used-ceremony')+' · 기존 사용 '+val('lp-final-used-spent'),23);
+  line(val('lp-honey-note'),22,'#665e57');line(val('lp-final-reserve'),22,'#665e57');rule();
+  for(const stage of form.querySelectorAll('[data-stage]')){
+   const id=stage.dataset.stage;
+   line(stage.querySelector('.lp-period').textContent+'  |  '+val(id+'-window'),23,'#8f4a58',700);
+   if(!byId(id+'-past').hidden)line('권장 시기 지나감',20,'#8f4a58');
+   line(stage.querySelector('h3').textContent,28,'#292522',700);
+   line(stage.querySelector('.lp-stage-instruction').textContent,22,'#665e57');gap(4);
+   for(const task of stage.querySelectorAll('[data-task]')){
+    const t=task.dataset.task,done=byId(t+'-done').checked;
+    line((done?'완료·생략 | ':'')+task.querySelector('.lp-task-title strong').textContent,25,'#292522',650);
+    if(!done)line('주말·휴무 '+readChoice(t+'-weekend')+'회  ·  평일 연차 '+val(t+'-total')+'  ·  온라인·퇴근 후 '+readChoice(t+'-online')+'회',22,'#665e57',400,margin+8,inner-8);
+    else line('필요 연차 0일',22,'#665e57',400,margin+8,inner-8);
+    gap(5);
+   }
+   rule();
+  }
+  line('계획용 권장 일정이며 업체 일정 및 회사 휴가 기준에 따라 달라질 수 있습니다.',21,'#665e57');
+  line('wedigy.github.io/guide-leave.html',20,'#8b7355');gap(26);
+  canvas.height=y;
+  ctx.fillStyle='#faf8f4';ctx.fillRect(0,0,W,y);
+  ctx.textBaseline='top';
+  for(const a of actions){
+   if(a.rule){ctx.fillStyle='#e3dcd3';ctx.fillRect(margin,a.y,inner,2);continue;}
+   ctx.font=a.weight+' '+a.size+'px '+family;ctx.fillStyle=a.color;ctx.fillText(a.str,a.x,a.y);
+  }
+  return canvas;
+ }
+ saveButton.addEventListener('click',()=>{
+  saveButton.disabled=true;saveStatus.textContent='일정표 이미지 만드는 중…';
+  try{
+   const canvas=scheduleImage();
+   canvas.toBlob(blob=>{
+    saveButton.disabled=false;
+    if(!blob){saveStatus.textContent='이미지를 만들지 못했습니다. 인쇄 기능을 이용해 주세요.';return;}
+    if(imageUrl)URL.revokeObjectURL(imageUrl);
+    imageUrl=URL.createObjectURL(blob);
+    const name='WEDIGY-결혼준비-일정표'+(dateInput.value?'-'+dateInput.value:'')+'.png';
+    imageFile=typeof File==='function'?new File([blob],name,{type:'image/png'}):null;
+    saveLink.href=imageUrl;saveLink.hidden=false;
+    shareButton.hidden=true;
+    try{shareButton.hidden=!(imageFile&&navigator.canShare&&navigator.canShare({files:[imageFile]}));}catch{}
+    const a=document.createElement('a');a.href=imageUrl;a.download=name;document.body.append(a);a.click();a.remove();
+    saveStatus.textContent='이미지가 생성되었습니다. 다운로드가 보이지 않으면 이미지 열기 또는 공유를 이용해 주세요.';
+   },'image/png');
+  }catch{saveButton.disabled=false;saveStatus.textContent='이미지를 만들지 못했습니다. 인쇄 기능을 이용해 주세요.';}
+ });
+ shareButton.addEventListener('click',async()=>{if(!imageFile)return;try{await navigator.share({files:[imageFile],title:'웨딩 D-DAY 연차 일정표'});}catch(e){if(e.name!=='AbortError')saveStatus.textContent='공유할 수 없습니다. 이미지 열기를 이용해 주세요.';}});
+ byId('lp-print').addEventListener('click',()=>window.print());update();
 }
 if(typeof document!=='undefined')init();
 })();
