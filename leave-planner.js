@@ -23,7 +23,7 @@ function init(){
  const tasks=Array.from(form.querySelectorAll('[data-task]'));
  const dateInput=byId('lp-date');dateInput.min=today().toISOString().slice(0,10);
  const read=(id,max,step)=>amount(byId(id).value,max,step);
- const readChoice=id=>{const select=byId(id),manual=byId(id+'-manual'),isManual=select.value==='manual';manual.hidden=!isManual;manual.disabled=select.disabled||!isManual;return amount(isManual?manual.value:select.value,Number(select.dataset.max),Number(select.dataset.step||1));};
+ const readChoice=id=>{const select=byId(id),manual=byId(id+'-manual'),isManual=select.value==='manual';manual.hidden=!isManual;manual.disabled=select.disabled||!isManual;const half=byId(id+'-half');if(half)half.disabled=select.disabled;return amount(isManual?manual.value:select.value,Number(select.dataset.max),Number(select.dataset.step||1))+(half&&half.checked&&!half.disabled?0.5:0);};
  const show=(id,s)=>{byId(id).textContent=s;};
  function update(){
   const date=parseISO(dateInput.value),past=date&&date<today();

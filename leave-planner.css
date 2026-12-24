@@ -12,3 +12,6 @@
 .lp-stage-head .lp-date-label-text{color:var(--accent);font-weight:750}.lp-stage-head .lp-stage-instruction{font-weight:400;color:var(--muted)}@media(max-width:560px){.lp-stage-head .lp-stage-instruction{flex-basis:100%}}
 
 .lp-stage-head .lp-stage-instruction{font-weight:500;color:var(--accent);line-height:1.5}
+
+/* Half-day toggle sits beside the annual-leave heading; other scheduling inputs stay unchanged. */
+.lp-half-field{display:grid;gap:5px;min-width:0;align-content:start}.lp-half-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 6px}.lp-half-head>label{margin:0}.leave-planner .lp-half-head .lp-half-toggle{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:11px;line-height:1.3;font-weight:650;color:var(--accent);cursor:pointer}.lp-half-toggle input{width:14px;height:14px;flex:none;margin:0;accent-color:var(--accent)}.lp-half-toggle:has(input:disabled){cursor:not-allowed;opacity:.6}.lp-task-controls{align-items:end}.lp-task-controls .lp-half-head>label:first-child{font-size:11px}.lp-holiday-grid .lp-half-field>.muted,.lp-options-grid .lp-half-field>.muted{font-size:12px;font-weight:400}.leave-planner .lp-count-choice [hidden]{display:none!important}@media(max-width:560px){.lp-half-head{justify-content:flex-start}.lp-half-toggle input{width:15px;height:15px}}
