@@ -382,7 +382,7 @@ const QUESTIONS = [
   { id: 10, cat: "food", q: "하객 만족도를 결정짓는 가장 큰 음식 요소는 무엇이라고 보시나요?", opts: ["메뉴 가짓수/다양성", "식재료 신선도", "조리 맛·간", "배식 동선·속도", "전반적 조화(맛·구성·동선)"] },
   { id: 11, cat: "food", q: "어르신 및 타 지역 하객을 위한 한식·보양·따뜻한 메뉴 비중이 중요한가요?", opts: ["중요하지 않음", "약간 중요", "보통", "중요한 편", "매우 중요"] },
   { id: 12, cat: "food", q: "연회장 좌석 여유와 음식 제공 동선(혼잡도)이 얼마나 중요한가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요(쾌적함 필수)"] },
-  { id: 13, cat: "interior", q: "원하는 주된 홀 분위기(스타일)는 무엇인가요?", opts: [...WedigySchema.moods.map(x=>x[1]), "상관없음"] },
+  { id: 13, cat: "interior", q: "선호하는 홀 분위기(스타일)는 무엇인가요? (복수 선택 가능)", opts: [...WedigySchema.moods.map(x=>x[1]), "상관없음"] },
   { id: 14, cat: "interior", q: "버진로드 길이·폭과 천장 높이, 홀 개방감의 중요도는 어느 정도인가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요(웅장·개방감 중시)"] },
   { id: 15, cat: "interior", q: "꽃장식(생화/연출), 조명·샹들리에 등 시각적 연출 요소가 중요한가요?", opts: ["간결해도 괜찮음", "약간 중요", "보통", "중요한 편", "매우 중요"] },
   { id: 16, cat: "interior", q: "신부대기실·로비·폐백실 등 부대공간 분위기와 동선은 얼마나 중요한가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요"] },
@@ -459,6 +459,22 @@ function rentalLabel(v){const n=getVenueRentalFee(v);return n===null?"문의":n=
 function mealLabel(v){const n=WedigySchema.mealPrice(v);return n===null?"문의":n.toLocaleString()+"원";}
 const eHtml=WedigySchema.esc;
 
+// Mood selections accept old single-choice saved values as well as arrays.
+const moodIds = WedigySchema.moods.map(([id])=>id);
+const normalizeMoodPrefs = value => [...new Set((Array.isArray(value)?value:[value]).filter(id=>moodIds.includes(id)))];
+const moodQuestion = QUESTIONS.find(q=>q.id===13);
+const noMoodAnswer = moodQuestion.opts.length-1;
+function normalizeMoodAnswers(value){
+  const valid=[...new Set((Array.isArray(value)?value:[value]).filter(i=>Number.isInteger(i)&&i>=0&&i<=noMoodAnswer))];
+  const selected=valid.filter(i=>i!==noMoodAnswer);
+  return selected.length?selected:valid.includes(noMoodAnswer)?[noMoodAnswer]:[];
+}
+function moodFitFor(v, pre, answers){
+  const moods=normalizeMoodPrefs(pre), choices=normalizeMoodAnswers(answers).filter(i=>i!==noMoodAnswer);
+  const actual=WedigySchema.mood(v.interiorStyle);
+  const desired=choices.map(i=>WedigySchema.mood(moodQuestion.opts[i]));
+  return (desired.length?(desired.includes(actual)?95:78):88)+(moods.includes(actual)?4:0);
+}
 const STORAGE_KEY = "wedigy_state_v15";
 try {localStorage.removeItem("wedigy_state_v14");localStorage.removeItem("wedigy_halls_v1");}catch(e){}
 const STORAGE_KEY_HALLS = "wedigy_public_halls_v2";
@@ -471,7 +487,7 @@ function loadState() {
     sigunguFilter: "전체",
     preNeeds: {
       budgetStyle: "none",
-      hallMoodPref: "none",
+      hallMoodPref: [],
       diningPref: "none",
       guestScalePref: "none",
       dayType: "sat",
@@ -492,8 +508,9 @@ function loadState() {
     const saved=JSON.parse(sessionStorage.getItem(STORAGE_KEY)||"null");if(!saved||typeof saved!=="object")return defaults;
     const restored={...defaults,step:Number.isInteger(saved.step)&&saved.step>=0&&saved.step<=3?saved.step:0,sidoFilter:normalizeSido(saved.sidoFilter),sigunguFilter:String(saved.sigunguFilter||"전체").slice(0,80),preNeeds:{...defaults.preNeeds},weights:{...defaults.weights},answers:{},compareIds:Array.isArray(saved.compareIds)?saved.compareIds.filter(x=>typeof x==="string").slice(0,3):[]};
     for(const k of Object.keys(defaults.preNeeds)){const v=saved.preNeeds?.[k];if((typeof v==="string"&&v.length<100)||(typeof v==="number"&&Number.isFinite(v)&&v>=0)||v===null)restored.preNeeds[k]=v;}
+    restored.preNeeds.hallMoodPref=normalizeMoodPrefs(saved.preNeeds?.hallMoodPref);
     for(const k of Object.keys(defaults.weights)){const v=saved.weights?.[k];if(Number.isFinite(v)&&v>=0&&v<=100)restored.weights[k]=v;}
-    for(const q of QUESTIONS){const n=saved.answers?.[q.id];if(Number.isInteger(n)&&n>=0&&n<q.opts.length)restored.answers[q.id]=n;}
+    for(const q of QUESTIONS){const n=saved.answers?.[q.id];if(q.id===13){const selected=normalizeMoodAnswers(n);if(selected.length)restored.answers[q.id]=selected;}else if(Number.isInteger(n)&&n>=0&&n<q.opts.length)restored.answers[q.id]=n;}
     if(restored.step===3&&Object.keys(restored.answers).length!==QUESTIONS.length)restored.step=2;
     return restored;
   }catch{return defaults;}
@@ -618,7 +635,8 @@ function getFilteredPool() {
     if (sigungu !== "전체" && getVenueCity(v) !== sigungu) return false;
     const n=state.preNeeds||{},g=getGuestCount(),min=WedigySchema.guarantee(v);
     if(g!==null&&min!==null&&min>g)return false;
-    if(n.hallMoodPref!=="none"&&WedigySchema.mood(v.interiorStyle)!==n.hallMoodPref)return false;
+    const moods=normalizeMoodPrefs(n.hallMoodPref);
+    if(moods.length&&!moods.includes(WedigySchema.mood(v.interiorStyle)))return false;
     if(!WedigySchema.mealMatches(v.foodType,n.diningPref))return false;
     if(n.budgetStyle==="small"&&!WedigySchema.small(v))return false;
     return true;
@@ -634,7 +652,10 @@ function getRegionSummaryLabel() {
 }
 
 function setPreNeed(field, id) {
-  state.preNeeds[field] = id;
+  if(field==="hallMoodPref"){
+    const selected=normalizeMoodPrefs(state.preNeeds[field]);
+    state.preNeeds[field]=id==="none"?[]:selected.includes(id)?selected.filter(x=>x!==id):normalizeMoodPrefs([...selected,id]);
+  }else state.preNeeds[field] = id;
   window.wedigyFilterState = state.preNeeds;
   saveState();
   render();
@@ -685,17 +706,28 @@ window.handleSdmCostInput = handleSdmCostInput;
 
 function weightSum() { return CATEGORIES.reduce((acc, c) => acc + Number(state.weights[c.key] || 0), 0); }
 function setWeight(key, val) { state.weights[key] = Math.max(0, Math.min(100, Number(val) || 0)); saveState(); render(); }
-function setAnswer(qId, optIdx) { state.answers[qId] = optIdx; saveState(); render(); }
+function setAnswer(qId, optIdx) {
+  if(qId===13){
+    let selected=normalizeMoodAnswers(state.answers[qId]);
+    if(optIdx===noMoodAnswer)selected=[noMoodAnswer];
+    else{
+      selected=selected.filter(i=>i!==noMoodAnswer);
+      selected=selected.includes(optIdx)?selected.filter(i=>i!==optIdx):normalizeMoodAnswers([...selected,optIdx]);
+    }
+    if(selected.length)state.answers[qId]=selected;else delete state.answers[qId];
+  }else state.answers[qId]=optIdx;
+  saveState(); render();
+}
 
 function getPreBudgetSummaryText() {
   const n = state.preNeeds || {};
   const parts = [`지역: ${getRegionSummaryLabel()}`];
   const bs = PRE_NEEDS.budgetStyle.find(x => x.id === n.budgetStyle);
-  const hm = PRE_NEEDS.hallMoodPref.find(x => x.id === n.hallMoodPref);
+  const moods = normalizeMoodPrefs(n.hallMoodPref);
   const dp = PRE_NEEDS.diningPref.find(x => x.id === n.diningPref);
   const gs = PRE_NEEDS.guestScalePref.find(x => x.id === n.guestScalePref);
   if (bs && bs.id !== "none") parts.push(bs.label);
-  if (hm && hm.id !== "none") parts.push(hm.label);
+  if (moods.length) parts.push("선호 분위기: "+PRE_NEEDS.hallMoodPref.filter(x=>moods.includes(x.id)).map(x=>x.label).join(", "));
   if (dp && dp.id !== "none") parts.push(dp.label);
   if (gs && gs.id !== "none") parts.push(gs.label);
   const dt = PRE_NEEDS.dayType.find(x => x.id === (n.dayType || "sat"));
@@ -767,10 +799,7 @@ function evaluateVenueByAI(v) {
 
   const foodFit = Math.max(55, Math.min(100, Math.round(baseFood + foodFormBonus + diningBonus + foodDetailBonus)));
 
-  const styleOpts=QUESTIONS.find(q=>q.id===13).opts;
-  const desiredStyle=styleOpts[state.answers[13]??(styleOpts.length-1)];
-  let interiorFit=desiredStyle==="상관없음"?88:(WedigySchema.mood(v.interiorStyle)===WedigySchema.mood(desiredStyle)?95:78);
-  if(n.hallMoodPref!=="none"&&WedigySchema.mood(v.interiorStyle)===n.hallMoodPref)interiorFit+=4;
+  let interiorFit=moodFitFor(v,n.hallMoodPref,state.answers[13]);
 
   const q14 = state.answers[14] ?? 2;
   const q15 = state.answers[15] ?? 2;
@@ -931,9 +960,9 @@ function renderStepPreNeeds() {
       </div>
 
       <div class="field">
-        <label>2) 선호 홀 분위기</label>
+        <label>2) 선호 홀 분위기 <small>복수 선택 가능 · 선택한 분위기 중 하나라도 일치하면 추천 후보에 포함됩니다.</small></label>
         <div class="pill-grid">
-          ${PRE_NEEDS.hallMoodPref.map(opt => `<button type="button" class="choice-chip ${n.hallMoodPref === opt.id ? "selected" : ""}" onclick="setPreNeed('hallMoodPref','${opt.id}')">${opt.label}</button>`).join("")}
+          ${PRE_NEEDS.hallMoodPref.map(opt => {const selected=opt.id==="none"?normalizeMoodPrefs(n.hallMoodPref).length===0:normalizeMoodPrefs(n.hallMoodPref).includes(opt.id);return `<button type="button" class="choice-chip ${selected ? "selected" : ""}" aria-pressed="${selected}" onclick="setPreNeed('hallMoodPref','${opt.id}')">${opt.label}</button>`}).join("")}
         </div>
       </div>
 
@@ -1006,7 +1035,7 @@ function renderStepPreNeeds() {
       </div>
 
       <div class="actions-row">
-        <button type="button" class="btn" onclick="state.sidoFilter='전체';state.sigunguFilter='전체';state.preNeeds={budgetStyle:'none',hallMoodPref:'none',diningPref:'none',guestScalePref:'none',dayType:'sat',venueBudgetManwon:null,sdmCostManwon:DEFAULT_SDM_EXTRA_COST_MANWON};window.wedigyFilterState=state.preNeeds;saveState();render()">선택 초기화</button>
+        <button type="button" class="btn" onclick="state.sidoFilter='전체';state.sigunguFilter='전체';state.preNeeds={budgetStyle:'none',hallMoodPref:[],diningPref:'none',guestScalePref:'none',dayType:'sat',venueBudgetManwon:null,sdmCostManwon:DEFAULT_SDM_EXTRA_COST_MANWON};window.wedigyFilterState=state.preNeeds;saveState();render()">선택 초기화</button>
         <button type="button" class="btn primary" onclick="goStep(1)">중요도 배점하기 →</button>
       </div>
     </div>
@@ -1048,7 +1077,7 @@ function renderStepSurvey() {
       ${visibleQs.map(q => {
         const catObj = CATEGORIES.find(c => c.key === q.cat);
         const selected = state.answers[q.id];
-        return `<div class="q-card"><div class="q-meta">${catObj.name} · 문항 ${q.id}</div><p class="q-title">${q.q}</p><div class="opt-grid">${q.opts.map((opt, idx) => `<button class="opt-btn ${selected === idx ? "selected" : ""}" onclick="setAnswer(${q.id}, ${idx})">${opt}</button>`).join("")}</div></div>`;
+        return `<div class="q-card"><div class="q-meta">${catObj.name} · 문항 ${q.id}</div><p class="q-title">${q.q}</p><div class="opt-grid">${q.opts.map((opt, idx) => {const isSelected=q.id===13?normalizeMoodAnswers(selected).includes(idx):selected===idx;return `<button type="button" class="opt-btn ${isSelected ? "selected" : ""}" aria-pressed="${isSelected}" onclick="setAnswer(${q.id}, ${idx})">${opt}</button>`}).join("")}</div></div>`;
       }).join("")}
       <div class="actions-row"><button class="btn" onclick="goStep(1)">← 중요도 수정</button><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="fillSampleAnswers()">샘플 응답 채우기</button><button class="btn primary" onclick="goStep(3)">설문 결과 보기 →</button></div></div>
     </div>
@@ -1056,7 +1085,7 @@ function renderStepSurvey() {
 }
 
 function fillSampleAnswers() {
-  QUESTIONS.forEach((q, i) => { state.answers[q.id] = i % q.opts.length; });
+  QUESTIONS.forEach((q, i) => { state.answers[q.id] = q.id===13?[i % q.opts.length]:i % q.opts.length; });
   saveState();
   render();
 }
