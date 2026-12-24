@@ -491,11 +491,13 @@ function clearSurveyProgress(target=state) {
   target.answers = {};
   target.compareIds = [];
   target.activeCatTab = "all";
+  target.unlockedStep = 0;
 }
 
 function loadState() {
   const defaults = {
     step: 0,
+    unlockedStep: 0,
     sidoFilter: "전체",
     sigunguFilter: "전체",
     preNeeds: {
@@ -524,8 +526,10 @@ function loadState() {
     restored.preNeeds.hallMoodPref=normalizeMoodPrefs(saved.preNeeds?.hallMoodPref);
     for(const k of Object.keys(defaults.weights)){const v=saved.weights?.[k];if(Number.isFinite(v)&&v>=0&&v<=100)restored.weights[k]=v;}
     for(const q of QUESTIONS){const n=saved.answers?.[q.id];if(q.id===13){const selected=normalizeMoodAnswers(n);if(selected.length)restored.answers[q.id]=selected;}else if(Number.isInteger(n)&&n>=0&&n<q.opts.length)restored.answers[q.id]=n;}
-    if(restored.step===0)clearSurveyProgress(restored);
     if(restored.step===3&&Object.keys(restored.answers).length!==QUESTIONS.length)restored.step=2;
+    if(restored.step>=2&&Object.values(restored.weights).reduce((sum,n)=>sum+n,0)!==100)restored.step=1;
+    restored.unlockedStep=Math.max(restored.step,Number.isInteger(saved.unlockedStep)&&saved.unlockedStep>=0&&saved.unlockedStep<=3?saved.unlockedStep:0);
+    if(restored.step===0)clearSurveyProgress(restored);
     return restored;
   }catch{return defaults;}
 }
@@ -617,14 +621,8 @@ window.goHome = goHome;
 function getAnsweredCount() { return QUESTIONS.filter(q => state.answers[q.id] !== undefined).length; }
 
 function goStep(step) {
+  if (!Number.isInteger(step) || step < 0 || step > 3 || step > state.unlockedStep + 1) return;
   if (step === 0) clearSurveyProgress();
-  if (step >= 2 && state.step === 0) {
-    state.step = 1;
-    saveState();
-    render();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    return;
-  }
   if (step >= 2 && weightSum() !== 100) {
     alert("중요도 합계를 100점으로 맞춰 주세요.");
     state.step = 1;
@@ -642,6 +640,7 @@ function goStep(step) {
     return;
   }
   state.step = step;
+  state.unlockedStep = Math.max(state.unlockedStep, step);
   saveState();
   render();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -914,7 +913,7 @@ function render() {
 
   const steps = ["1. 지역·선호 진단", "2. 중요도 배점(100점)", "3. 웨딩홀 취향 설문(24문항)", "4. TOP 5 & 비교"];
   const stepperHtml = `<div class="stepper" role="group" aria-label="설문 단계 이동">${steps.map((label, idx) => {
-    const blocked = idx >= 2 && state.step === 0 ? "먼저 지역·선호 진단과 중요도 배점을 진행해 주세요." : idx >= 2 && weightSum() !== 100 ? "중요도 합계를 100점으로 맞춰 주세요." : idx === 3 && getAnsweredCount() < QUESTIONS.length ? "24문항을 모두 응답해 주세요." : "";
+    const blocked = idx > state.unlockedStep ? "하단의 진행 버튼으로 이전 단계를 완료해 주세요." : idx >= 2 && weightSum() !== 100 ? "중요도 합계를 100점으로 맞춰 주세요." : idx === 3 && getAnsweredCount() < QUESTIONS.length ? "24문항을 모두 응답해 주세요." : "";
     return `<button type="button" class="${idx === state.step ? "step-item active" : (idx < state.step ? "step-item done" : "step-item")}" ${idx === state.step ? 'aria-current="step"' : ""} ${blocked ? `disabled title="${blocked}"` : `onclick="goStep(${idx})"${idx===0&&state.step>0?' title="1단계로 돌아가면 중요도와 설문 응답이 초기화됩니다."':""}`}>${label}</button>`;
   }).join("")}</div>`;
 
