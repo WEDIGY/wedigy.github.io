@@ -9,12 +9,30 @@
   const rent=v=>{const n=S.rent(v);return n===null?'미확인':n===0?'0원 표기·조건 문의':fmt(n)+'만 원';};
   const meal=v=>{const n=S.mealPrice(v);return n===null?'미확인':fmt(n)+'원';};
   const known=(v,suffix='')=>v===null||v===undefined||v===''?'미확인':esc(v)+suffix;
-  // Only a specifically identified, operator-supplied hall review is indexed in the pilot.
+  // Keep the existing pilot URL; every uniquely identified public hall now has a canonical URL.
   const editorialPilot={id:'WD-0284',region:'전북특별자치도',city:'전주시 완산구',name:'그랜드힐스턴호텔',hall:'그레이스홀',path:'hall-WD-0284.html'};
   const pilotIdentity=v=>v&&v.id===editorialPilot.id&&v.name===editorialPilot.name&&v.hallName===editorialPilot.hall&&P.regionName(v.sido)===editorialPilot.region&&v.sigungu===editorialPilot.city;
-  const pilotEligible=v=>pilotIdentity(v)&&!v.publicationHold&&/^\d{4}-\d{2}-\d{2}$/.test(v.lastVerified)&&!!S.mood(v.interiorStyle)&&!!String(v.foodType||'').trim()&&S.rent(v)>0&&S.mealPrice(v)>0;
-  function setNoIndex(){const tag=document.querySelector('meta[name="robots"]');if(tag)tag.content='noindex,follow';}
-  const href=v=>pilotEligible(v)?editorialPilot.path:'hall.html?id='+encodeURIComponent(v.id)+'&region='+encodeURIComponent(P.regionName(v.sido))+'&name='+encodeURIComponent(v.name)+'&hall='+encodeURIComponent(v.hallName);
+  const validId=id=>typeof id==='string'&&/^[A-Za-z0-9_-]+$/.test(id);
+  let indexableIds=new Set();
+  function collectIndexableIds(rows){const count=new Map();for(const v of rows)if(validId(v.id))count.set(v.id,(count.get(v.id)||0)+1);return new Set(rows.filter(v=>validId(v.id)&&count.get(v.id)===1&&v.name&&v.hallName&&P.regions.some(r=>r[1]===P.regionName(v.sido))).map(v=>v.id));}
+  function setNoIndex(){const tag=document.querySelector('meta[name="robots"]');if(tag)tag.content='noindex,follow';document.querySelector('link[rel="canonical"]')?.remove();}
+  const identityHref=v=>'hall.html?id='+encodeURIComponent(v.id)+'&region='+encodeURIComponent(P.regionName(v.sido))+'&name='+encodeURIComponent(v.name)+'&hall='+encodeURIComponent(v.hallName);
+  const href=v=>indexableIds.has(v.id)?(pilotIdentity(v)?editorialPilot.path:'hall.html?id='+encodeURIComponent(v.id)):identityHref(v);
+  function setCanonical(v){if(!indexableIds.has(v.id)){setNoIndex();return;}let link=document.querySelector('link[rel="canonical"]');if(!link){link=document.createElement('link');link.rel='canonical';document.head.append(link);}link.href=new URL(href(v),'https://wedigy.github.io/').href;}
+  function resolveHall(rows,q,isPilot){
+    const id=isPilot?editorialPilot.id:q.get('id');
+    if(!validId(id))return null;
+    const candidates=rows.filter(x=>x.id===id);
+    if(isPilot){const matches=candidates.filter(pilotIdentity);return matches.length===1?matches[0]:null;}
+    if(['region','name','hall'].some(k=>q.has(k))){const matches=candidates.filter(x=>P.regionName(x.sido)===q.get('region')&&x.name===q.get('name')&&x.hallName===q.get('hall'));return matches.length===1?matches[0]:null;}
+    return candidates.length===1?candidates[0]:null;
+  }
+  function setupDirectory(rows){
+    const host=el('hall-directory');if(!host)return;
+    const eligible=rows.filter(v=>indexableIds.has(v.id));
+    host.innerHTML=P.regions.map(r=>{const items=P.byRegion(eligible,r[1]).sort((a,b)=>a.sigungu.localeCompare(b.sigungu,'ko')||a.name.localeCompare(b.name,'ko')||a.hallName.localeCompare(b.hallName,'ko'));return '<section class="card section"><h2><a href="region-'+r[0]+'.html">'+esc(r[1])+' 웨딩홀</a> <span class="muted">'+items.length+'개 홀</span></h2><ul style="columns:2 280px;padding-left:22px;margin-bottom:0">'+items.map(v=>'<li style="break-inside:avoid;margin:0 0 8px"><a href="'+esc(href(v))+'">'+esc(v.name)+' · '+esc(v.hallName)+' <small class="muted">'+esc(v.sigungu)+'</small></a></li>').join('')+'</ul></section>';}).join('');
+    el('directory-count').textContent=fmt(eligible.length)+'개 공개 홀';
+  }
   const card=v=>'<article class="card hall">'+(S.photoCard?.(v)||'')+'<div class="venue-location">'+esc(P.regionName(v.sido))+' '+esc(v.sigungu)+'</div><h3>'+esc(v.name)+' <span class="muted">'+esc(v.hallName)+'</span></h3><p class="muted">'+known(v.interiorStyle)+' · '+known(v.foodType)+'</p><dl><div><dt>대관료</dt><dd>'+rent(v)+'</dd></div><div><dt>성인 1인 식대</dt><dd>'+meal(v)+'</dd></div><div><dt>최소보증인원</dt><dd>'+known(S.guarantee(v),'명')+'</dd></div><div><dt>확인일</dt><dd>'+known(v.lastVerified)+'</dd></div></dl><a class="btn" href="'+esc(href(v))+'">개별 홀 정보 보기 →</a></article>';
   function moodItems(rows,key){return rows.filter(v=>S.mood(v.interiorStyle)===key);}
   function setupMoodShowcase(rows){
@@ -84,7 +102,15 @@
     const items=[mealTip,'희망 예식일 기준 대관료·필수 옵션 및 보증인원 변경 기한을 서면으로 확인하세요.',v.parkingSpaces!=null&&Number(v.parkingSpaces)>0?'등록된 주차대수는 '+esc(v.parkingSpaces)+'대입니다. 예식 당일 실제 이용 가능 대수와 할인·정산 조건을 문의하세요.':'주차 공간 및 만차 시 대체 주차장, 대중교통 접근 경로를 문의하세요.'];
     host.innerHTML='<h2>이 홀을 선택하기 전에</h2><p class="muted">공개 등록 정보를 기준으로 구성한 취향 안내입니다. 실제 시설과 계약 조건은 상담으로 확인해 주세요.</p>'+(tips[mood]?'<h3>이런 분위기를 좋아한다면</h3><p>'+tips[mood]+'</p>':'')+'<h3>상담 전 확인사항</h3><ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul><div class="guide-actions regional-guide-actions"><a class="btn" href="guide-contract.html">계약 체크리스트 →</a><a class="btn" href="guide-estimate.html">견적서 보는 법 →</a></div>';host.hidden=false;
   }
-  function setupDetail(rows){const q=new URLSearchParams(location.search),isPilot=document.body.dataset.editorialHall===editorialPilot.id,id=isPilot?editorialPilot.id:q.get('id'),region=isPilot?editorialPilot.region:q.get('region'),name=isPilot?editorialPilot.name:q.get('name'),hall=isPilot?editorialPilot.hall:q.get('hall');if(q.get('from')==='survey'){const intro=el('hall-title')?.closest('.page-intro');if(intro){const back=document.createElement('a');back.className='btn';back.href='survey.html?resume=1';back.textContent='← 내 설문 TOP 5로 돌아가기';intro.append(back);}}const v=rows.find(x=>x.id===id&&x.name===name&&x.hallName===hall&&P.regionName(x.sido)===region);if(!v||(isPilot&&!pilotIdentity(v))){if(isPilot){setNoIndex();el('hall-title').textContent='개별 웨딩홀 상세 정보';el('hall-location').textContent='지역별 목록에서 확인해 주세요.';document.title='웨딩홀 정보 확인 필요 | 웨디지';}el('hall-detail').textContent='해당 홀을 찾을 수 없습니다. 지역별 목록에서 다시 확인해 주세요.';return;} if(isPilot&&!pilotEligible(v))setNoIndex(); el('hall-title').textContent=v.name+' · '+v.hallName;document.title=v.name+' '+v.hallName+' | 웨디지';el('hall-location').textContent=hallLocation(v);
+  function setupDetail(rows){
+    const q=new URLSearchParams(location.search),isPilot=document.body.dataset.editorialHall===editorialPilot.id;
+    if(q.get('from')==='survey'){const intro=el('hall-title')?.closest('.page-intro');if(intro){const back=document.createElement('a');back.className='btn';back.href='survey.html?resume=1';back.textContent='← 내 설문 TOP 5로 돌아가기';intro.append(back);}}
+    const v=resolveHall(rows,q,isPilot);
+    if(!v){setNoIndex();el('hall-title').textContent='개별 웨딩홀 상세 정보';el('hall-location').textContent='지역별 목록에서 확인해 주세요.';document.title='웨딩홀 정보 확인 필요 | 웨디지';el('hall-detail').textContent='해당 홀을 찾을 수 없습니다. 지역별 목록에서 다시 확인해 주세요.';return;}
+    setCanonical(v);
+    el('hall-title').textContent=v.name+' · '+v.hallName;
+    document.title=[P.regionName(v.sido),v.sigungu,v.name,v.hallName,'웨딩홀 정보 | 웨디지'].filter(Boolean).join(' ');
+    el('hall-location').textContent=hallLocation(v);
     const meta=document.querySelector('meta[name="description"]');if(meta)meta.content=[hallLocation(v),v.name,v.hallName,v.interiorStyle,v.foodType,'웨디지 공개 정보 및 상담 체크리스트'].filter(Boolean).join(' · ');
     renderHallPlanning(v);
     const reportUrl='submit.html?'+new URLSearchParams({type:'correction',region:[P.regionName(v.sido),v.sigungu].filter(Boolean).join(' '),hall:[v.name,v.hallName].filter(Boolean).join(' · ')}).toString();
@@ -102,6 +128,6 @@
   }
   async function loadAds(){if(!document.body.dataset.region&&!el('hall-detail')&&!el('home-summary')&&!el('price-rows')&&!el('hall-list'))return;try{await ensureAds();adSlots=await window.WedigyAds.load();const page=el('home-summary')?'index':el('price-rows')?'prices':el('hall-list')&&!document.body.dataset.region?'venues':null;if(page)window.WedigyAds.mountPageTop(adSlots,window.WedigyAds.pageTarget(page));for(const target of document.querySelectorAll('[data-ad-slot]')){if(el('hall-detail')||el('home-summary'))continue;target.innerHTML=window.WedigyAds.render(adSlots,Number(target.dataset.adSlot));}if(adTarget)showRegionalAds(adTarget.sido,adTarget.city);if(venueAdTarget)showVenueAd(venueAdTarget);}catch(e){/* ads never block data */}}
   loadAds();
-  async function boot(){try{const [rows]=await Promise.all([P.load(),(el('hall-list')||el('hall-detail')||el('mood-showcase'))?S.loadPhotos?.():null]);if(el('home-summary'))el('home-summary').innerHTML=metrics(P.stats(rows));if(el('region-counts'))for(const n of el('region-counts').querySelectorAll('[data-region-count]'))n.textContent=P.byRegion(rows,n.dataset.regionCount).length+'개';if(el('mood-showcase'))setupMoodShowcase(rows);if(el('hall-list'))setupList(rows);if(el('price-rows'))setupPrices(rows);if(el('hall-detail'))setupDetail(rows);}catch(e){if(document.body.dataset.editorialHall)setNoIndex();for(const id of ['home-summary','hall-list','price-summary','region-stats','hall-detail']){const n=el(id);if(n)n.textContent='데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.';}if(el('list-status'))el('list-status').textContent='연결 실패';if(el('price-rows'))el('price-rows').innerHTML='<tr><td colspan="6">데이터 연결 실패 · 새로고침해 주세요.</td></tr>';}}
+  async function boot(){try{const [rows]=await Promise.all([P.load(),(el('hall-list')||el('hall-detail')||el('mood-showcase'))?S.loadPhotos?.():null]);indexableIds=collectIndexableIds(rows);if(el('hall-directory'))setupDirectory(rows);if(el('home-summary'))el('home-summary').innerHTML=metrics(P.stats(rows));if(el('region-counts'))for(const n of el('region-counts').querySelectorAll('[data-region-count]'))n.textContent=P.byRegion(rows,n.dataset.regionCount).length+'개';if(el('mood-showcase'))setupMoodShowcase(rows);if(el('hall-list'))setupList(rows);if(el('price-rows'))setupPrices(rows);if(el('hall-detail'))setupDetail(rows);}catch(e){if(el('hall-detail')||el('hall-directory'))setNoIndex();if(el('directory-count'))el('directory-count').textContent='데이터 연결 실패 · 새로고침해 주세요.';for(const id of ['home-summary','hall-list','price-summary','region-stats','hall-detail','hall-directory']){const n=el(id);if(n)n.textContent='데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.';}if(el('list-status'))el('list-status').textContent='연결 실패';if(el('price-rows'))el('price-rows').innerHTML='<tr><td colspan="6">데이터 연결 실패 · 새로고침해 주세요.</td></tr>';}}
   boot();
 })();
