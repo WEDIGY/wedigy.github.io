@@ -140,7 +140,9 @@
   #pageAdsCard .ad-save-row { margin-top:16px; }
   #pageAdForm:not(:empty) { margin-top:12px; }
 </style>
-</head>
+<style>
+.ad-map-heading,.ad-editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.ad-map-heading span,.ad-editor-head p,.ad-stats-tools p{font-size:12px;color:#665e57;margin:4px 0}.ad-map-screen{max-width:780px;border:1px solid #dfd8cf;border-radius:12px;padding:10px;background:#f9f6f0;margin:10px 0 16px}.ad-map-nav{padding:7px 9px;background:#fff;border:1px solid #e9e2d9;border-radius:6px;color:#76624d;font-size:12px;word-break:break-all}.ad-map-top,.ad-map-region{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}.ad-map-body{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}.ad-map-main{min-width:0;display:flex;flex-direction:column;gap:6px}.ad-map-side{display:grid;width:140px;gap:6px;align-content:start}.ad-map-placeholder{min-height:55px;flex:1;background:#fff;border:1px dashed #d7cdc1;border-radius:6px;display:grid;place-items:center;color:#85796d;font-size:11px}.ad-map-slot{background:#f0e5e5;color:#784453;min-width:0;padding:10px 5px;border:1px solid #cfadb3;border-radius:7px;font-weight:700;cursor:pointer;text-align:center;font-size:12px}.ad-map-slot small{display:block;font-size:10px;font-weight:400}.ad-map-slot.selected{background:#864f60;color:white;border-color:#864f60;outline:2px solid #b5949d;outline-offset:1px}.ad-map-side .ad-map-slot{min-height:42px}.ad-campaign-card{padding:14px;border:1px solid #e4d9d0;border-radius:10px;background:#fffdf9;margin:10px 0}.ad-editor-head h3,.ad-editor-head h4{margin:0}.ad-editor-head span{color:#685e58;font-size:12px}.ad-editor-flags{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0}.ad-editor-flags label{display:flex;align-items:center;gap:6px}.ad-stats-tools{margin:12px 0;padding:12px;border:1px solid #e0d7ca;border-radius:10px;background:#faf7f1}@media(max-width:500px){.ad-map-side{width:100px}.ad-map-slot{font-size:11px}.ad-map-screen{padding:6px}}
+</style></head>
 <body class="auth-locked">
 <section id="adminLoginPanel" aria-labelledby="loginTitle">
   <div class="card">
@@ -297,12 +299,12 @@
       <button type="button" id="saveVenueAdBtn" class="btn primary" onclick="window.saveVenueAd()" disabled>업체 광고 저장</button>
     </div>
     <div class="card" id="pageAdsCard">
-      <div class="card-head"><h2>페이지별 상단·설문 우측 광고</h2><span id="pageAdStatus" class="count-label" role="status">페이지 선택</span></div>
-      <p style="font-size:13px;color:#665e57">각 페이지 배너 2개 및 설문 우측 세로 배너 2개를 개별 판매·관리합니다. 연차 계산기는 스드메, 커뮤니티는 신혼가전·가구, 가이드는 주제별 광고를 권장합니다. 지역 선택 시 해당 지역 전용, 업체 상세는 해당 업체 전용으로만 노출됩니다.</p>
+      <div class="card-head"><h2>페이지별 광고 위치 · 광고주 관리</h2><span id="pageAdStatus" class="count-label" role="status">페이지 선택</span></div>
+      <p style="font-size:13px;color:#665e57">페이지와 노출 대상을 선택하고 광고 위치 지도를 눌러 편집하세요. 설문 우측 5개, 전국 웨딩홀·지역별 가격·커뮤니티 우측 3개를 각각 판매할 수 있습니다. 지역과 업체별 기존 광고도 이곳에서 순환·독점 설정할 수 있습니다.</p>
       <div class="grid-form"><label>페이지 종류<select id="pageAdPage"></select></label><label>지역·업체 검색<input id="pageAdSearch" placeholder="서울, 전주시, 업체명" maxlength="100"></label><label>노출 대상<select id="pageAdTarget"><option value="">대상 선택</option></select></label></div>
       <div class="toolbar-row"><button type="button" class="btn" onclick="window.openPageAds()">선택 페이지 광고 불러오기</button></div>
-      <div id="pageAdForm"></div>
-      <div class="toolbar-row ad-save-row"><button type="button" id="savePageAdsBtn" class="btn primary" onclick="window.savePageAds()" disabled>페이지 광고 저장</button></div>
+      <div class="ad-stats-tools"><strong>광고 실적 집계</strong><p>실제 광고의 50% 이상이 1초 이상 보이면 유효 노출, 업체 링크를 누르면 유효 클릭으로 기록합니다. 광고별·브라우저 인증 ID별 24시간에 각 1회만 집계하며 청구용 확정 수치가 아닙니다. 최초 1회 Firebase 집계 규칙 게시 후 연결하세요.</p><div class="toolbar-row"><button type="button" class="btn" onclick="window.connectAdMetrics()">집계 연결·동기화</button><button type="button" class="btn" onclick="window.refreshAdMetrics()">실적 새로고침</button><button type="button" class="btn" onclick="window.stopAdMetrics()">집계 중지</button></div><p id="adMetricsStatus" role="status">집계 연결 상태 미확인</p></div><div id="pageAdMap"></div><div id="pageAdForm"></div>
+      <div class="toolbar-row ad-save-row"><button type="button" id="savePageAdsBtn" class="btn primary" onclick="window.savePageAds()" disabled>선택 광고 위치 저장</button></div>
     </div>
   </div>
 </div>
@@ -417,7 +419,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="./firebase-config.js"></script>
-<script src="./wedigy-schema.js"></script><script src="./wedigy-ads.js?v=20261224ads2"></script>
+<script src="./wedigy-schema.js"></script><script src="./wedigy-ads.js?v=20261224ads3"></script>
 
 <script>
 (function() {
@@ -1399,36 +1401,62 @@
     save.disabled=true;try{const r=await window.wedigyDb.ref("adSlots").transaction(current=>WedigyAds.mergeVenue(current,t,s));if(!r.committed)throw Error("저장 취소");try{localStorage.setItem(STORAGE_KEY_ADS,JSON.stringify(r.snapshot.val()));}catch{}alert(t.name+" 업체 광고가 저장되었습니다.");}catch(e){console.error(e);alert("업체 광고 저장 실패 · 권한 또는 연결 확인");}finally{if(selectedVenueAd===t)save.disabled=false;}
   };
 
-  let selectedPageAd=null,pageAdTargets=new Map();
+  let selectedPageAd=null,pageAdTargets=new Map(),inventoryRows=[],inventorySlots=[],selectedInventorySlot=null,adDraft=null,adTotals=null,adDirty=false;
+  const inventoryPageLabels={...WedigyAds.PAGES,regionalInventory:"지역별 배너 4칸 (시·도/시·군·구)",venueInventory:"웨딩홀 업체 전용 프로모션",globalInventory:"전국 공통 설문 결과 인피드"};
+  const slotLabel=pos=>pos.startsWith("top")?"상단 가로 "+pos.slice(-1):pos.startsWith("side")?"우측 세로 "+pos.slice(-1):pos.startsWith("region")?"지역 배너 "+pos.slice(-1):pos.startsWith("result")?"설문 결과 광고 "+pos.slice(-1):"업체 전용 배너";
   function setupPageAds(){
     const page=document.getElementById("pageAdPage"),search=document.getElementById("pageAdSearch"),select=document.getElementById("pageAdTarget"),save=document.getElementById("savePageAdsBtn");
-    for(const [key,label] of Object.entries(WedigyAds.PAGES))page.add(new Option(label,key));
-    function invalidate(){selectedPageAd=null;save.disabled=true;document.getElementById("pageAdForm").innerHTML="";document.getElementById("pageAdStatus").textContent="노출 대상 선택 후 불러오세요.";}
-    function refresh(){invalidate();pageAdTargets=new Map();select.replaceChildren(new Option("대상 선택",""));
-      const p=page.value,q=search.value.trim().toLowerCase(),targets=[];
-      if(p==="region"||p==="survey"){if(p==="survey")targets.push(WedigyAds.pageTarget(p));for(const sido of WedigyAds.REGIONS)targets.push(WedigyAds.pageTarget(p,sido));for(const v of venues)if(v.sigungu)targets.push(WedigyAds.pageTarget(p,v.sido||v.region,v.sigungu));}
-      else if(p==="hall"){for(const v of venues){const t=WedigyAds.venueTarget(v);if(t)targets.push(WedigyAds.pageTarget(p,"","",t));}}
+    page.replaceChildren();for(const [key,label] of Object.entries(inventoryPageLabels))page.add(new Option(label,key));
+    function invalidate(){selectedPageAd=null;selectedInventorySlot=null;adDraft=null;adDirty=false;save.disabled=true;document.getElementById("pageAdForm").innerHTML="";document.getElementById("pageAdMap").innerHTML="";document.getElementById("pageAdStatus").textContent="노출 대상 선택 후 불러오세요.";}
+    function refresh(){invalidate();pageAdTargets=new Map();select.replaceChildren(new Option("대상 선택",""));const p=page.value,q=search.value.trim().toLowerCase(),targets=[];
+      if(["region","survey","regionalInventory"].includes(p)){const add=(sido="",city="")=>{if(p==="regionalInventory"){const r=WedigyAds.target(sido,city);if(r)targets.push({page:p,...r,key:JSON.stringify([p,r.sido,r.sigungu]),label:r.sido+" "+(r.sigungu||"전체")});}else targets.push(WedigyAds.pageTarget(p,sido,city));};if(p==="survey")add();for(const sido of WedigyAds.REGIONS)add(sido);for(const v of venues)if(v.sigungu)add(v.sido||v.region,v.sigungu);}
+      else if(p==="hall"||p==="venueInventory"){for(const v of venues){const t=WedigyAds.venueTarget(v);if(t)targets.push(p==="hall"?WedigyAds.pageTarget(p,"","",t):{page:p,key:t.key,label:t.name+" · "+[t.sido,t.sigungu,t.address||t.hallName].filter(Boolean).join(" "),venue:t});}}
+      else if(p==="globalInventory")targets.push({page:p,key:p,label:"전국 전체 설문 결과"});
       else targets.push(WedigyAds.pageTarget(p));
-      for(const t of targets)if(t&&t.label.toLowerCase().includes(q)&&!pageAdTargets.has(t.key)){pageAdTargets.set(t.key,t);select.add(new Option(t.label,t.key));}
-      if(select.options.length===2)select.selectedIndex=1;
+      for(const t of targets)if(t&&t.label.toLowerCase().includes(q)&&!pageAdTargets.has(t.key)){pageAdTargets.set(t.key,t);select.add(new Option(t.label,t.key));}if(select.options.length===2)select.selectedIndex=1;
     }
     page.onchange=()=>{search.value="";refresh();};search.oninput=refresh;select.onchange=invalidate;refresh();
   }
+  function inventoryFor(t){
+    if(t.page==="regionalInventory")return [1,2,3,4].map(n=>({pos:"region"+n,id:WedigyAds.regionalId(t,n),base:{scope:"regional",sido:t.sido,sigungu:t.sigungu,position:n}}));
+    if(t.page==="venueInventory")return [{pos:"promo",id:WedigyAds.venueId(t.venue),base:{scope:"venue",venueKey:t.venue.key}}];
+    if(t.page==="globalInventory")return [2,3].map((n,i)=>({pos:"result"+(i+1),id:"slot-"+n,base:{scope:"global"}}));
+    return WedigyAds.pagePositions(t).map(pos=>({pos,id:WedigyAds.pageId(t,pos),base:{scope:"page",pageKey:t.key,position:pos}}));
+  }
+  function emptyCampaign(desc,base=false){return {id:base?desc.id:"campaign-"+(crypto.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2)),...(base?desc.base:{scope:"campaign",slotId:desc.id}),type:"banner",enabled:false,label:"",codeOrImg:"",linkUrl:"",startDate:"",endDate:"",exclusive:false,promoText:""};}
+  function drawAdMap(){
+    const t=selectedPageAd;if(!t)return;const btn=slot=>{const c=inventoryRows.filter(x=>x.id===slot.id||x.scope==="campaign"&&x.slotId===slot.id).filter(x=>x.enabled).length;return '<button type="button" class="ad-map-slot '+(selectedInventorySlot?.id===slot.id?'selected':'')+'" data-slot="'+escapeHtml(slot.pos)+'" aria-pressed="'+(selectedInventorySlot?.id===slot.id)+'">'+slotLabel(slot.pos)+'<small>'+c+'개 등록</small></button>';};
+    const group=prefix=>inventorySlots.filter(x=>x.pos.startsWith(prefix)).map(btn).join("");
+    const side=group("side"),top=group("top"),regional=group("region"),result=group("result"),promo=group("promo");
+    document.getElementById("pageAdMap").innerHTML='<div class="ad-map-heading"><strong>광고 위치 지도</strong><span>광고 칸을 눌러 해당 위치를 편집하세요</span></div><div class="ad-map-screen"><div class="ad-map-nav">WEDIGY · '+escapeHtml(t.label)+'</div>'+(top?'<div class="ad-map-top">'+top+'</div>':'')+'<div class="ad-map-body"><div class="ad-map-main"><div class="ad-map-placeholder">페이지 본문</div>'+(regional?'<div class="ad-map-region">'+regional+'</div>':'')+(promo||result||'')+'<div class="ad-map-placeholder">웨딩 정보 · 이용 콘텐츠</div></div>'+(side?'<div class="ad-map-side">'+side+'</div>':'')+'</div></div>';
+    document.getElementById("pageAdMap").querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>selectAdSlot(inventorySlots.find(s=>s.pos===b.dataset.slot)));
+  }
+  function selectAdSlot(desc,force=false){if(!desc)return;if(!force&&adDirty&&!confirm("저장하지 않은 변경사항을 버리고 다른 위치를 열까요?"))return;selectedInventorySlot=desc;const base=inventoryRows.find(s=>s.id===desc.id);adDraft=[{...emptyCampaign(desc,true),...base},...WedigyAds.campaignsFor(inventoryRows,desc.id).map(s=>({...s}))];adDirty=false;drawAdMap();drawAdEditor();}
+  function readAdDraft(){if(!adDraft)return;document.querySelectorAll("#pageAdForm [data-campaign-row]").forEach(el=>{const d=adDraft[Number(el.dataset.campaignRow)];el.querySelectorAll("[data-field]").forEach(x=>d[x.dataset.field]=x.type==="checkbox"?x.checked:x.value.trim());});}
+  function drawAdEditor(){const desc=selectedInventorySlot;if(!desc)return;const box=document.getElementById("pageAdForm");const field=(s,k,label,type="text",max=1000)=>'<label>'+label+'<input type="'+type+'" data-field="'+k+'" maxlength="'+max+'" value="'+escapeHtml(s[k]||"")+'"></label>';
+    box.innerHTML='<div class="ad-editor-head"><div><h3>'+slotLabel(desc.pos)+'</h3><p>같은 위치의 활성 광고는 순환하며, 독점 광고는 계약 기간 동안 이 위치를 단독 사용합니다.</p></div><button type="button" class="btn" id="addAdCampaign">+ 광고주 추가</button></div>'+adDraft.map((s,i)=>{const metrics=adTotals?.[WedigyAds.metricKey(s.id)];return '<section class="ad-campaign-card" data-campaign-row="'+i+'"><div class="ad-editor-head"><h4>'+(i?"추가 광고 "+i:"기본 광고 (기존 설정)")+'</h4><span>'+(adTotals===null?'집계 불러오기 전':('노출 '+(metrics?.view||0)+' · 클릭 '+(metrics?.click||0)))+'</span>'+(i?'<button type="button" class="btn" data-remove-ad="'+i+'">제거</button>':'')+'</div><div class="ad-editor-flags"><label><input type="checkbox" data-field="enabled" '+(s.enabled?'checked':'')+'> 광고 사용</label><label><input type="checkbox" data-field="exclusive" '+(s.exclusive?'checked':'')+'> 이 위치 독점</label></div><div class="grid-form">'+field(s,"label","광고주명","text",100)+field(s,"codeOrImg","사진·동영상 URL")+field(s,"linkUrl","이동 HTTPS 링크")+field(s,"startDate","게시 시작일","date")+field(s,"endDate","게시 종료일","date")+(desc.pos==="promo"?'<label>공개 혜택 내용<textarea data-field="promoText" maxlength="500" rows="3">'+escapeHtml(s.promoText||"")+'</textarea></label>':'')+'</div></section>';}).join("");
+    box.oninput=()=>{adDirty=true;};box.onchange=()=>{adDirty=true;};
+    document.getElementById("addAdCampaign").onclick=()=>{readAdDraft();if(adDraft.length>=12){alert("광고 위치당 최대 12개 광고까지 등록할 수 있습니다.");return;}adDraft.push(emptyCampaign(desc));adDirty=true;drawAdEditor();};
+    box.querySelectorAll("[data-remove-ad]").forEach(b=>b.onclick=()=>{if(!confirm("목록에서 이 광고주를 제거할까요? 저장 전에는 반영되지 않습니다."))return;readAdDraft();adDraft.splice(Number(b.dataset.removeAd),1);adDirty=true;drawAdEditor();});
+    document.getElementById("savePageAdsBtn").disabled=false;
+  }
   window.openPageAds=async function(){
     if(!dbReady||!window.wedigyDb||!isAllowedAdmin(window.wedigyAuth?.currentUser)){alert("관리자 DB 권한 확인 필요");return;}
-    const select=document.getElementById("pageAdTarget"),save=document.getElementById("savePageAdsBtn"),t=pageAdTargets.get(select.value);if(!t){alert("노출 대상을 선택해 주세요.");return;}
-    save.disabled=true;selectedPageAd=null;
-    let slots;try{slots=WedigyAds.getPage((await window.wedigyDb.ref("adSlots").once("value")).val(),t);}catch{alert("페이지 광고 불러오기 실패");return;}
-    if(select.value!==t.key)return;selectedPageAd=t;document.getElementById("pageAdStatus").textContent=t.label;
-    document.getElementById("pageAdForm").innerHTML=WedigyAds.pagePositions(t).map(pos=>{const s=slots.find(x=>x.position===pos)||{},label=pos.startsWith("top")?"상단 가로 "+pos.slice(-1):"우측 세로 "+pos.slice(-1);return `<section class="card" style="margin:12px 0;padding:14px"><h3>${label}</h3><div class="grid-form"><label><input type="checkbox" id="pageEnabled${pos}" ${s.enabled===true?"checked":""}> 사용</label><label>광고주명<input id="pageLabel${pos}" maxlength="100" value="${escapeHtml(s.label||"")}"></label><label>사진·동영상 URL<input id="pageImage${pos}" maxlength="1000" value="${escapeHtml(s.codeOrImg||"")}"></label><label>HTTPS 이동 링크<input id="pageLink${pos}" maxlength="1000" value="${escapeHtml(s.linkUrl||"")}"></label><label>시작일<input id="pageStart${pos}" type="date" value="${escapeHtml(s.startDate||"")}"></label><label>종료일<input id="pageEnd${pos}" type="date" value="${escapeHtml(s.endDate||"")}"></label></div></section>`;}).join("");
-    save.disabled=false;
+    const select=document.getElementById("pageAdTarget"),t=pageAdTargets.get(select.value);if(!t){alert("노출 대상을 선택해 주세요.");return;}
+    if(adDirty&&!confirm("저장하지 않은 변경사항을 버리고 다시 불러올까요?"))return;
+    try{const snap=await window.wedigyDb.ref("adSlots").once("value");if(select.value!==t.key)return;inventoryRows=WedigyAds.rows(snap.val());selectedPageAd=t;inventorySlots=inventoryFor(t);document.getElementById("pageAdStatus").textContent=t.label;selectAdSlot(inventorySlots[0],true);}catch{alert("광고 불러오기 실패");}
   };
   window.savePageAds=async function(){
-    const t=selectedPageAd,save=document.getElementById("savePageAdsBtn");if(!t||!dbReady||!window.wedigyDb||!isAllowedAdmin(window.wedigyAuth?.currentUser)){alert("대상 및 관리자 권한 확인 필요");return;}
-    const next=WedigyAds.pagePositions(t).map(pos=>{const get=id=>document.getElementById(id+pos).value.trim();return {id:WedigyAds.pageId(t,pos),scope:"page",pageKey:t.key,position:pos,type:"banner",enabled:document.getElementById("pageEnabled"+pos).checked,label:get("pageLabel"),codeOrImg:get("pageImage"),linkUrl:get("pageLink"),startDate:get("pageStart"),endDate:get("pageEnd")};});
-    for(const s of next){if(s.enabled&&(!s.label||!WedigyAds.url(s.codeOrImg,true)||!WedigyAds.url(s.linkUrl)||!s.startDate||!s.endDate)){alert(s.position+" 광고주명·사진/동영상·HTTPS 링크·게시 기간을 입력해 주세요.");return;}if(s.startDate&&s.endDate&&s.startDate>s.endDate){alert("게시 기간 확인 필요");return;}}
-    save.disabled=true;try{const r=await window.wedigyDb.ref("adSlots").transaction(current=>WedigyAds.mergePage(current,t,next));if(!r.committed)throw Error("저장 취소");try{localStorage.setItem(STORAGE_KEY_ADS,JSON.stringify(r.snapshot.val()));}catch{}alert(t.label+" 광고 저장 완료");}catch(e){console.error(e);alert("권한 또는 연결 오류로 페이지 광고 저장 실패");}finally{if(selectedPageAd===t)save.disabled=false;}
+    const t=selectedPageAd,desc=selectedInventorySlot,save=document.getElementById("savePageAdsBtn");if(!t||!desc||!dbReady||!isAllowedAdmin(window.wedigyAuth?.currentUser))return;readAdDraft();
+    const next=adDraft.map(s=>({...s}));for(const s of next){if(s.enabled&&(!s.label||!WedigyAds.url(s.codeOrImg,true)||!WedigyAds.url(s.linkUrl)||!s.startDate||!s.endDate)){alert("사용 광고의 이름·소재 URL·이동 링크·게시 기간을 입력하세요.");return;}if(s.startDate&&s.endDate&&s.startDate>s.endDate){alert("게시 기간을 확인하세요.");return;}}
+    const ex=next.filter(s=>s.enabled&&s.exclusive);if(ex.some((a,i)=>ex.slice(i+1).some(b=>a.startDate<=b.endDate&&b.startDate<=a.endDate))){alert("같은 기간에 독점 광고를 두 개 이상 지정할 수 없습니다.");return;}
+    save.disabled=true;try{const r=await window.wedigyDb.ref("adSlots").transaction(current=>WedigyAds.mergeCampaignSlot(current,desc.id,next[0],next.slice(1)));if(!r.committed)throw Error("저장 취소");inventoryRows=WedigyAds.rows(r.snapshot.val());try{localStorage.setItem(STORAGE_KEY_ADS,JSON.stringify(inventoryRows));}catch{}adDirty=false;drawAdMap();if(WedigyAds.statsEnabled(inventoryRows))try{await WedigyAds.syncMetricRegistry(inventoryRows);}catch{document.getElementById("adMetricsStatus").textContent="광고는 저장되었습니다. 집계 연결을 다시 눌러 주세요.";}alert(t.label+" · "+slotLabel(desc.pos)+" 광고 저장 완료");}catch(e){console.error(e);alert("권한 또는 연결 오류로 광고 저장 실패");}finally{if(selectedInventorySlot===desc)save.disabled=false;}
   };
+  window.connectAdMetrics=async function(){
+    const status=document.getElementById("adMetricsStatus");if(!dbReady||!isAllowedAdmin(window.wedigyAuth?.currentUser))return;status.textContent="집계 연결 확인 중…";try{const slots=(await window.wedigyDb.ref("adSlots").once("value")).val();await WedigyAds.readMetricTotals();await WedigyAds.syncMetricRegistry(slots);const r=await window.wedigyDb.ref("adSlots").transaction(current=>WedigyAds.mergeStatsConfig(current,true));if(!r.committed)throw Error("저장 취소");status.textContent="집계 연결 완료 · 유료 광고만 집계합니다.";await window.refreshAdMetrics();}catch(e){status.textContent="집계 규칙이 아직 게시되지 않았거나 연결이 실패했습니다. 기존 광고는 정상 표시됩니다.";console.warn(e);}
+  };
+  window.stopAdMetrics=async function(){if(!dbReady||!isAllowedAdmin(window.wedigyAuth?.currentUser))return;try{await window.wedigyDb.ref("adSlots").transaction(s=>WedigyAds.mergeStatsConfig(s,false));await window.wedigyDb.ref("adMetricRegistry").set(null);document.getElementById("adMetricsStatus").textContent="새 집계 중지 · 이전 통계 보존";}catch{document.getElementById("adMetricsStatus").textContent="중지 상태 확인 필요";}};
+  window.refreshAdMetrics=async function(){const status=document.getElementById("adMetricsStatus");if(!dbReady||!isAllowedAdmin(window.wedigyAuth?.currentUser))return;try{adTotals=await WedigyAds.readMetricTotals();status.textContent="누적 유효 노출·클릭 집계 불러옴";if(adDraft){readAdDraft();drawAdEditor();}}catch{status.textContent="Firebase 집계 규칙 게시 후 이용할 수 있습니다.";adTotals=null;}};
 
   window.logoutAdmin = async function() {
     if (window.wedigyAuth) {

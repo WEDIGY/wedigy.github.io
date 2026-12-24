@@ -39,3 +39,21 @@
 .wedigy-paid .wedigy-media-label{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex:none;font-size:11px;margin-bottom:4px}
 .wedigy-paid .wedigy-media-label .wedigy-ad-label{margin:0}
 @media(max-width:640px){.wedigy-ad.page-top-banner{height:142px}.wedigy-ad.regional-banner{height:150px}.wedigy-demo.page-top-banner .demo-copy,.wedigy-demo.regional-banner .demo-copy{gap:2px}}
+/* Slot map matches all public page grids; ads never squeeze mobile content. */
+.wedigy-page-grid.has-side-ads{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;align-items:start}
+.wedigy-page-content{min-width:0}
+.wedigy-page-side{display:none;min-width:0}
+.wedigy-page-grid.has-side-ads>.wedigy-page-side{display:flex;flex-direction:column;gap:14px;align-self:start}
+.wedigy-page-side .wedigy-ad,.side-ad-rail .wedigy-ad{margin:0!important}
+.page-top-ad-grid .wedigy-ad.page-top-banner{height:154px!important;min-height:154px!important;max-height:154px!important;width:100%;margin:0!important}
+.regional-ad-grid .wedigy-ad.regional-banner{height:150px!important;min-height:150px!important;max-height:150px!important;width:100%}
+.wedigy-ad.side-banner{height:244px!important;min-height:244px!important;max-height:244px!important;width:100%;flex:none!important}
+.wedigy-ad.wedigy-demo.page-top-banner img.demo-image,.wedigy-ad.wedigy-demo.regional-banner img.demo-image{height:100%!important;min-height:0!important;max-height:100%!important;width:35%;object-fit:cover!important;aspect-ratio:auto!important}
+.wedigy-ad.wedigy-demo.side-banner img.demo-image{height:128px!important;max-height:128px!important;min-height:128px!important;aspect-ratio:auto!important;object-fit:cover!important}
+.wedigy-rotation{min-width:0;position:relative}
+.wedigy-rot-item[hidden],.wedigy-rotation[hidden]{display:none!important}
+.wedigy-rotation-actions{display:flex;justify-content:flex-end;gap:7px;padding:3px 0 0}
+.wedigy-rotation-actions button{font:inherit;font-size:10px;padding:2px 6px;border:1px solid #e5d9ce;border-radius:5px;color:#675c56;background:#fff;cursor:pointer}
+@media(max-width:920px){.wedigy-page-grid.has-side-ads{display:block}.wedigy-page-grid.has-side-ads>.wedigy-page-side{display:none}.wedigy-page-content{width:100%}}
+@media(max-width:640px){.page-top-ad-grid .wedigy-ad.page-top-banner{height:142px!important;min-height:142px!important;max-height:142px!important}.wedigy-demo.page-top-banner .demo-copy{overflow:hidden}.wedigy-ad.wedigy-demo.page-top-banner img.demo-image,.wedigy-ad.wedigy-demo.regional-banner img.demo-image{display:none!important}}
+@media print{.wedigy-page-side,.wedigy-rotation,.wedigy-rotation-actions{display:none!important}.wedigy-page-grid{display:block!important}}
