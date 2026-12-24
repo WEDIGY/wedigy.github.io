@@ -271,7 +271,7 @@
     </div>
 
     <div class="card">
-      <h2>전국 공통 광고 슬롯 설정</h2>
+      <h2>전국 공통 광고 슬롯 설정</h2><div class="card" style="margin:12px 0;padding:14px;background:#faf6f1"><h3 style="margin:0 0 8px">광고 예시 미리보기</h3><p style="font-size:13px;margin:0 0 10px">빈 광고 자리에 페이지별 예시를 표시합니다. 실제 광고가 우선하며 예시에는 업체 링크나 실제 혜택이 없습니다. 애드센스 재심사 전에는 예시를 끄는 것을 권장합니다.</p><div class="toolbar-row"><label><input type="checkbox" id="demoAdsEnabled" checked disabled> 전체 예시 광고 표시</label><button type="button" class="btn" id="demoAdsSave" onclick="window.saveDemoAds()" disabled>예시 표시 설정 저장</button><span id="demoAdsStatus" role="status" class="count-label"></span></div></div>
       <div id="adSlotsList"></div>
       <div style="margin-top:12px;">
         <button type="button" class="btn primary" onclick="window.saveAdSlots()">광고 설정 저장</button>
@@ -297,7 +297,7 @@
     </div>
     <div class="card" id="pageAdsCard">
       <div class="card-head"><h2>페이지별 상단·설문 우측 광고</h2><span id="pageAdStatus" class="count-label" role="status">페이지 선택</span></div>
-      <p style="font-size:13px;color:#665e57">각 페이지 상단 배너 2개 및 설문 우측 세로 배너 2개를 개별 판매·관리합니다. 지역 선택 시 해당 지역 전용, 업체 상세는 해당 업체 전용으로만 노출됩니다.</p>
+      <p style="font-size:13px;color:#665e57">각 페이지 배너 2개 및 설문 우측 세로 배너 2개를 개별 판매·관리합니다. 연차 계산기는 스드메, 커뮤니티는 신혼가전·가구, 가이드는 주제별 광고를 권장합니다. 지역 선택 시 해당 지역 전용, 업체 상세는 해당 업체 전용으로만 노출됩니다.</p>
       <div class="grid-form"><label>페이지 종류<select id="pageAdPage"></select></label><label>지역·업체 검색<input id="pageAdSearch" placeholder="서울, 전주시, 업체명" maxlength="100"></label><label>노출 대상<select id="pageAdTarget"><option value="">대상 선택</option></select></label></div>
       <div class="toolbar-row"><button type="button" class="btn" onclick="window.openPageAds()">선택 페이지 광고 불러오기</button></div>
       <div id="pageAdForm"></div>
@@ -416,7 +416,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="./firebase-config.js"></script>
-<script src="./wedigy-schema.js"></script><script src="./wedigy-ads.js"></script>
+<script src="./wedigy-schema.js"></script><script src="./wedigy-ads.js?v=20261224ads"></script>
 
 <script>
 (function() {
@@ -533,11 +533,11 @@
       const [h,p,a]=await Promise.all([window.wedigyDb.ref("halls").once("value"),window.wedigyDb.ref("hallAdminMeta").once("value"),window.wedigyDb.ref("adSlots").once("value")]);
       const data=h.val(),meta=p.val()||{};
       venues=(Array.isArray(data)?data:Object.values(data||{})).filter(Boolean).map(v=>WedigySchema.mergePrivate(v,meta[v.id]));
-      const ads=a.val();const allAds=WedigyAds.rows(ads);adSlots=adSlots.map(def=>({...def,...(allAds.find(x=>x.id===def.id&&WedigyAds.isGlobal(x))||{})}));regionalAdRows=allAds.filter(WedigyAds.isRegional);
+      const ads=a.val();const allAds=WedigyAds.rows(ads);adSlots=adSlots.map(def=>({...def,...(allAds.find(x=>x.id===def.id&&WedigyAds.isGlobal(x))||{})}));regionalAdRows=allAds.filter(WedigyAds.isRegional);document.getElementById('demoAdsEnabled').checked=WedigyAds.demoEnabled(allAds);
       ensureVenueIds();lastSaved=JSON.parse(JSON.stringify(venues));dbReady=true;
       if(badge)badge.textContent="Realtime DB 연결됨";
     }catch(err){if(badge)badge.textContent="DB 연결/관리자 권한 확인 필요 (저장 잠김)";console.warn(err);}
-    populateSearchSidoOptions();renderVenueTable();renderAdSlots();setupRegionalAds();setupVenueAds();setupPageAds();
+    populateSearchSidoOptions();renderVenueTable();renderAdSlots();setupRegionalAds();setupVenueAds();setupPageAds();document.getElementById('demoAdsEnabled').disabled=!dbReady;document.getElementById('demoAdsSave').disabled=!dbReady;
   }
 
   async function persistVenues() {
@@ -1284,6 +1284,14 @@
     }
   };
 
+  window.saveDemoAds=async function(){
+    if(!dbReady||!window.wedigyDb||!isAllowedAdmin(window.wedigyAuth?.currentUser)){alert("관리자 DB 권한 확인 필요");return;}
+    const input=document.getElementById('demoAdsEnabled'),button=document.getElementById('demoAdsSave'),status=document.getElementById('demoAdsStatus');
+    const enabled=input.checked;input.disabled=true;button.disabled=true;status.textContent='저장 중…';
+    try{const r=await window.wedigyDb.ref('adSlots').transaction(current=>WedigyAds.mergeDemo(current,enabled));if(!r.committed)throw Error('저장 취소');try{localStorage.setItem(STORAGE_KEY_ADS,JSON.stringify(r.snapshot.val()));}catch{}status.textContent=enabled?'예시 광고 표시 중':'예시 광고 숨김';}
+    catch(e){console.error(e);status.textContent='저장 실패 · 다시 시도해 주세요.';}
+    finally{input.disabled=false;button.disabled=false;}
+  };
   window.saveAdSlots = async function() {
     if(!dbReady||!window.wedigyDb||!isAllowedAdmin(window.wedigyAuth?.currentUser)){alert("관리자 DB 권한 확인 필요");return;}
     const next=adSlots.map((s,i)=>({...s,enabled:!!document.getElementById(`adEn_${i}`).checked,codeOrImg:document.getElementById(`adImg_${i}`).value.trim(),linkUrl:document.getElementById(`adLink_${i}`).value.trim()}));

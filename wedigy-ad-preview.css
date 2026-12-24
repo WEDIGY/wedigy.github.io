@@ -1,0 +1,23 @@
+/* Preview creatives are distinct from paid ads. The page stays usable at phone widths. */
+.wedigy-ad.wedigy-demo{--demo-base:#f4e8e5;--demo-ink:#603641;--demo-accent:#ac7b80;position:relative;display:flex;isolation:isolate;align-items:stretch;gap:0;min-width:0;min-height:108px;margin:0;padding:0!important;overflow:hidden;border:1px solid rgba(106,81,70,.20);border-radius:12px;background:var(--demo-base);color:var(--demo-ink);box-shadow:none;cursor:default;box-sizing:border-box}
+.wedigy-demo.demo-sand{--demo-base:#f3eae0;--demo-ink:#624b39;--demo-accent:#b99a75}
+.wedigy-demo.demo-green{--demo-base:#e8eee6;--demo-ink:#3f594b;--demo-accent:#9bab94}
+.wedigy-demo.demo-rose{--demo-base:#f4e8e9;--demo-ink:#754852;--demo-accent:#c29ba1}
+.wedigy-demo:not(.demo-with-image):after{content:"";position:absolute;z-index:-1;right:-35px;bottom:-78px;width:188px;height:188px;border:1px solid var(--demo-accent);border-radius:50%;box-shadow:0 0 0 18px color-mix(in srgb,var(--demo-accent) 24%,transparent),0 0 0 38px color-mix(in srgb,var(--demo-accent) 12%,transparent);opacity:.55;pointer-events:none}
+.wedigy-demo .demo-copy{display:flex;flex-direction:column;justify-content:center;flex:1;min-width:0;gap:3px;padding:12px 14px;z-index:1;overflow-wrap:anywhere}
+.wedigy-demo .demo-tag{font-size:10px;line-height:1.35;font-weight:650;letter-spacing:0;color:var(--demo-ink);opacity:.88}
+.wedigy-demo .demo-category{font-size:11px;font-weight:750;color:var(--demo-ink)}
+.wedigy-demo .demo-headline{display:block;font-size:clamp(14px,1.5vw,19px);line-height:1.35;font-weight:800;color:var(--demo-ink);word-break:keep-all;overflow-wrap:anywhere}
+.wedigy-demo .demo-description{font-size:11px;line-height:1.4;color:var(--demo-ink);opacity:.86;word-break:keep-all}
+.wedigy-ad.wedigy-demo img.demo-image{display:block;width:35%;flex:0 0 35%;min-width:0;max-height:none;aspect-ratio:auto;object-fit:cover;object-position:center;border:0;border-radius:0;margin:0}
+.wedigy-demo.regional-banner{min-height:132px}
+.wedigy-demo.regional-banner .demo-copy{padding:10px}
+.wedigy-demo.regional-banner img.demo-image{width:29%;flex-basis:29%}
+.wedigy-demo.regional-banner .demo-headline{font-size:15px}
+.wedigy-demo.side-banner{flex-direction:column;min-height:230px}
+.wedigy-ad.wedigy-demo.side-banner img.demo-image{width:100%;flex:0 0 auto;height:128px;aspect-ratio:auto}
+.wedigy-demo.side-banner .demo-headline{font-size:19px}
+.wedigy-demo.venue-promo-banner{min-height:105px}
+.wedigy-demo.tier-infeed{margin:12px 0}
+@media(max-width:640px){.wedigy-demo .demo-copy{padding:9px 10px}.wedigy-demo .demo-headline{font-size:14px}.wedigy-demo .demo-description{font-size:10px}.wedigy-demo .demo-tag{font-size:10px}.wedigy-ad.wedigy-demo.page-top-banner img.demo-image,.wedigy-ad.wedigy-demo.regional-banner img.demo-image{display:none}.wedigy-demo.page-top-banner{min-height:110px}.wedigy-demo.regional-banner{min-height:122px}.wedigy-demo.regional-banner .demo-headline{font-size:14px}}
+@media print{#page-top-ad-root,.wedigy-ad,.regional-ad-section,.demo-promo{display:none!important}}

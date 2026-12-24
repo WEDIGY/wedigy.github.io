@@ -8,13 +8,13 @@
   const isRegional=s=>s?.scope==='regional';
   const isVenue=s=>s?.scope==='venue';
   const isPage=s=>s?.scope==='page';
-  const PAGES={index:'홈',survey:'웨딩홀 설문',venues:'전국 웨딩홀',prices:'지역별 가격',community:'커뮤니티',submit:'정보 제보',partners:'제휴 서비스',region:'지역 웨딩홀 상세 목록',hall:'업체 상세 정보'};
+  const PAGES={index:'홈',survey:'웨딩홀 설문',venues:'전국 웨딩홀',prices:'지역별 가격',community:'커뮤니티',submit:'정보 제보',partners:'제휴 서비스',region:'지역 웨딩홀 상세 목록',hall:'업체 상세 정보',leave:'웨딩 D-DAY 연차 계산기','guide-contract':'결혼 가이드 · 계약','guide-budget':'결혼 가이드 · 예산','guide-mood':'결혼 가이드 · 홀 분위기','guide-estimate':'결혼 가이드 · 견적','guide-meal':'결혼 가이드 · 식사','guide-jeonju':'결혼 가이드 · 전주 투어'};
   function pageTarget(page,sido='',city='',venue=null){if(!Object.hasOwn(PAGES,page))return null;const r=target(sido,city);if(page==='region'&&!r||page==='hall'&&!venue||page==='survey'&&sido&&sido!=='전체'&&!r)return null;const scope=(page==='region'||page==='survey')&&r?r:null;return {page,key:JSON.stringify([page,scope?.sido||'',scope?.sigungu||'',page==='hall'?venue.key:'']),label:PAGES[page]+(scope?' · '+[scope.sido,scope.sigungu||'전체'].join(' '):page==='hall'?' · '+venue.name+' · '+[venue.sido,venue.sigungu,venue.address||venue.hallName].filter(Boolean).join(' '):page==='survey'?' · 지역 미선택':'')};}
   function pagePositions(t){return t?.page==='survey'?['top1','top2','side1','side2']:['top1','top2'];}
   function pageId(t,pos){return 'page-'+encodeURIComponent(t.key)+'-'+pos;}
   function getPage(slots,t){if(!t)return [];const allowed=pagePositions(t),seen=new Map();for(const s of rows(slots)){if(isPage(s)&&s.pageKey===t.key&&allowed.includes(s.position)&&!seen.has(s.position))seen.set(s.position,s);}return allowed.map(pos=>seen.get(pos)).filter(Boolean);}
   function mergePage(current,t,replacement){if(!t)throw Error('페이지 선택 필요');return [...rows(current).filter(s=>!(isPage(s)&&s.pageKey===t.key)),...getPage(replacement,t)];}
-  function renderPage(slots,t,area='top'){if(!t||!['top','side'].includes(area))return '';const list=getPage(slots,t);const cards=[1,2].map(n=>banner(list.find(s=>s.position===area+n),area==='top'?'page-top-banner':'side-banner'));if(!cards.some(Boolean))return '';return area==='top'?'<div class="page-top-ad-grid" aria-label="페이지 광고">'+cards.map(x=>'<div>'+x+'</div>').join('')+'</div>':cards.filter(Boolean).join('');}
+  function renderPage(slots,t,area='top'){if(!t||!['top','side'].includes(area))return '';const list=getPage(slots,t);const cards=[1,2].map(n=>{const layout=area==='top'?'page-top-banner':'side-banner';return banner(list.find(s=>s.position===area+n),layout)||demoBanner(slots,pageDemo(t.page,n,area),layout);});if(!cards.some(Boolean))return '';return area==='top'?'<div class="page-top-ad-grid" aria-label="페이지 광고">'+cards.map(x=>'<div>'+x+'</div>').join('')+'</div>':cards.filter(Boolean).join('');}
   function mountPageTop(slots,t){let root=document.getElementById('page-top-ad-root');if(!root){const header=document.querySelector('.site-header');if(!header)return;root=document.createElement('div');root.id='page-top-ad-root';root.className='wrap';header.insertAdjacentElement('afterend',root);}root.innerHTML=renderPage(slots,t);}
   const isGlobal=s=>!s?.scope||s.scope==='global';
   const clean=x=>String(x??'').trim().replace(/\s+/g,' ');
@@ -38,15 +38,42 @@
     if(allowRelative&&/^(?:\.\/|\/)?[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*\.(?:png|jpe?g|webp|gif)$/i.test(s))return s;
     try{const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}
   }
+  // Preview-only creatives: no advertiser identity, discount or paid destination.
+  // They are generated at display time and are never written into advertiser records.
+  const isDemoConfig=s=>s?.scope==='demo-config'&&s.id==='wedigy-demo-config';
+  function demoEnabled(slots){const config=rows(slots).find(isDemoConfig);return config?config.enabled===true:true;}
+  function mergeDemo(slots,enabled){return [...rows(slots).filter(s=>!isDemoConfig(s)),{id:'wedigy-demo-config',scope:'demo-config',enabled:enabled===true}];}
+  const creative={
+    hall:['웨딩홀','우리의 예식, 원하는 분위기로','웨딩홀 상담·투어 광고 예시','wine','mood-hotel.webp'],
+    garden:['웨딩홀','빛과 꽃이 함께하는 예식','홀 투어·예식 상담 광고 예시','green','mood-garden.webp'],
+    venue:['업체 전용','예식 상담 및 예약 안내','해당 업체 전용 광고 자리','wine',''],
+    venue2:['업체 전용','우리 홀의 예식 프로모션','실제 혜택 및 업체 제공 내용 등록 예정','sand',''],
+    studio:['스튜디오·스냅','두 사람의 순간을 기록하다','웨딩 촬영 상담 광고 예시','sand','wedding-dday.webp'],
+    dress:['드레스·메이크업','나에게 어울리는 웨딩 스타일','드레스·메이크업 제휴 광고 예시','rose','guide-mood.webp'],
+    appliances:['신혼가전','둘이 함께하는 새로운 일상','냉장고·세탁기·생활가전 광고 예시','green',''],
+    furniture:['신혼가구','우리 집을 채우는 첫 가구','침대·소파·혼수 가구 광고 예시','sand',''],
+    flowers:['부케·꽃 장식','하루를 기억하는 작은 꽃','본식 부케·플라워 광고 예시','rose','mood-garden.webp'],
+    meal:['피로연·식사','소중한 하객을 위한 한 끼','웨딩 연회 상담 광고 예시','green','guide-meal.webp'],
+    consult:['결혼 준비','두 사람에게 맞는 결혼 준비','웨딩 상담·패키지 광고 예시','rose','guide-contract.webp']
+  };
+  const pagePair={index:['hall','consult'],survey:['hall','dress'],leave:['studio','dress'],community:['appliances','furniture'],submit:['hall','dress'],venues:['hall','garden'],prices:['hall','garden'],region:['hall','garden'],hall:['venue','venue2'],partners:['studio','dress'],'guide-contract':['hall','consult'],'guide-budget':['consult','dress'],'guide-mood':['hall','garden'],'guide-estimate':['hall','consult'],'guide-meal':['meal','hall'],'guide-jeonju':['hall','garden']};
+  function pageDemo(page,n,area){const keys=area==='side'&&page==='survey'?['garden','studio']:pagePair[page];return keys?.[n-1];}
+  function ensureDemoCss(){const doc=root.document;if(!doc||doc.getElementById('wedigy-ad-preview-css'))return;const link=doc.createElement('link');link.id='wedigy-ad-preview-css';link.rel='stylesheet';link.href='wedigy-ad-preview.css?v=20261224a';doc.head.append(link);}
+  function demoBanner(slots,key,layout='',context=''){
+    if(!demoEnabled(slots)||!Object.hasOwn(creative,key))return '';
+    ensureDemoCss();const [category,title,description,tone,img]=creative[key];
+    const headline=context?context+' · '+title:title;
+    return '<aside class="wedigy-ad wedigy-demo '+esc(layout)+' demo-'+esc(tone)+(img?' demo-with-image':'')+'" aria-label="광고 예시, 실제 제휴 아님"><div class="demo-copy"><span class="demo-tag">광고 예시 · 실제 제휴 아님</span><span class="demo-category">'+esc(category)+'</span><strong class="demo-headline">'+esc(headline)+'</strong><span class="demo-description">'+esc(description)+'</span></div>'+(img?'<img class="demo-image" src="'+esc(img)+'" alt="" loading="lazy" aria-hidden="true">':'')+'</aside>';
+  }
   function banner(slot,layout=''){
     if(!active(slot))return '';
     const img=url(slot.codeOrImg,true);if(!img)return '';
     const link=url(slot.linkUrl)||OPEN_CHAT;
     return '<aside class="wedigy-ad '+esc(layout)+'" aria-label="광고"><span class="wedigy-ad-label">광고</span><a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer sponsored"><img src="'+esc(img)+'" alt="'+esc(slot.label||'웨디지 광고')+'" loading="lazy"></a></aside>';
   }
-  function render(slots,id,layout=''){const arr=rows(slots).filter(isGlobal);const n=typeof id==='number'?id:alias[id];return banner(arr.find(s=>s.id===id)||arr.find(s=>s.id==='slot-'+n),layout);}
-  function renderRegional(slots,sido,city){const t=target(sido,city);if(!t)return '';const cards=getRegional(slots,t.sido,t.sigungu).map(s=>banner(s,'regional-banner')).filter(Boolean);if(!cards.length)return '';return '<section class="regional-ad-section"><div class="regional-ad-title"><h2>'+esc(t.sigungu||t.sido)+' 지역 광고</h2><span>유료 제휴 광고</span></div><div class="regional-ad-grid">'+cards.join('')+'</div></section>';}
-  function renderVenue(slots,t){const s=getVenue(slots,t);if(!active(s)||!url(s.codeOrImg,true)||!url(s.linkUrl))return '';return '<section class="venue-promo" aria-label="업체 유료 광고"><div class="venue-promo-head"><h2>'+esc(t.name)+' 제휴 혜택</h2><span class="promo-label">유료 광고</span></div>'+banner(s,'venue-promo-banner')+'<div class="venue-promo-copy"><h3>'+esc(s.label||'업체 프로모션')+'</h3>'+(s.promoText?'<p>'+esc(s.promoText)+'</p>':'')+'<a class="btn primary" href="'+esc(url(s.linkUrl))+'" target="_blank" rel="noopener noreferrer sponsored">혜택 및 상담 문의 →</a><p class="source-note">업체 제공 광고입니다. 혜택과 적용 조건은 업체에 확인해 주세요. 설문 결과 및 가격 비교와 무관합니다.</p></div></section>';}
+  function render(slots,id,layout=''){const arr=rows(slots).filter(isGlobal);const n=typeof id==='number'?id:alias[id];return banner(arr.find(s=>s.id===id)||arr.find(s=>s.id==='slot-'+n),layout)||demoBanner(slots,n%2===0?'hall':'dress',layout);}
+  function renderRegional(slots,sido,city){const t=target(sido,city);if(!t)return '';const real=getRegional(slots,t.sido,t.sigungu);const cards=[1,2,3,4].map(n=>banner(real.find(s=>s.position===n),'regional-banner')||demoBanner(slots,n%2===1?'hall':'garden','regional-banner',t.sigungu||t.sido)).filter(Boolean);if(!cards.length)return '';return '<section class="regional-ad-section"><div class="regional-ad-title"><h2>'+esc(t.sigungu||t.sido)+' 지역 광고</h2><span>'+(demoEnabled(slots)?'제휴 광고 · 예시 포함':'유료 제휴 광고')+'</span></div><div class="regional-ad-grid">'+cards.join('')+'</div></section>';}
+  function renderVenue(slots,t){const s=getVenue(slots,t);if(!active(s)||!url(s.codeOrImg,true)||!url(s.linkUrl)){if(!t||!demoEnabled(slots))return '';return '<section class="venue-promo demo-promo" aria-label="업체 전용 광고 예시"><div class="venue-promo-head"><h2>업체 전용 제휴 광고</h2><span class="promo-label">예시</span></div>'+demoBanner(slots,'venue','venue-promo-banner')+'<p class="source-note">실제 업체 혜택이 아닙니다. 제휴 등록 시 업체가 승인한 광고만 표시됩니다.</p></section>';}return '<section class="venue-promo" aria-label="업체 유료 광고"><div class="venue-promo-head"><h2>'+esc(t.name)+' 제휴 혜택</h2><span class="promo-label">유료 광고</span></div>'+banner(s,'venue-promo-banner')+'<div class="venue-promo-copy"><h3>'+esc(s.label||'업체 프로모션')+'</h3>'+(s.promoText?'<p>'+esc(s.promoText)+'</p>':'')+'<a class="btn primary" href="'+esc(url(s.linkUrl))+'" target="_blank" rel="noopener noreferrer sponsored">혜택 및 상담 문의 →</a><p class="source-note">업체 제공 광고입니다. 혜택과 적용 조건은 업체에 확인해 주세요. 설문 결과 및 가격 비교와 무관합니다.</p></div></section>';}
   async function load(){if(!root.wedigyDb)return [];const snap=await root.wedigyDb.ref('adSlots').once('value');return snap.val()||[];}
-  root.WedigyAds={OPEN_CHAT,REGIONS,url,rows,isRegional,isVenue,isPage,isGlobal,PAGES,pageTarget,pagePositions,pageId,getPage,mergePage,renderPage,mountPageTop,venueTarget,venueId,getVenue,mergeVenue,renderVenue,target,regionName,cityName,regionalId,getRegional,mergeRegion,mergeGlobal,active,render,renderRegional,load};
+  root.WedigyAds={demoEnabled,mergeDemo,OPEN_CHAT,REGIONS,url,rows,isRegional,isVenue,isPage,isGlobal,PAGES,pageTarget,pagePositions,pageId,getPage,mergePage,renderPage,mountPageTop,venueTarget,venueId,getVenue,mergeVenue,renderVenue,target,regionName,cityName,regionalId,getRegional,mergeRegion,mergeGlobal,active,render,renderRegional,load};
 })(typeof window!=='undefined'?window:globalThis);
