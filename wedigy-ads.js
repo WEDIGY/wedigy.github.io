@@ -58,7 +58,7 @@
   };
   const pagePair={index:['hall','consult'],survey:['hall','dress'],leave:['studio','dress'],community:['appliances','furniture'],submit:['hall','dress'],venues:['hall','garden'],prices:['hall','garden'],region:['hall','garden'],hall:['venue','venue2'],partners:['studio','dress'],'guide-contract':['hall','consult'],'guide-budget':['consult','dress'],'guide-mood':['hall','garden'],'guide-estimate':['hall','consult'],'guide-meal':['meal','hall'],'guide-jeonju':['hall','garden']};
   function pageDemo(page,n,area){const keys=area==='side'&&page==='survey'?['garden','studio']:pagePair[page];return keys?.[n-1];}
-  function ensureDemoCss(){const doc=root.document;if(!doc||doc.getElementById('wedigy-ad-preview-css'))return;const link=doc.createElement('link');link.id='wedigy-ad-preview-css';link.rel='stylesheet';link.href='wedigy-ad-preview.css?v=20261224a';doc.head.append(link);}
+  function ensureDemoCss(){const doc=root.document;if(!doc||doc.getElementById('wedigy-ad-preview-css'))return;const link=doc.createElement('link');link.id='wedigy-ad-preview-css';link.rel='stylesheet';link.href='wedigy-ad-preview.css?v=20261224b';doc.head.append(link);}
   function demoBanner(slots,key,layout='',context=''){
     if(!demoEnabled(slots)||!Object.hasOwn(creative,key))return '';
     ensureDemoCss();const [category,title,description,tone,img]=creative[key];
@@ -68,8 +68,14 @@
   function banner(slot,layout=''){
     if(!active(slot))return '';
     const img=url(slot.codeOrImg,true);if(!img)return '';
+    ensureDemoCss();
     const link=url(slot.linkUrl)||OPEN_CHAT;
-    return '<aside class="wedigy-ad '+esc(layout)+'" aria-label="광고"><span class="wedigy-ad-label">광고</span><a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer sponsored"><img src="'+esc(img)+'" alt="'+esc(slot.label||'웨디지 광고')+'" loading="lazy"></a></aside>';
+    // Direct video assets use the same existing media URL field as image banners.
+    // Playback is user-initiated and muted by default, with native controls.
+    const video=/\.(?:mp4|webm)$/i.test(new URL(img,'https://wedigy.github.io/').pathname);
+    const name=esc(slot.label||'웨디지 광고'), href=esc(link);
+    if(video)return '<aside class="wedigy-ad wedigy-paid wedigy-video '+esc(layout)+'" aria-label="광고"><div class="wedigy-media-label"><span class="wedigy-ad-label">광고</span><a href="'+href+'" target="_blank" rel="noopener noreferrer sponsored">업체 보기 →</a></div><video class="wedigy-ad-media" src="'+esc(img)+'" aria-label="'+name+'" controls muted playsinline preload="metadata"></video></aside>';
+    return '<aside class="wedigy-ad wedigy-paid '+esc(layout)+'" aria-label="광고"><span class="wedigy-ad-label">광고</span><a class="wedigy-media-link" href="'+esc(link)+'" target="_blank" rel="noopener noreferrer sponsored"><img class="wedigy-ad-media" src="'+esc(img)+'" alt="'+esc(slot.label||'웨디지 광고')+'" loading="lazy"></a></aside>';
   }
   function render(slots,id,layout=''){const arr=rows(slots).filter(isGlobal);const n=typeof id==='number'?id:alias[id];return banner(arr.find(s=>s.id===id)||arr.find(s=>s.id==='slot-'+n),layout)||demoBanner(slots,n%2===0?'hall':'dress',layout);}
   function renderRegional(slots,sido,city){const t=target(sido,city);if(!t)return '';const real=getRegional(slots,t.sido,t.sigungu);const cards=[1,2,3,4].map(n=>banner(real.find(s=>s.position===n),'regional-banner')||demoBanner(slots,n%2===1?'hall':'garden','regional-banner',t.sigungu||t.sido)).filter(Boolean);if(!cards.length)return '';return '<section class="regional-ad-section"><div class="regional-ad-title"><h2>'+esc(t.sigungu||t.sido)+' 지역 광고</h2><span>'+(demoEnabled(slots)?'제휴 광고 · 예시 포함':'유료 제휴 광고')+'</span></div><div class="regional-ad-grid">'+cards.join('')+'</div></section>';}

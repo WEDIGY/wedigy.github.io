@@ -5,7 +5,7 @@
   let adSlots=[],adTarget=null,adRoot=null,venueAdTarget=null;
   function showRegionalAds(sido,city){adTarget={sido,city};if(!adRoot){const anchor=el('region-stats')?.parentElement||el('hall-reviews');if(!anchor)return;adRoot=document.createElement('div');adRoot.id='regional-ad-root';anchor.insertAdjacentElement('afterend',adRoot);}adRoot.innerHTML=window.WedigyAds?window.WedigyAds.renderRegional(adSlots,sido,city):'';if(window.WedigyAds)window.WedigyAds.mountPageTop(adSlots,window.WedigyAds.pageTarget('region',sido,city));}
   function showVenueAd(v){venueAdTarget=v;const root=el('venue-promo-root');if(root)root.innerHTML=window.WedigyAds?window.WedigyAds.renderVenue(adSlots,window.WedigyAds.venueTarget(v)):'';if(window.WedigyAds)window.WedigyAds.mountPageTop(adSlots,window.WedigyAds.pageTarget('hall','','',window.WedigyAds.venueTarget(v)));}
-  async function ensureAds(){if(window.WedigyAds)return;await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='wedigy-ads.js?v=20261224ads';script.onload=resolve;script.onerror=reject;document.head.append(script);});}
+  async function ensureAds(){if(window.WedigyAds)return;await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='wedigy-ads.js?v=20261224ads2';script.onload=resolve;script.onerror=reject;document.head.append(script);});}
   const rent=v=>{const n=S.rent(v);return n===null?'미확인':n===0?'0원 표기·조건 문의':fmt(n)+'만 원';};
   const meal=v=>{const n=S.mealPrice(v);return n===null?'미확인':fmt(n)+'원';};
   const known=(v,suffix='')=>v===null||v===undefined||v===''?'미확인':esc(v)+suffix;

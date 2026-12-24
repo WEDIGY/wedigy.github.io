@@ -21,3 +21,21 @@
 .wedigy-demo.tier-infeed{margin:12px 0}
 @media(max-width:640px){.wedigy-demo .demo-copy{padding:9px 10px}.wedigy-demo .demo-headline{font-size:14px}.wedigy-demo .demo-description{font-size:10px}.wedigy-demo .demo-tag{font-size:10px}.wedigy-ad.wedigy-demo.page-top-banner img.demo-image,.wedigy-ad.wedigy-demo.regional-banner img.demo-image{display:none}.wedigy-demo.page-top-banner{min-height:110px}.wedigy-demo.regional-banner{min-height:122px}.wedigy-demo.regional-banner .demo-headline{font-size:14px}}
 @media print{#page-top-ad-root,.wedigy-ad,.regional-ad-section,.demo-promo{display:none!important}}
+
+/* Uniform slot dimensions, regardless of source image aspect ratio. */
+.page-top-ad-grid,.regional-ad-grid{align-items:stretch}
+.page-top-ad-grid>div:empty{display:none}
+.wedigy-ad.page-top-banner{height:154px;min-height:0;box-sizing:border-box}
+.wedigy-ad.regional-banner{height:150px;min-height:0;box-sizing:border-box}
+.wedigy-ad.side-banner{height:264px;min-height:0;box-sizing:border-box}
+.wedigy-demo.page-top-banner .demo-image,.wedigy-demo.regional-banner .demo-image{height:100%;max-height:100%;aspect-ratio:auto!important;object-fit:cover!important}
+.wedigy-demo.side-banner .demo-image{height:128px;max-height:128px;aspect-ratio:auto!important}
+.wedigy-ad.wedigy-paid{display:flex;flex-direction:column;box-sizing:border-box}
+.wedigy-paid .wedigy-ad-label{flex:none;margin:0 0 5px}
+.wedigy-paid .wedigy-media-link{display:flex;flex:1;min-height:0;align-items:center;justify-content:center;overflow:hidden}
+.wedigy-paid .wedigy-ad-media{display:block;width:100%;object-fit:contain;background:transparent}
+.wedigy-paid.page-top-banner .wedigy-ad-media,.wedigy-paid.regional-banner .wedigy-ad-media,.wedigy-paid.side-banner .wedigy-ad-media{height:100%;max-height:100%!important;min-height:0;aspect-ratio:auto!important;object-fit:contain!important}
+.wedigy-paid video.wedigy-ad-media{flex:1;min-height:0;max-height:340px}
+.wedigy-paid .wedigy-media-label{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex:none;font-size:11px;margin-bottom:4px}
+.wedigy-paid .wedigy-media-label .wedigy-ad-label{margin:0}
+@media(max-width:640px){.wedigy-ad.page-top-banner{height:142px}.wedigy-ad.regional-banner{height:150px}.wedigy-demo.page-top-banner .demo-copy,.wedigy-demo.regional-banner .demo-copy{gap:2px}}
