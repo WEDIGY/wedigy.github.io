@@ -485,6 +485,14 @@ try {localStorage.removeItem("wedigy_state_v14");localStorage.removeItem("wedigy
 const STORAGE_KEY_HALLS = "wedigy_public_halls_v2";
 const STORAGE_KEY_ADS = "wedigy_ads_v1";
 
+const DEFAULT_SURVEY_WEIGHTS = Object.freeze({ rental: 25, meal: 20, food: 20, interior: 20, parking: 10, transport: 5 });
+function clearSurveyProgress(target=state) {
+  target.weights = {...DEFAULT_SURVEY_WEIGHTS};
+  target.answers = {};
+  target.compareIds = [];
+  target.activeCatTab = "all";
+}
+
 function loadState() {
   const defaults = {
     step: 0,
@@ -500,7 +508,7 @@ function loadState() {
       sdmCostManwon: DEFAULT_SDM_EXTRA_COST_MANWON
     },
     activeCatTab: "all",
-    weights: { rental: 25, meal: 20, food: 20, interior: 20, parking: 10, transport: 5 },
+    weights: {...DEFAULT_SURVEY_WEIGHTS},
     answers: {},
     compareIds: [],
     venues: INITIAL_VENUES,
@@ -516,6 +524,7 @@ function loadState() {
     restored.preNeeds.hallMoodPref=normalizeMoodPrefs(saved.preNeeds?.hallMoodPref);
     for(const k of Object.keys(defaults.weights)){const v=saved.weights?.[k];if(Number.isFinite(v)&&v>=0&&v<=100)restored.weights[k]=v;}
     for(const q of QUESTIONS){const n=saved.answers?.[q.id];if(q.id===13){const selected=normalizeMoodAnswers(n);if(selected.length)restored.answers[q.id]=selected;}else if(Number.isInteger(n)&&n>=0&&n<q.opts.length)restored.answers[q.id]=n;}
+    if(restored.step===0)clearSurveyProgress(restored);
     if(restored.step===3&&Object.keys(restored.answers).length!==QUESTIONS.length)restored.step=2;
     return restored;
   }catch{return defaults;}
@@ -602,18 +611,20 @@ function renderAdSlot(id,tier) {
   return state.step === 3 && (!state.sidoFilter || state.sidoFilter === "전체") && window.WedigyAds ? window.WedigyAds.render(state.adminSlots,id,tier) : "";
 }
 
-function goHome() {
-  state.step = 0;
-  state.activeCatTab = "all";
-  saveState();
-  render();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
+function goHome() { goStep(0); }
 window.goHome = goHome;
 
 function getAnsweredCount() { return QUESTIONS.filter(q => state.answers[q.id] !== undefined).length; }
 
 function goStep(step) {
+  if (step === 0) clearSurveyProgress();
+  if (step >= 2 && state.step === 0) {
+    state.step = 1;
+    saveState();
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
   if (step >= 2 && weightSum() !== 100) {
     alert("중요도 합계를 100점으로 맞춰 주세요.");
     state.step = 1;
@@ -636,8 +647,15 @@ function goStep(step) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function selectSido(sido) { state.sidoFilter = sido; state.sigunguFilter = "전체"; saveState(); render(); }
-function selectSigungu(sigungu) { state.sigunguFilter = normalizeCityRegion(state.sidoFilter, sigungu); saveState(); render(); }
+function selectSido(sido) {
+  if (state.sidoFilter !== sido || state.sigunguFilter !== "전체") clearSurveyProgress();
+  state.sidoFilter = sido; state.sigunguFilter = "전체"; state.step = 0; saveState(); render();
+}
+function selectSigungu(sigungu) {
+  const next = normalizeCityRegion(state.sidoFilter, sigungu);
+  if (state.sigunguFilter !== next) clearSurveyProgress();
+  state.sigunguFilter = next; state.step = 0; saveState(); render();
+}
 
 function getFilteredPool() {
   const sido = normalizeSido(state.sidoFilter || "전체");
@@ -896,8 +914,8 @@ function render() {
 
   const steps = ["1. 지역·선호 진단", "2. 중요도 배점(100점)", "3. 웨딩홀 취향 설문(24문항)", "4. TOP 5 & 비교"];
   const stepperHtml = `<div class="stepper" role="group" aria-label="설문 단계 이동">${steps.map((label, idx) => {
-    const blocked = idx >= 2 && weightSum() !== 100 ? "중요도 합계를 100점으로 맞춰 주세요." : idx === 3 && getAnsweredCount() < QUESTIONS.length ? "24문항을 모두 응답해 주세요." : "";
-    return `<button type="button" class="${idx === state.step ? "step-item active" : (idx < state.step ? "step-item done" : "step-item")}" ${idx === state.step ? 'aria-current="step"' : ""} ${blocked ? `disabled title="${blocked}"` : `onclick="goStep(${idx})"`}>${label}</button>`;
+    const blocked = idx >= 2 && state.step === 0 ? "먼저 지역·선호 진단과 중요도 배점을 진행해 주세요." : idx >= 2 && weightSum() !== 100 ? "중요도 합계를 100점으로 맞춰 주세요." : idx === 3 && getAnsweredCount() < QUESTIONS.length ? "24문항을 모두 응답해 주세요." : "";
+    return `<button type="button" class="${idx === state.step ? "step-item active" : (idx < state.step ? "step-item done" : "step-item")}" ${idx === state.step ? 'aria-current="step"' : ""} ${blocked ? `disabled title="${blocked}"` : `onclick="goStep(${idx})"${idx===0&&state.step>0?' title="1단계로 돌아가면 중요도와 설문 응답이 초기화됩니다."':""}`}>${label}</button>`;
   }).join("")}</div>`;
 
   let bodyHtml = "";
@@ -1051,7 +1069,7 @@ function renderStepPreNeeds() {
       </div>
 
       <div class="actions-row">
-        <button type="button" class="btn" onclick="state.sidoFilter='전체';state.sigunguFilter='전체';state.preNeeds={budgetStyle:'none',hallMoodPref:[],diningPref:'none',guestScalePref:'none',dayType:'sat',venueBudgetManwon:null,sdmCostManwon:DEFAULT_SDM_EXTRA_COST_MANWON};window.wedigyFilterState=state.preNeeds;saveState();render()">선택 초기화</button>
+        <button type="button" class="btn" onclick="state.sidoFilter='전체';state.sigunguFilter='전체';state.preNeeds={budgetStyle:'none',hallMoodPref:[],diningPref:'none',guestScalePref:'none',dayType:'sat',venueBudgetManwon:null,sdmCostManwon:DEFAULT_SDM_EXTRA_COST_MANWON};window.wedigyFilterState=state.preNeeds;clearSurveyProgress();saveState();render()">선택 초기화</button>
         <button type="button" class="btn primary" onclick="goStep(1)">중요도 배점하기 →</button>
       </div>
     </div>
