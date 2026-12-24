@@ -291,6 +291,7 @@
 /* Header emblem only: preserve the original artwork outside the header. */
 .topbar .brand img{clip-path:inset(0 0 28% 0);transform:translateY(6px) scale(1.12);flex-shrink:0}
 </style>
+<link rel="stylesheet" href="wedding-dday.css?v=20261224a">
 </head>
 <body>
 <header>
@@ -1145,6 +1146,7 @@ function renderStepResults() {
         </div>
       ` : `<p class="muted">※ 홀 카드의 <strong>+ 비교하기</strong> 버튼을 2~3개 선택하면 항목별 비교표가 나타납니다.</p>`}
       <div class="actions-row"><button class="btn" onclick="goStep(0)">← 지역·선호 다시 선택</button><button class="btn" onclick="goStep(2)">← 설문 수정</button></div>
+      <section class="dday-next" aria-labelledby="dday-next-leave"><div><h2 id="dday-next-leave">웨딩홀 후보를 찾았다면, 결혼 준비 연차도 계획해 보세요.</h2><p>예식 예정일 기준 웨딩홀 투어, 드레스·스냅 촬영부터 신혼여행까지 필요한 연차를 계산해 보세요.</p></div><a class="dday-button" href="guide-leave.html" onclick="saveState()">웨딩 D-DAY 연차 계산기 →</a></section>
     </div>
   `;
 }
