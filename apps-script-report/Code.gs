@@ -34,13 +34,21 @@ function checkUpload_(blob) {
   if (!blob || typeof blob.getBytes !== 'function') fail_('증빙 자료를 반드시 첨부해 주세요.');
   const bytes = blob.getBytes();
   if (!bytes.length || bytes.length > MAX_UPLOAD) fail_('증빙 자료는 5MB 이하 파일만 첨부할 수 있습니다.');
-  const b = bytes.map(x => x & 255);
+  // Only the header is needed; Apps Script returns signed byte values for some files.
+  const b = Array.prototype.slice.call(bytes, 0, 8).map(x => x & 255);
   let mime = '', ext = '';
-  if (b.length > 5 && b[0]===37 && b[1]===80 && b[2]===68 && b[3]===70 && b[4]===45) {mime='application/pdf';ext='pdf';}
-  else if (b.length > 8 && [137,80,78,71,13,10,26,10].every((x,i)=>b[i]===x)) {mime='image/png';ext='png';}
-  else if (b.length > 3 && b[0]===255 && b[1]===216 && b[2]===255) {mime='image/jpeg';ext='jpg';}
+  if (bytes.length > 5 && b[0]===37 && b[1]===80 && b[2]===68 && b[3]===70 && b[4]===45) {mime='application/pdf';ext='pdf';}
+  else if (bytes.length > 8 && [137,80,78,71,13,10,26,10].every((x,i)=>b[i]===x)) {mime='image/png';ext='png';}
+  else if (bytes.length > 3 && b[0]===255 && b[1]===216 && b[2]===255) {mime='image/jpeg';ext='jpg';}
   else fail_('PDF, PNG, JPG 파일만 첨부해 주세요.');
-  if (String(blob.getContentType()).toLowerCase() !== mime) fail_('파일 형식이 일치하지 않습니다.');
+  // A valid file can arrive without a MIME type or with a generic/legacy label.
+  // Detect the actual format using the header and canonicalize the outgoing attachment.
+  const declared = String(blob.getContentType() || '').split(';')[0].trim().toLowerCase();
+  const aliases = {'image/x-png':'image/png','image/jpg':'image/jpeg','image/pjpeg':'image/jpeg','application/x-pdf':'application/pdf'};
+  const generic = ['', 'application/octet-stream', 'binary/octet-stream'];
+  if (!generic.includes(declared) && (aliases[declared] || declared) !== mime) {
+    fail_('첨부 파일의 실제 형식과 표시 형식이 다릅니다. PDF, PNG, JPG로 다시 저장해 주세요.');
+  }
   return {blob, mime, ext};
 }
 function submitReport(form) {
