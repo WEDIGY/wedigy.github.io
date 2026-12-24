@@ -8,23 +8,22 @@ function moveMonths(d,n){const x=new Date(d);const day=x.getUTCDate();x.setUTCDa
 function moveDays(d,n){const x=new Date(d);x.setUTCDate(x.getUTCDate()+n);return x;}
 const fmt=d=>d.getUTCFullYear()+'. '+(d.getUTCMonth()+1)+'. '+d.getUTCDate()+'.';
 const today=()=>parseISO(new Date(Date.now()+9*3600000).toISOString().slice(0,10));
-function compute(rows,date,off,honeymoon,special,buffer,chargeHoneymoon,total,spent){
- const prep=round(rows.reduce((sum,r)=>sum+(r.done?0:r.half*.5+r.full),0));
+function compute(rows,date,off,special,annualHoney,buffer,total,spent){
+ const prep=rows.reduce((sum,r)=>sum+(r.done?0:r.full),0);
  const weekends=rows.reduce((sum,r)=>sum+(r.done?0:r.weekend),0);
  const ceremony=date&&!off&&date.getUTCDay()!==0&&date.getUTCDay()!==6?1:0;
- const specialUsed=Math.min(honeymoon,special),specialRemain=round(special-specialUsed),honeyGap=round(honeymoon-specialUsed);
- const annualHoney=chargeHoneymoon?honeyGap:0;
  const all=round(prep+ceremony+annualHoney),used=round(spent+all);
  const recommended=round(all+buffer);
  const remain=total===null?null:round(total-used);
  const reserveRemain=remain===null?null:round(remain-buffer);
- return {prep,weekends,ceremony,specialUsed,specialRemain,honeyGap,annualHoney,all,used,recommended,remain,reserveRemain};
+ return {prep,weekends,ceremony,special,annualHoney,all,used,recommended,remain,reserveRemain};
 }
 function init(){
  const form=byId('lp-form');if(!form)return;
  const tasks=Array.from(form.querySelectorAll('[data-task]'));
  const dateInput=byId('lp-date');dateInput.min=today().toISOString().slice(0,10);
  const read=(id,max,step)=>amount(byId(id).value,max,step);
+ const readChoice=id=>{const select=byId(id),manual=byId(id+'-manual'),isManual=select.value==='manual';manual.hidden=!isManual;manual.disabled=select.disabled||!isManual;return amount(isManual?manual.value:select.value,Number(select.dataset.max),1);};
  const show=(id,s)=>{byId(id).textContent=s;};
  function update(){
   const date=parseISO(dateInput.value),past=date&&date<today();
@@ -43,29 +42,32 @@ function init(){
   }
   const rows=tasks.map(el=>{
     const id=el.dataset.task,done=byId(id+'-done').checked;
-    const weekend=read(id+'-weekend',30,1),half=read(id+'-half',30,1),full=read(id+'-full',30,1);
-    for(const key of ['weekend','half','full','online'])byId(id+'-'+key).disabled=done;
+    for(const key of ['weekend','full','online'])byId(id+'-'+key).disabled=done;
+    const weekend=readChoice(id+'-weekend'),full=readChoice(id+'-full');readChoice(id+'-online');
     el.classList.toggle('is-done',done);
-    show(id+'-total',(done?0:half*.5+full)+'일');
-    return {weekend,half,full,done};
+    show(id+'-total',(done?0:full)+'일');
+    return {weekend,full,done};
   });
   show('lp-completed',rows.filter(r=>r.done).length+' / '+rows.length);
-  const honeymoon=read('lp-honeymoon',100,.5),special=read('lp-special',100,.5),buffer=read('lp-buffer',30,.5);
+  const honeymoon=readChoice('lp-honeymoon'),special=readChoice('lp-special'),annualHoney=readChoice('lp-honey-extra'),buffer=readChoice('lp-buffer');
   const input=byId('lp-available'),total=input.value===''?null:read('lp-available',365,.5),spent=read('lp-spent',365,.5);
-  const charge=byId('lp-honey-annual').checked;
-  const r=compute(rows,validDate,byId('lp-ceremony-off').checked,honeymoon,special,buffer,charge,total,spent);
+  const r=compute(rows,validDate,byId('lp-ceremony-off').checked,special,annualHoney,buffer,total,spent);
   const days=n=>n===null?'미입력':n+'일';
   const balance=n=>n===null?'총 연차를 입력해 보세요':n>=0?n+'일 여유':(-n)+'일 부족';
   show('lp-total',days(total));show('lp-used',days(r.used));show('lp-used-detail','이미 사용 '+spent+'일 · 예정 '+r.all+'일');
   show('lp-remain',r.remain===null?'미입력':r.remain<0?(-r.remain)+'일 부족':days(r.remain));
-  show('lp-special-used',days(r.specialUsed));show('lp-special-remain',days(r.specialRemain));show('lp-honey-gap',days(r.honeyGap));
-  show('lp-honey-note',r.honeyGap>0?(charge?'특별휴가 초과 '+r.annualHoney+'일을 일반 연차 사용 예정에 반영했어요.':'특별휴가가 '+r.honeyGap+'일 부족해요. 일반 연차에는 아직 차감하지 않았습니다.'):'신혼여행 특별휴가는 일반 연차와 별도 계산됩니다.');
-  show('lp-balance',balance(r.reserveRemain));
+  show('lp-honey-note',(honeymoon?'여행 기간 '+honeymoon+'일 · ':'')+'결혼 경조휴가 '+special+'일은 별도이며, 신혼여행 추가 일반 연차 '+annualHoney+'일만 일반 연차에 반영됩니다. 실제 사용은 회사의 연속 사용·휴무일 산정 기준을 확인하세요.');
+  show('lp-final-total',days(total));show('lp-final-special',days(special));show('lp-final-used',days(r.used));
+  show('lp-final-remain',r.remain===null?'미입력':r.remain<0?(-r.remain)+'일 부족':days(r.remain));
+  byId('lp-final-remain').parentElement.classList.toggle('lp-negative',r.remain!==null&&r.remain<0);
+  show('lp-final-spent',days(spent));show('lp-final-prep',days(r.prep));show('lp-final-ceremony',validDate?days(r.ceremony):'날짜 미선택');show('lp-final-extra',days(r.annualHoney));show('lp-final-planned',days(r.all));
+  show('lp-final-message',total===null?'총 연차를 입력하면 예상 잔여 연차를 확인할 수 있어요.':r.remain<0?'선택한 일정 기준 일반 연차가 '+(-r.remain)+'일 부족해요. 주말에 가능한 방문 일정을 조정해 보세요.':'총 일반 연차 '+total+'일 중 기존 사용 '+spent+'일과 앞으로 필요한 '+r.all+'일을 합해 '+r.used+'일 사용 예정입니다. 결혼 경조휴가 '+special+'일은 별도이며, 일반 연차는 '+r.remain+'일 남습니다.');
+  show('lp-final-reserve','앞으로 최소 '+r.all+'일의 일반 연차가 필요하며 예비 연차 '+buffer+'일 포함 권장 확보량은 '+r.recommended+'일입니다.'+(r.reserveRemain===null?'':' 예비 연차까지 확보하면 '+balance(r.reserveRemain)+'입니다.')+(validDate?'':' 예식일을 선택하면 당일 연차도 반영됩니다.'));
   show('lp-ceremony',validDate?r.ceremony+'일':'날짜 미선택');
   show('lp-min',r.prep);show('lp-prep',r.prep+'일');show('lp-all',r.all+'일');show('lp-recommended',r.recommended);show('lp-weekends',r.weekends+'회');
-  show('lp-result-note',(validDate?'예식일 일반 연차 '+r.ceremony+'일':'예식일 미선택 (예식일 연차 미포함)')+' · 신혼여행 일반 연차 '+r.annualHoney+'일 · 예비 연차 '+buffer+'일 (선택 사용 전까지 잔여에서 제외하지 않음)');
+  show('lp-result-note',(validDate?'예식일 일반 연차 '+r.ceremony+'일':'예식일 미선택 (예식일 연차 미포함)')+' · 신혼여행 추가 일반 연차 '+r.annualHoney+'일 · 별도 경조휴가 '+special+'일 (일반 연차 미차감)');
  }
- form.addEventListener('input',update);form.addEventListener('change',e=>{if(e.target.type==='number'&&e.target.value!==''){const t=e.target;t.value=amount(t.value,Number(t.max),Number(t.step));}update();});
+ form.addEventListener('input',update);form.addEventListener('change',e=>{if(e.target.type==='number'&&e.target.value!==''){const t=e.target;t.value=amount(t.value,Number(t.max),Number(t.step));}update();if(e.target.matches('[data-count-choice]')&&e.target.value==='manual')byId(e.target.id+'-manual').focus();});
  form.addEventListener('submit',e=>e.preventDefault());
  form.addEventListener('reset',()=>setTimeout(update,0));byId('lp-print').addEventListener('click',()=>window.print());update();
 }
