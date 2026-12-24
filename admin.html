@@ -142,7 +142,34 @@
 </style>
 <style>
 .ad-map-heading,.ad-editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.ad-map-heading span,.ad-editor-head p,.ad-stats-tools p{font-size:12px;color:#665e57;margin:4px 0}.ad-map-screen{max-width:780px;border:1px solid #dfd8cf;border-radius:12px;padding:10px;background:#f9f6f0;margin:10px 0 16px}.ad-map-nav{padding:7px 9px;background:#fff;border:1px solid #e9e2d9;border-radius:6px;color:#76624d;font-size:12px;word-break:break-all}.ad-map-top,.ad-map-region{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}.ad-map-body{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}.ad-map-main{min-width:0;display:flex;flex-direction:column;gap:6px}.ad-map-side{display:grid;width:140px;gap:6px;align-content:start}.ad-map-placeholder{min-height:55px;flex:1;background:#fff;border:1px dashed #d7cdc1;border-radius:6px;display:grid;place-items:center;color:#85796d;font-size:11px}.ad-map-slot{background:#f0e5e5;color:#784453;min-width:0;padding:10px 5px;border:1px solid #cfadb3;border-radius:7px;font-weight:700;cursor:pointer;text-align:center;font-size:12px}.ad-map-slot small{display:block;font-size:10px;font-weight:400}.ad-map-slot.selected{background:#864f60;color:white;border-color:#864f60;outline:2px solid #b5949d;outline-offset:1px}.ad-map-side .ad-map-slot{min-height:42px}.ad-campaign-card{padding:14px;border:1px solid #e4d9d0;border-radius:10px;background:#fffdf9;margin:10px 0}.ad-editor-head h3,.ad-editor-head h4{margin:0}.ad-editor-head span{color:#685e58;font-size:12px}.ad-editor-flags{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0}.ad-editor-flags label{display:flex;align-items:center;gap:6px}.ad-stats-tools{margin:12px 0;padding:12px;border:1px solid #e0d7ca;border-radius:10px;background:#faf7f1}@media(max-width:500px){.ad-map-side{width:100px}.ad-map-slot{font-size:11px}.ad-map-screen{padding:6px}}
-</style></head>
+</style>
+<style>
+#adminVenuesPanel[hidden],#adminAdsPanel[hidden],#adPageTypeField[hidden],#adTargetSearchField[hidden]{display:none!important}
+.admin-tabs{display:flex;gap:8px;max-width:1180px;margin:14px auto 0;border-top:1px solid #f0e9e1;padding-top:10px}
+.admin-tab{border:0;border-radius:9px;padding:10px 24px;background:transparent;color:#655952;font:inherit;font-weight:750;cursor:pointer}
+.admin-tab[aria-selected=true]{background:#8f4a58;color:#fff}
+.ad-panel-title{margin:0 0 4px;font-size:25px}.ad-panel-intro{font-size:14px;color:#665e57;margin:0 0 18px}
+.ad-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.ad-mode{border:1px solid #dfd5ca;border-radius:10px;padding:12px 8px;background:#fff;color:#594e47;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.ad-mode[aria-pressed=true]{background:#f2e7e8;color:#8f4a58;border-color:#8f4a58}
+.ad-mode-note{background:#faf7f3;border-radius:8px;margin:0 0 15px;padding:10px 12px;font-size:13px;color:#665e57}
+.ad-filters{padding:14px;border:1px solid #e9e0d7;border-radius:12px;background:#fbf9f6}
+.ad-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:20px;margin-top:20px;align-items:start}
+.ad-workspace>div{min-width:0}.ad-workspace #pageAdForm:not(:empty){margin-top:0}
+#pageAdMap:empty::before{content:"광고를 불러오면 위치 지도가 표시됩니다.";display:block;color:#74695f;padding:22px 12px;background:#faf7f3;border-radius:10px;font-size:13px;text-align:center}
+#pageAdForm:empty::before{content:"지도에서 광고 위치를 선택하면 광고주 설정이 표시됩니다.";display:block;color:#74695f;padding:22px 12px;background:#faf7f3;border-radius:10px;font-size:13px;text-align:center}
+.ad-map-side{width:124px}.ad-map-slot{overflow-wrap:anywhere}
+.ad-settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ad-settings-grid .card{margin-bottom:0}.ad-settings-grid p{font-size:13px;color:#665e57}
+.ad-settings-grid details{font-size:12px;color:#665e57;margin-top:10px}
+#pageAdsCard .ad-save-row{justify-content:flex-end;padding-top:12px;border-top:1px solid #eee6df}
+#pageAdForm .grid-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+#pageAdForm .grid-form label{font-size:13px;display:grid;gap:4px}
+#pageAdForm input[data-field=codeOrImg],#pageAdForm input[data-field=linkUrl]{min-width:0}
+@media(max-width:900px){.ad-workspace{grid-template-columns:1fr}.ad-map-screen{max-width:none}.ad-settings-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.admin-tab{padding:9px 16px}.ad-modes{grid-template-columns:1fr 1fr}.ad-mode{font-size:13px}.ad-filters .grid-form,#pageAdForm .grid-form{grid-template-columns:1fr}#adminAdsPanel .card{padding:14px}.ad-map-side{width:100px}}
+</style>
+</head>
 <body class="auth-locked">
 <section id="adminLoginPanel" aria-labelledby="loginTitle">
   <div class="card">
@@ -170,9 +197,14 @@
         <a class="btn sm" href="community.html#moderation-panel">커뮤니티 신고 관리</a> <button type="button" class="btn sm danger" onclick="window.logoutAdmin()">로그아웃</button>
       </div>
     </div>
+    <nav class="admin-tabs" role="tablist" aria-label="관리 메뉴">
+      <button type="button" class="admin-tab" id="adminVenuesTab" role="tab" aria-selected="true" aria-controls="adminVenuesPanel">웨딩홀 관리</button>
+      <button type="button" class="admin-tab" id="adminAdsTab" role="tab" aria-selected="false" aria-controls="adminAdsPanel">광고 관리</button>
+    </nav>
   </header>
 
   <div class="container">
+    <section id="adminVenuesPanel" role="tabpanel" aria-labelledby="adminVenuesTab">
     <div class="card">
       <div class="card-head">
         <h2>웨딩홀 추가 / 세부 설정 / DB 저장</h2>
@@ -272,40 +304,30 @@
       </div>
     </div>
 
-    <div class="card">
-      <h2>전국 공통 광고 슬롯 설정</h2><div class="card" style="margin:12px 0;padding:14px;background:#faf6f1"><h3 style="margin:0 0 8px">광고 예시 미리보기</h3><p style="font-size:13px;margin:0 0 10px">빈 광고 자리에 페이지별 예시를 표시합니다. 실제 광고가 우선하며 예시에는 업체 링크나 실제 혜택이 없습니다. 애드센스 재심사 전에는 예시를 끄는 것을 권장합니다.</p><div class="toolbar-row"><label><input type="checkbox" id="demoAdsEnabled" checked disabled> 전체 예시 광고 표시</label><button type="button" class="btn" id="demoAdsSave" onclick="window.saveDemoAds()" disabled>예시 표시 설정 저장</button><span id="demoAdsStatus" role="status" class="count-label"></span></div></div>
-      <div id="adSlotsList"></div>
-      <div style="margin-top:12px;">
-        <button type="button" class="btn primary" onclick="window.saveAdSlots()">광고 설정 저장</button>
+    </section>
+    <section id="adminAdsPanel" role="tabpanel" aria-labelledby="adminAdsTab" hidden>
+      <h1 class="ad-panel-title">광고 관리</h1>
+      <p class="ad-panel-intro">광고 위치, 광고주, 계약 기간과 실적을 한곳에서 관리하세요.</p>
+      <div class="card" id="pageAdsCard">
+        <div class="card-head"><h2>광고 등록 · 편집</h2><span id="pageAdStatus" class="count-label" role="status">노출 대상 선택 후 불러오세요.</span></div>
+        <div class="ad-modes" role="group" aria-label="광고 종류">
+          <button type="button" class="ad-mode" data-ad-mode="page" aria-pressed="true">페이지별 광고</button>
+          <button type="button" class="ad-mode" data-ad-mode="regionalInventory" aria-pressed="false">지역별 유료 광고</button>
+          <button type="button" class="ad-mode" data-ad-mode="venueInventory" aria-pressed="false">업체 전용 광고</button>
+          <button type="button" class="ad-mode" data-ad-mode="globalInventory" aria-pressed="false">설문 결과 광고</button>
+        </div>
+        <p class="ad-mode-note" id="adModeNote"></p>
+        <div class="ad-filters">
+          <div class="grid-form"><label id="adPageTypeField">페이지 종류<select id="pageAdPage"></select></label><label id="adTargetSearchField">지역·업체 검색<input id="pageAdSearch" placeholder="서울, 전주시, 업체명" maxlength="100"></label><label>노출 대상<select id="pageAdTarget"><option value="">대상 선택</option></select></label></div>
+          <div class="toolbar-row"><button type="button" class="btn primary" onclick="window.openPageAds()">선택 광고 불러오기</button></div>
+        </div>
+        <div class="ad-workspace"><div id="pageAdMap"></div><div><div id="pageAdForm"></div><div class="toolbar-row ad-save-row"><button type="button" id="savePageAdsBtn" class="btn primary" onclick="window.savePageAds()" disabled>선택 광고 위치 저장</button></div></div></div>
       </div>
-    </div>
-    <div class="card" id="regionalAdsCard">
-      <div class="card-head"><h2>지역별 유료 광고 관리</h2><span id="regionalAdStatus" class="count-label" role="status">지역을 선택하세요.</span></div>
-      <p style="font-size:13px;color:#665e57">시·도 전체 또는 시·군·구를 선택하면 배너 4개를 각각 설정할 수 있습니다. 동일한 지역에서만 노출되며 활성화 및 게시 기간을 기준으로 표시됩니다.</p>
-      <div class="grid-form"><label>시·도<select id="regionalAdSido"><option value="">시·도 선택</option></select></label><label>시·군·구 검색<input type="search" id="regionalAdCitySearch" placeholder="예: 수원, 전주" maxlength="100" disabled></label><label>시·군·구 선택<select id="regionalAdCity" disabled><option value="__select__">시·도 먼저 선택</option></select></label></div>
-      <div class="toolbar-row"><button type="button" id="loadRegionalAdsBtn" class="btn" onclick="window.openRegionalAds()" disabled>선택 지역 불러오기</button></div>
-      <div id="regionalAdSlots"></div>
-      <p style="font-size:12px;color:#665e57">광고 소재는 ImageKit에 올린 사진(JPG·PNG·WebP) 또는 직접 재생 가능한 MP4·WebM 공개 HTTPS URL을 입력하세요. 동영상은 무음 상태로 시작하며 방문자가 재생 버튼을 눌러 볼 수 있습니다. 권장 크기: 상단 가로 1200×300, 지역 800×450, 설문 우측 600×900 (px). 광고 링크는 별도 입력합니다.</p>
-      <p style="font-size:12px;color:#665e57">광고주 계약금액, 계좌번호, 연락처 등 비공개 결제 정보는 입력하지 마세요. 광고 사진·동영상 URL·이동 링크·기간은 공개 데이터로 저장됩니다.</p>
-      <button type="button" class="btn primary" id="saveRegionalAdsBtn" onclick="window.saveRegionalAds()" disabled>선택 지역 광고 저장</button>
-    </div>
-    <div class="card" id="venueAdsCard">
-      <div class="card-head"><h2>웨딩홀 업체별 제휴·프로모션</h2><span id="venueAdStatus" class="count-label" role="status">업체를 선택하세요.</span></div>
-      <p style="font-size:13px;color:#665e57">업체 상세 페이지에만 전용 배너를 노출합니다. 같은 지역·업체명·주소의 개별 홀은 하나의 배너를 공유합니다. 주소가 없는 홀은 개별 등록됩니다.</p>
-      <div class="grid-form"><label>업체 검색<input id="venueAdSearch" placeholder="업체명, 지역, 주소" maxlength="100"></label><label>업체 선택<select id="venueAdSelect"><option value="">업체 선택</option></select></label></div>
-      <div class="toolbar-row"><button type="button" class="btn" onclick="window.openVenueAd()">선택 업체 광고 불러오기</button></div>
-      <div id="venueAdForm"></div>
-      <p style="font-size:12px;color:#665e57">업체의 공개 승인된 프로모션만 등록하세요. 비공개 계약금액·개인정보는 입력하지 마세요.</p>
-      <button type="button" id="saveVenueAdBtn" class="btn primary" onclick="window.saveVenueAd()" disabled>업체 광고 저장</button>
-    </div>
-    <div class="card" id="pageAdsCard">
-      <div class="card-head"><h2>페이지별 광고 위치 · 광고주 관리</h2><span id="pageAdStatus" class="count-label" role="status">페이지 선택</span></div>
-      <p style="font-size:13px;color:#665e57">페이지와 노출 대상을 선택하고 광고 위치 지도를 눌러 편집하세요. 설문 우측 5개, 전국 웨딩홀·지역별 가격·커뮤니티 우측 3개를 각각 판매할 수 있습니다. 지역과 업체별 기존 광고도 이곳에서 순환·독점 설정할 수 있습니다.</p>
-      <div class="grid-form"><label>페이지 종류<select id="pageAdPage"></select></label><label>지역·업체 검색<input id="pageAdSearch" placeholder="서울, 전주시, 업체명" maxlength="100"></label><label>노출 대상<select id="pageAdTarget"><option value="">대상 선택</option></select></label></div>
-      <div class="toolbar-row"><button type="button" class="btn" onclick="window.openPageAds()">선택 페이지 광고 불러오기</button></div>
-      <div class="ad-stats-tools"><strong>광고 실적 집계</strong><p>실제 광고의 50% 이상이 1초 이상 보이면 유효 노출, 업체 링크를 누르면 유효 클릭으로 기록합니다. 광고별·브라우저 인증 ID별 24시간에 각 1회만 집계하며 청구용 확정 수치가 아닙니다. 최초 1회 Firebase 집계 규칙 게시 후 연결하세요.</p><div class="toolbar-row"><button type="button" class="btn" onclick="window.connectAdMetrics()">집계 연결·동기화</button><button type="button" class="btn" onclick="window.refreshAdMetrics()">실적 새로고침</button><button type="button" class="btn" onclick="window.stopAdMetrics()">집계 중지</button></div><p id="adMetricsStatus" role="status">집계 연결 상태 미확인</p></div><div id="pageAdMap"></div><div id="pageAdForm"></div>
-      <div class="toolbar-row ad-save-row"><button type="button" id="savePageAdsBtn" class="btn primary" onclick="window.savePageAds()" disabled>선택 광고 위치 저장</button></div>
-    </div>
+      <div class="ad-settings-grid">
+        <div class="card"><h2>예시 광고 표시</h2><p>빈 광고 위치에 예시를 표시합니다. 실제 광고가 우선하며 애드센스 재심사 전에는 예시를 끄는 것을 권장합니다.</p><div class="toolbar-row"><label><input type="checkbox" id="demoAdsEnabled" checked disabled> 전체 예시 광고 표시</label><button type="button" class="btn" id="demoAdsSave" onclick="window.saveDemoAds()" disabled>설정 저장</button><span id="demoAdsStatus" role="status" class="count-label"></span></div></div>
+        <div class="card"><h2>광고 실적 집계</h2><p id="adMetricsStatus" role="status">집계 연결 상태 미확인</p><div class="toolbar-row"><button type="button" class="btn" onclick="window.connectAdMetrics()">집계 연결·동기화</button><button type="button" class="btn" onclick="window.refreshAdMetrics()">실적 새로고침</button><button type="button" class="btn" onclick="window.stopAdMetrics()">집계 중지</button></div><details><summary>집계 기준</summary>실제 광고의 50% 이상이 1초 이상 보이면 유효 노출, 업체 링크를 누르면 유효 클릭으로 기록합니다. 광고별·브라우저 인증 ID별 24시간에 각 1회만 집계하며 청구용 확정 수치가 아닙니다. 최초 1회 Firebase 집계 규칙 게시 후 연결하세요.</details></div>
+      </div>
+    </section>
   </div>
 </div>
 
@@ -540,7 +562,7 @@
       ensureVenueIds();lastSaved=JSON.parse(JSON.stringify(venues));dbReady=true;
       if(badge)badge.textContent="Realtime DB 연결됨";
     }catch(err){if(badge)badge.textContent="DB 연결/관리자 권한 확인 필요 (저장 잠김)";console.warn(err);}
-    populateSearchSidoOptions();renderVenueTable();renderAdSlots();setupRegionalAds();setupVenueAds();setupPageAds();document.getElementById('demoAdsEnabled').disabled=!dbReady;document.getElementById('demoAdsSave').disabled=!dbReady;
+    populateSearchSidoOptions();renderVenueTable();setupPageAds();document.getElementById('demoAdsEnabled').disabled=!dbReady;document.getElementById('demoAdsSave').disabled=!dbReady;
   }
 
   async function persistVenues() {
@@ -1406,16 +1428,19 @@
   const slotLabel=pos=>pos.startsWith("top")?"상단 가로 "+pos.slice(-1):pos.startsWith("side")?"우측 세로 "+pos.slice(-1):pos.startsWith("region")?"지역 배너 "+pos.slice(-1):pos.startsWith("result")?"설문 결과 광고 "+pos.slice(-1):"업체 전용 배너";
   function setupPageAds(){
     const page=document.getElementById("pageAdPage"),search=document.getElementById("pageAdSearch"),select=document.getElementById("pageAdTarget"),save=document.getElementById("savePageAdsBtn");
-    page.replaceChildren();for(const [key,label] of Object.entries(inventoryPageLabels))page.add(new Option(label,key));
+    const modes=[...document.querySelectorAll("[data-ad-mode]")],notes={page:"홈, 설문, 연차 계산기 등 페이지별 상단·우측 배너를 등록합니다.",regionalInventory:"시·도 또는 시·군·구를 선택해 해당 지역에만 노출할 배너 4칸을 관리합니다.",venueInventory:"웨딩홀 업체 상세 페이지의 전용 프로모션을 관리합니다.",globalInventory:"웨딩홀 설문 TOP 5 결과 목록 사이에 노출되는 전국 공통 광고 2칸을 관리합니다."};
+    let mode="page";
+    function setMode(next){mode=next;for(const b of modes)b.setAttribute("aria-pressed",String(b.dataset.adMode===mode));document.getElementById("adModeNote").textContent=notes[mode];document.getElementById("adPageTypeField").hidden=mode!=="page";page.replaceChildren();for(const [key,label] of Object.entries(mode==="page"?WedigyAds.PAGES:{[mode]:inventoryPageLabels[mode]}))page.add(new Option(label,key));search.value="";refresh();}
+    for(const b of modes)b.onclick=()=>{if(b.dataset.adMode===mode)return;if(adDirty&&!confirm("저장하지 않은 광고 변경사항을 버리고 다른 광고 종류를 열까요?"))return;setMode(b.dataset.adMode);};
     function invalidate(){selectedPageAd=null;selectedInventorySlot=null;adDraft=null;adDirty=false;save.disabled=true;document.getElementById("pageAdForm").innerHTML="";document.getElementById("pageAdMap").innerHTML="";document.getElementById("pageAdStatus").textContent="노출 대상 선택 후 불러오세요.";}
-    function refresh(){invalidate();pageAdTargets=new Map();select.replaceChildren(new Option("대상 선택",""));const p=page.value,q=search.value.trim().toLowerCase(),targets=[];
+    function refresh(){invalidate();pageAdTargets=new Map();select.replaceChildren(new Option("대상 선택",""));const p=page.value,q=search.value.trim().toLowerCase(),targets=[];document.getElementById("adTargetSearchField").hidden=!["region","survey","regionalInventory","hall","venueInventory"].includes(p);
       if(["region","survey","regionalInventory"].includes(p)){const add=(sido="",city="")=>{if(p==="regionalInventory"){const r=WedigyAds.target(sido,city);if(r)targets.push({page:p,...r,key:JSON.stringify([p,r.sido,r.sigungu]),label:r.sido+" "+(r.sigungu||"전체")});}else targets.push(WedigyAds.pageTarget(p,sido,city));};if(p==="survey")add();for(const sido of WedigyAds.REGIONS)add(sido);for(const v of venues)if(v.sigungu)add(v.sido||v.region,v.sigungu);}
       else if(p==="hall"||p==="venueInventory"){for(const v of venues){const t=WedigyAds.venueTarget(v);if(t)targets.push(p==="hall"?WedigyAds.pageTarget(p,"","",t):{page:p,key:t.key,label:t.name+" · "+[t.sido,t.sigungu,t.address||t.hallName].filter(Boolean).join(" "),venue:t});}}
       else if(p==="globalInventory")targets.push({page:p,key:p,label:"전국 전체 설문 결과"});
       else targets.push(WedigyAds.pageTarget(p));
       for(const t of targets)if(t&&t.label.toLowerCase().includes(q)&&!pageAdTargets.has(t.key)){pageAdTargets.set(t.key,t);select.add(new Option(t.label,t.key));}if(select.options.length===2)select.selectedIndex=1;
     }
-    page.onchange=()=>{search.value="";refresh();};search.oninput=refresh;select.onchange=invalidate;refresh();
+    page.onchange=()=>{search.value="";refresh();};search.oninput=refresh;select.onchange=invalidate;setMode("page");
   }
   function inventoryFor(t){
     if(t.page==="regionalInventory")return [1,2,3,4].map(n=>({pos:"region"+n,id:WedigyAds.regionalId(t,n),base:{scope:"regional",sido:t.sido,sigungu:t.sigungu,position:n}}));
@@ -1425,7 +1450,7 @@
   }
   function emptyCampaign(desc,base=false){return {id:base?desc.id:"campaign-"+(crypto.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2)),...(base?desc.base:{scope:"campaign",slotId:desc.id}),type:"banner",enabled:false,label:"",codeOrImg:"",linkUrl:"",startDate:"",endDate:"",exclusive:false,promoText:""};}
   function drawAdMap(){
-    const t=selectedPageAd;if(!t)return;const btn=slot=>{const c=inventoryRows.filter(x=>x.id===slot.id||x.scope==="campaign"&&x.slotId===slot.id).filter(x=>x.enabled).length;return '<button type="button" class="ad-map-slot '+(selectedInventorySlot?.id===slot.id?'selected':'')+'" data-slot="'+escapeHtml(slot.pos)+'" aria-pressed="'+(selectedInventorySlot?.id===slot.id)+'">'+slotLabel(slot.pos)+'<small>'+c+'개 등록</small></button>';};
+    const t=selectedPageAd;if(!t)return;const btn=slot=>{const c=inventoryRows.filter(x=>x.id===slot.id||x.scope==="campaign"&&x.slotId===slot.id).filter(x=>x.enabled).length;return '<button type="button" class="ad-map-slot '+(selectedInventorySlot?.id===slot.id?'selected':'')+'" data-slot="'+escapeHtml(slot.pos)+'" aria-pressed="'+(selectedInventorySlot?.id===slot.id)+'">'+slotLabel(slot.pos)+'<small>'+c+'개 사용 설정</small></button>';};
     const group=prefix=>inventorySlots.filter(x=>x.pos.startsWith(prefix)).map(btn).join("");
     const side=group("side"),top=group("top"),regional=group("region"),result=group("result"),promo=group("promo");
     document.getElementById("pageAdMap").innerHTML='<div class="ad-map-heading"><strong>광고 위치 지도</strong><span>광고 칸을 눌러 해당 위치를 편집하세요</span></div><div class="ad-map-screen"><div class="ad-map-nav">WEDIGY · '+escapeHtml(t.label)+'</div>'+(top?'<div class="ad-map-top">'+top+'</div>':'')+'<div class="ad-map-body"><div class="ad-map-main"><div class="ad-map-placeholder">페이지 본문</div>'+(regional?'<div class="ad-map-region">'+regional+'</div>':'')+(promo||result||'')+'<div class="ad-map-placeholder">웨딩 정보 · 이용 콘텐츠</div></div>'+(side?'<div class="ad-map-side">'+side+'</div>':'')+'</div></div>';
@@ -1465,6 +1490,10 @@
     window.location.replace("./index.html");
   };
 
+  const adminTabs=[["adminVenuesTab","adminVenuesPanel","venues"],["adminAdsTab","adminAdsPanel","ads"]];
+  function showAdminTab(name,update=false){for(const [tab,panel,key] of adminTabs){const active=key===name;document.getElementById(tab).setAttribute("aria-selected",String(active));document.getElementById(tab).tabIndex=active?0:-1;document.getElementById(panel).hidden=!active;}if(update){history.replaceState(null,"",name==="ads"?"#ads":location.pathname+location.search);window.scrollTo(0,0);}}
+  for(const [tab,,key] of adminTabs){const button=document.getElementById(tab);button.onclick=()=>showAdminTab(key,true);button.onkeydown=e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();const next=e.key==="Home"?"venues":e.key==="End"?"ads":key==="ads"?"venues":"ads";showAdminTab(next,true);document.getElementById(next==="ads"?"adminAdsTab":"adminVenuesTab").focus();}};}
+  showAdminTab(location.hash==="#ads"?"ads":"venues");
   verifyAccess();
 })();
 </script>
