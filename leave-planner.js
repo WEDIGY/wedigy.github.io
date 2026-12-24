@@ -113,12 +113,50 @@ function init(){
    }
    rule();
   }
+  // Repeat the final totals at the end so the saved image is useful even
+  // when someone scrolls directly to the bottom of the schedule.
+  line('종합 결론 · 내 결혼 준비 연차',32,'#8f4a58',750);gap(8);
+  function summaryRow(items){
+   const startY=y,gutter=14,w=(inner-gutter)/2,panels=[],ends=[];
+   items.forEach((item,i)=>{
+    const x=margin+i*(w+gutter);
+    const panel={panel:true,x,y:startY,w,h:0,color:item.background||'#ffffff'};
+    actions.push(panel);panels.push(panel);y=startY+18;
+    line(item.label,22,'#665e57',650,x+18,w-36);
+    line(item.value,38,item.color||'#8f4a58',750,x+18,w-36);
+    for(const detail of item.details||[])line(detail,20,'#514a44',400,x+18,w-36);
+    ends.push(y+16);
+   });
+   y=Math.max(...ends);
+   for(const panel of panels)panel.h=y-startY;
+   gap(gutter);
+  }
+  const remaining=val('lp-final-remain');
+  summaryRow([
+   {label:'총 일반 연차',value:val('lp-final-total')},
+   {label:'결혼 경조휴가 (별도)',value:val('lp-final-special')}
+  ]);
+  summaryRow([
+   {label:'실제 사용 연차 (기존 + 예정)',value:val('lp-final-used'),background:'#f6ebed',details:[
+    '예식 준비 '+val('lp-final-used-prep'),
+    '신혼여행 '+val('lp-final-used-honey'),
+    '예식 당일 '+val('lp-final-used-ceremony'),
+    '기존 사용 '+val('lp-final-used-spent')
+   ]},
+   {label:'최종 잔여 연차',value:remaining,color:remaining.includes('부족')?'#9b303b':remaining==='미입력'?'#665e57':'#405b39',background:remaining.includes('부족')?'#f9ebeb':remaining==='미입력'?'#f0ede9':'#eaf1e7',details:['예비 연차는 미차감']}
+  ]);
+  line(val('lp-final-message'),22,'#514a44');
+  line(val('lp-final-reserve'),22,'#665e57');rule();
   line('계획용 권장 일정이며 업체 일정 및 회사 휴가 기준에 따라 달라질 수 있습니다.',21,'#665e57');
   line('wedigy.github.io/guide-leave.html',20,'#8b7355');gap(26);
-  canvas.height=y;
+  // Keep the long schedule within conservative mobile canvas dimensions.
+  const scale=Math.min(1,4000/y);
+  canvas.width=Math.floor(W*scale);canvas.height=Math.ceil(y*scale);
+  ctx.scale(scale,scale);
   ctx.fillStyle='#faf8f4';ctx.fillRect(0,0,W,y);
   ctx.textBaseline='top';
   for(const a of actions){
+   if(a.panel){ctx.fillStyle=a.color;ctx.fillRect(a.x,a.y,a.w,a.h);continue;}
    if(a.rule){ctx.fillStyle='#e3dcd3';ctx.fillRect(margin,a.y,inner,2);continue;}
    ctx.font=a.weight+' '+a.size+'px '+family;ctx.fillStyle=a.color;ctx.fillText(a.str,a.x,a.y);
   }
