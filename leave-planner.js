@@ -23,7 +23,7 @@ function init(){
  const tasks=Array.from(form.querySelectorAll('[data-task]'));
  const dateInput=byId('lp-date');dateInput.min=today().toISOString().slice(0,10);
  const read=(id,max,step)=>amount(byId(id).value,max,step);
- const readChoice=id=>{const select=byId(id),manual=byId(id+'-manual'),isManual=select.value==='manual';manual.hidden=!isManual;manual.disabled=select.disabled||!isManual;return amount(isManual?manual.value:select.value,Number(select.dataset.max),1);};
+ const readChoice=id=>{const select=byId(id),manual=byId(id+'-manual'),isManual=select.value==='manual';manual.hidden=!isManual;manual.disabled=select.disabled||!isManual;return amount(isManual?manual.value:select.value,Number(select.dataset.max),Number(select.dataset.step||1));};
  const show=(id,s)=>{byId(id).textContent=s;};
  function update(){
   const date=parseISO(dateInput.value),past=date&&date<today();
@@ -58,6 +58,8 @@ function init(){
   show('lp-remain',r.remain===null?'미입력':r.remain<0?(-r.remain)+'일 부족':days(r.remain));
   show('lp-honey-note',(honeymoon?'여행 기간 '+honeymoon+'일 · ':'')+'결혼 경조휴가 '+special+'일은 별도이며, 신혼여행 추가 일반 연차 '+annualHoney+'일만 일반 연차에 반영됩니다. 실제 사용은 회사의 연속 사용·휴무일 산정 기준을 확인하세요.');
   show('lp-final-total',days(total));show('lp-final-special',days(special));show('lp-final-used',days(r.used));
+  show('lp-final-used-prep',days(r.prep));show('lp-final-used-honey',days(r.annualHoney));show('lp-final-used-ceremony',days(r.ceremony));show('lp-final-used-spent',days(spent));
+  byId('lp-final-used-ceremony-row').hidden=r.ceremony===0;byId('lp-final-used-spent-row').hidden=spent===0;
   show('lp-final-remain',r.remain===null?'미입력':r.remain<0?(-r.remain)+'일 부족':days(r.remain));
   byId('lp-final-remain').parentElement.classList.toggle('lp-negative',r.remain!==null&&r.remain<0);
   show('lp-final-spent',days(spent));show('lp-final-prep',days(r.prep));show('lp-final-ceremony',validDate?days(r.ceremony):'날짜 미선택');show('lp-final-extra',days(r.annualHoney));show('lp-final-planned',days(r.all));
