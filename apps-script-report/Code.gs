@@ -3,14 +3,17 @@ const MAX_UPLOAD = 5 * 1024 * 1024;
 const MAX_DAILY_REPORTS = 20;
 const MIN_INTERVAL_MS = 2500;
 const TYPES = ['실제 견적','신규 웨딩홀','기존 정보 수정'];
+const SDM_TYPES = ['실제 견적','신규 업체','기존 정보 수정'];
+const SDM_CATEGORIES = ['스튜디오','드레스','메이크업','스냅','스드메 패키지'];
 function doGet(e) {
   const p = e && e.parameter || {};
   const t = HtmlService.createTemplateFromFile('Report');
-  t.correction = p.type === 'correction';
+  t.sdm = p.form === 'sdm';
+  t.correction = !t.sdm && p.type === 'correction';
   t.region = t.correction ? String(p.region || '').slice(0,80) : '';
   t.hall = t.correction ? String(p.hall || '').slice(0,120) : '';
   return t.evaluate()
-    .setTitle('웨디지 실제 견적 제보')
+    .setTitle(t.sdm ? '웨디지 스드메·스냅 정보 제보' : '웨디지 실제 견적 제보')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 function startReport() {
@@ -59,11 +62,18 @@ function submitReport(form) {
   const issued = Number(cache.get('report:' + token));
   if (!issued || Date.now()-issued < 1500 || Date.now()-issued > 900000) fail_('제출 화면을 다시 열어 주세요.');
   const type = text_(form.type, 30, true);
-  if (!TYPES.includes(type)) fail_('제보 유형을 확인해 주세요.');
-  const region = text_(form.region, 80, true), hall = text_(form.hall, 120, true);
+  if (form.kind && !['venue','sdm'].includes(form.kind)) fail_('제보 양식을 확인해 주세요.');
+  const isSdm = form.kind === 'sdm';
+  if (!(isSdm ? SDM_TYPES : TYPES).includes(type)) fail_('제보 유형을 확인해 주세요.');
+  const region = text_(form.region, 80, true), hall = text_(isSdm ? form.provider : form.hall, 120, true);
+  const category = isSdm ? text_(form.category, 30, true) : '';
+  if (isSdm && !SDM_CATEGORIES.includes(category)) fail_('서비스 종류를 확인해 주세요.');
+  const product = isSdm ? text_(form.product, 160, false) : '';
+  const price = isSdm ? number_(form.price, 100000000, 0) : '';
+  const extraPrice = isSdm ? number_(form.extraPrice, 100000000, 0) : '';
   const rental = number_(form.rental, 1000000, 0), meal = number_(form.meal, 10000000, 0), guests = number_(form.guests, 10000, 1);
   const date = text_(form.date, 10, false);
-  if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) fail_('예식 날짜를 확인해 주세요.');
+  if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) fail_('날짜를 확인해 주세요.');
   const details = text_(form.details, 1500, false);
   const attachment = checkUpload_(form.proof);
   const props = PropertiesService.getScriptProperties();
@@ -85,15 +95,20 @@ function submitReport(form) {
   } finally { lock.releaseLock(); }
   const body = [
     '웨디지 검수 대기 제보 / 접수번호 '+id,
-    '유형: '+type, '지역: '+region, '웨딩홀·홀명: '+hall,
-    '대관료(만원): '+(rental||'미입력'),'성인 식대(원): '+(meal||'미입력'),
-    '예식일: '+(date||'미입력'),'보증인원: '+(guests||'미입력'),
+    '양식: '+(isSdm?'스드메·스냅':'웨딩홀'), '유형: '+type, '지역: '+region,
+    ...(isSdm ? [
+      '업체명: '+hall, '서비스 종류: '+category, '상품명·구성: '+(product||'미입력'),
+      '기본 금액(원): '+(price||'미입력'), '추가 비용(원): '+(extraPrice||'미입력'), '상담일: '+(date||'미입력')
+    ] : [
+      '웨딩홀·홀명: '+hall, '대관료(만원): '+(rental||'미입력'), '성인 식대(원): '+(meal||'미입력'),
+      '예식일: '+(date||'미입력'), '보증인원: '+(guests||'미입력')
+    ]),
     '추가 정보: '+(details||'미입력'),
     '첨부 견적서는 검수 전에는 공개하지 마세요. 파일에는 개인정보가 남아 있을 수 있습니다.'
   ].join('\n');
   try {
     const file = attachment.blob.copyBlob().setContentType(attachment.mime).setName('wedigy-'+id+'.'+attachment.ext);
-    MailApp.sendEmail({to:recipient,subject:'[웨디지 제보] '+id,body:body,attachments:[file]});
+    MailApp.sendEmail({to:recipient,subject:'[웨디지 제보] '+(isSdm?'[스드메·스냅] ':'')+id,body:body,attachments:[file]});
   } catch (err) {
     // Do not return internal service errors or retry automatically (ambiguous outcomes).
     fail_('메일 전달 완료를 확인하지 못했습니다. 새로고침 후 잠시 뒤 다시 제출해 주세요.');

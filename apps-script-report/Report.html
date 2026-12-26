@@ -4,21 +4,31 @@
 *{box-sizing:border-box}body{margin:0;padding:12px;background:#FDFBF8;color:#24211e;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}main{max-width:760px;margin:auto;background:white;border:1px solid #E8DED0;border-radius:16px;padding:24px}h1{font-size:24px;margin:0 0 8px}p{color:#6d665f}form{display:grid;gap:14px}label{display:grid;gap:5px;font-weight:600}input,select,textarea{width:100%;padding:11px;border:1px solid #d9cfc4;border-radius:9px;font:inherit;background:white;color:#24211e}textarea{min-height:100px;resize:vertical}.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}.notice{background:#f5efe8;border-radius:9px;padding:12px;font-size:13px}.check{display:flex;gap:9px;align-items:flex-start;font-size:13px}.check input{width:auto;margin-top:5px}button{padding:13px;border:0;border-radius:24px;background:#8f4a58;color:white;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:wait}.trap{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}#status{min-height:24px;color:#554336}a{color:#81543e}@media(max-width:550px){body{padding:5px}main{padding:17px}.split{grid-template-columns:1fr}}
 [hidden]{display:none!important}.receipt{border:1px solid #cadbcd;border-radius:14px;background:#f2f7f1;text-align:center;padding:28px 16px;margin:18px 0}.receipt h2{color:#315d42;margin:8px 0}.receipt-mark{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#dcecdf;color:#315d42;font-size:26px;font-weight:700}.receipt p{margin:8px 0}.receipt button{margin-top:12px}#status[data-kind="error"]{color:#a22b35;background:#fff2f2;padding:10px;border-radius:8px}#file-info{font-size:12px;color:#6d665f;font-weight:400}
 </style></head><body><main>
-<h1>웨딩홀 정보 제보</h1><p>견적서 또는 수정 정보의 증빙 자료를 첨부해 주세요. 운영자가 확인한 뒤 공개 가능한 정보만 반영합니다.</p>
+<h1><?= sdm ? "스드메·스냅 정보 제보" : "웨딩홀 정보 제보" ?></h1><p>견적서 또는 수정 정보의 증빙 자료를 첨부해 주세요. 운영자가 확인한 뒤 공개 가능한 정보만 반영합니다.</p>
 <form id="report">
 <input type="hidden" name="token" id="token">
+<input type="hidden" name="kind" value="<?= sdm ? "sdm" : "venue" ?>">
 <label class="trap" aria-hidden="true">비워 두세요<input name="trap" tabindex="-1" autocomplete="off"></label>
-<label>제보 유형<select name="type" required><option>실제 견적</option><option>신규 웨딩홀</option><option <? if (correction) { ?>selected<? } ?>>기존 정보 수정</option></select></label>
+<label>제보 유형<select name="type" required><option>실제 견적</option><option><?= sdm ? "신규 업체" : "신규 웨딩홀" ?></option><option <? if (correction) { ?>selected<? } ?>>기존 정보 수정</option></select></label>
+<? if (sdm) { ?>
+<div class="split"><label>지역<input name="region" required maxlength="80" placeholder="예: 전북 전주시"></label><label>업체명<input name="provider" required maxlength="120" placeholder="업체 이름"></label></div>
+<label>서비스 종류<select name="category" required><option value="">선택해 주세요</option><option value="스튜디오">촬영 스튜디오</option><option>드레스</option><option>메이크업</option><option value="스냅">본식 스냅</option><option>스드메 패키지</option></select></label>
+<label>상품명·구성 (선택)<input name="product" maxlength="160" placeholder="예: 본식 스냅 1인 촬영·원판 포함"></label>
+<div class="split"><label>기본 금액 (원, 선택)<input name="price" type="number" min="0" max="100000000" step="1" placeholder="예: 700000"></label><label>추가 비용 (원, 선택)<input name="extraPrice" type="number" min="0" max="100000000" step="1" placeholder="예: 100000"></label></div>
+<label>상담일 (선택)<input name="date" type="date"></label>
+<label>추가 내용<textarea name="details" maxlength="1500" placeholder="VAT 포함 여부, 가격 적용 조건, 헬퍼비·보정·앨범·출장비 등 추가 비용의 세부 내역"></textarea></label>
+<? } else { ?>
 <div class="split"><label>지역<input name="region" value="<?= region ?>" required maxlength="80" placeholder="예: 전북 전주시"></label><label>웨딩홀·홀 이름<input name="hall" value="<?= hall ?>" required maxlength="120"></label></div>
 <div class="split"><label>대관료 (만원, 선택)<input name="rental" type="number" min="0" max="1000000" step="1"></label><label>성인 1인 식대 (원, 선택)<input name="meal" type="number" min="0" max="10000000" step="1"></label></div>
 <div class="split"><label>예식 예정일 (선택)<input name="date" type="date"></label><label>최소 보증인원 (선택)<input name="guests" type="number" min="1" max="10000" step="1"></label></div>
 <label>추가 내용<textarea name="details" maxlength="1500" placeholder="상담일, 식사 형태, 가격 적용 조건 등"></textarea></label>
+<? } ?>
 <label>증빙 자료 첨부 (필수)<input type="file" name="proof" id="proof" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required><span id="file-info" aria-live="polite">PDF·PNG·JPG, 최대 5MB</span></label>
 <p class="notice">실제 견적은 견적서, 정보 수정은 공식 자료 또는 직접 촬영한 증빙 사진을 첨부해 주세요. PDF·PNG·JPG 1개, 최대 5MB. 계약자 이름, 연락처, 서명, 계좌정보 및 비공개 조건을 가린 파일만 제출하세요. 제보 내용과 첨부는 운영자 이메일로 전달되며 자동 게시되지 않습니다.</p>
 <label class="check"><input type="checkbox" name="consent" value="yes" required><span>제보 내용과 증빙 파일이 검수 목적으로 운영자 이메일에 전달되는 것에 동의하며, 개인정보와 비공개 정보를 삭제했습니다. <a href="https://wedigy.github.io/privacy.html" target="_blank" rel="noopener noreferrer">개인정보처리방침</a></span></label>
 <button id="send" type="submit" disabled>정보 제보하기</button>
 <div id="status" role="status" aria-live="polite">접수 준비 중...</div>
-</form><section class="receipt" id="receipt" hidden tabindex="-1" role="status" aria-live="polite"><span class="receipt-mark" aria-hidden="true">✓</span><h2>접수가 완료되었습니다.</h2><p>제보해 주셔서 감사합니다. 운영자가 확인한 뒤 공개 가능한 정보만 반영합니다.</p><p>접수번호: <strong id="receipt-id"></strong></p><button type="button" id="new-report">추가 제보하기</button></section><p><a href="https://wedigy.github.io/submit.html" target="_top">웨디지로 돌아가기</a></p>
+</form><section class="receipt" id="receipt" hidden tabindex="-1" role="status" aria-live="polite"><span class="receipt-mark" aria-hidden="true">✓</span><h2>접수가 완료되었습니다.</h2><p>제보해 주셔서 감사합니다. 운영자가 확인한 뒤 공개 가능한 정보만 반영합니다.</p><p>접수번호: <strong id="receipt-id"></strong></p><button type="button" id="new-report">추가 제보하기</button></section><p><a href="https://wedigy.github.io/submit.html<?= sdm ? "?form=sdm" : "" ?>" target="_top">웨디지로 돌아가기</a></p>
 </main><script>
 const form=document.getElementById('report'),reportStatus=document.getElementById('status'),send=document.getElementById('send'),token=document.getElementById('token'),proof=document.getElementById('proof'),fileInfo=document.getElementById('file-info'),receipt=document.getElementById('receipt');
 const MAX_UPLOAD=5*1024*1024;
