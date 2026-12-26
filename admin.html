@@ -169,7 +169,7 @@
 @media(max-width:900px){.ad-workspace{grid-template-columns:1fr}.ad-map-screen{max-width:none}.ad-settings-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.admin-tab{padding:9px 16px}.ad-modes{grid-template-columns:1fr 1fr}.ad-mode{font-size:13px}.ad-filters .grid-form,#pageAdForm .grid-form{grid-template-columns:1fr}#adminAdsPanel .card{padding:14px}.ad-map-side{width:100px}}
 </style>
-</head>
+<link rel="stylesheet" href="/wedigy-admin-organize.css?v=20261226b"></head>
 <body class="auth-locked">
 <section id="adminLoginPanel" aria-labelledby="loginTitle">
   <div class="card">
@@ -194,56 +194,35 @@
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <a href="./index.html" class="btn sm">사용자 화면 보기</a>
-        <a href="/sdm/admin.html" class="btn sm">스드메·스냅 관리</a>
-        <a class="btn sm" href="community.html#moderation-panel">커뮤니티 신고 관리</a> <button type="button" class="btn sm danger" onclick="window.logoutAdmin()">로그아웃</button>
+        <button type="button" class="btn sm danger" onclick="window.logoutAdmin()">로그아웃</button>
       </div>
     </div>
-    <nav class="admin-tabs" role="tablist" aria-label="관리 메뉴">
+    <div class="wg-admin-nav"><nav class="admin-tabs" role="tablist" aria-label="웨딩홀·광고 관리">
       <button type="button" class="admin-tab" id="adminVenuesTab" role="tab" aria-selected="true" aria-controls="adminVenuesPanel">웨딩홀 관리</button>
       <button type="button" class="admin-tab" id="adminAdsTab" role="tab" aria-selected="false" aria-controls="adminAdsPanel">광고 관리</button>
-    </nav>
+    </nav><nav class="wg-admin-related" aria-label="다른 관리 메뉴"><a href="/sdm/admin.html">스드메·스냅 관리</a><a href="/community.html#moderation-panel">커뮤니티 신고 관리</a></nav></div>
   </header>
 
   <div class="container">
     <section id="adminVenuesPanel" role="tabpanel" aria-labelledby="adminVenuesTab">
     <div class="card">
       <div class="card-head">
-        <h2>웨딩홀 추가 / 세부 설정 / DB 저장</h2>
+        <h2>웨딩홀 데이터 관리</h2>
         <span id="venueCountLabel" class="count-label">총 0건</span>
       </div>
 
-      <form id="addVenueForm" onsubmit="return window.handleAddVenue(event)">
-        <div class="grid-form">
-          <input id="vSido" type="text" placeholder="시/도 (예: 전북특별자치도)" required />
-          <input id="vSigungu" type="text" placeholder="시/군/구 (예: 전주시)" required />
-          <input id="vName" type="text" placeholder="웨딩홀명 (예: 더메이 웨딩홀)" required />
-          <input id="vHallName" type="text" placeholder="홀명 (예: 그랜드홀)" required />
-          <select id="vTier">
+<details class="wg-admin-disclosure"><summary>+ 새 웨딩홀 등록</summary><form id="addVenueForm" onsubmit="return window.handleAddVenue(event)"><fieldset class="wg-admin-fieldset"><legend>기본 정보</legend><div class="grid-form"><label for="vSido">시·도 *<input id="vSido" type="text" placeholder="시/도 (예: 전북특별자치도)" required /></label><label for="vSigungu">시·군·구 *<input id="vSigungu" type="text" placeholder="시/군/구 (예: 전주시)" required /></label><label for="vName">웨딩홀명 *<input id="vName" type="text" placeholder="웨딩홀명 (예: 더메이 웨딩홀)" required /></label><label for="vHallName">개별 홀명 *<input id="vHallName" type="text" placeholder="홀명 (예: 그랜드홀)" required /></label></div></fieldset><fieldset class="wg-admin-fieldset"><legend>가격·계약 조건</legend><div class="grid-form"><label for="vMealPrice">성인 식대 (원)<input id="vMealPrice" type="number" placeholder="식대(원, 예: 55000)" /></label><label for="vRentalFee">대관료 (만원)<input id="vRentalFee" type="number" placeholder="대관료(만원, 예: 300)" /></label><label for="vMinGuarantee">최소 보증인원<input id="vMinGuarantee" type="number" placeholder="최소보증인원 (예: 200)" /></label><div class="wg-admin-check"><span>가격 공개 설정</span><label><input id="vHold" type="checkbox" /> 비공개 견적 (가격 공개 제외)</label></div></div></fieldset><fieldset class="wg-admin-fieldset"><legend>홀·식사·평가 정보</legend><div class="grid-form"><label for="vTier">체급<select id="vTier">
 <option value="">미확인</option><option value="실속·가성비급">실속·가성비급</option><option value="가성비·실속급">가성비·실속급</option><option value="표준·균형급">표준·균형급</option><option value="프리미엄·컨벤션급">프리미엄·컨벤션급</option><option value="하이엔드·호텔급">하이엔드·호텔급</option><option value="럭셔리·하이엔드급">럭셔리·하이엔드급</option><option value="호텔·프리미엄급">호텔·프리미엄급</option>
-</select>
-          <input id="vMealPrice" type="number" placeholder="식대(원, 예: 55000)" />
-          <input id="vRentalFee" type="number" placeholder="대관료(만원, 예: 300)" />
-          <input id="vMinGuarantee" type="number" placeholder="최소보증인원 (예: 200)" />
-          <select id="vInteriorStyle">
+</select></label><label for="vInteriorStyle">홀 분위기<select id="vInteriorStyle">
 <option value="">미확인</option><option value="어두운 홀(호텔식·조명 집중)">어두운 홀(호텔식·조명 집중)</option><option value="밝은 홀(자연광·화이트톤)">밝은 홀(자연광·화이트톤)</option><option value="가든·하우스 홀">가든·하우스 홀</option><option value="야외 홀">야외 홀</option><option value="채플홀">채플홀</option><option value="모던·스몰웨딩 홀">모던·스몰웨딩 홀</option>
-</select>
-          <select id="vFoodType">
+</select></label><label for="vFoodType">식사 형태<select id="vFoodType">
 <option value="">미확인</option><option value="뷔페">뷔페</option><option value="코스">코스</option><option value="양식 코스">양식 코스</option><option value="뷔페/코스">뷔페/코스</option><option value="코스/뷔페">코스/뷔페</option><option value="한정식">한정식</option><option value="한상(세미뷔페 병행)">한상(세미뷔페 병행)</option><option value="양식 코스/한식 퓨전">양식 코스/한식 퓨전</option><option value="뷔페/한정식">뷔페/한정식</option><option value="한정식/코스">한정식/코스</option><option value="한정식 코스">한정식 코스</option><option value="한정식/양식 코스">한정식/양식 코스</option><option value="한상">한상</option><option value="세미뷔페">세미뷔페</option>
-</select>
-          <input id="vParking" type="number" min="0" placeholder="주차대수 (선택)" />
-          <input id="vTransit" type="number" min="1" max="5" placeholder="교통점수 (1~5, 선택)" />
-          <input id="vFoodScore" type="number" min="1" max="5" placeholder="음식점수 (1~5, 선택)" />
-          <label><input id="vHold" type="checkbox" /> 비공개 견적 (가격 공개 제외)</label>
-          <input id="vPromoText" type="text" placeholder="프로모션/할인 요약 (선택)" />
-        </div>
-
-        <div class="memo-box">
+</select></label><label for="vParking">주차대수<input id="vParking" type="number" min="0" placeholder="주차대수 (선택)" /></label><label for="vTransit">교통점수 (1~5)<input id="vTransit" type="number" min="1" max="5" placeholder="교통점수 (1~5, 선택)" /></label><label for="vFoodScore">음식점수 (1~5)<input id="vFoodScore" type="number" min="1" max="5" placeholder="음식점수 (1~5, 선택)" /></label></div></fieldset><fieldset class="wg-admin-fieldset"><legend>프로모션 및 검수</legend><div class="grid-form"><label for="vPromoText">프로모션·할인 요약<input id="vPromoText" type="text" placeholder="프로모션/할인 요약 (선택)" /></label></div></fieldset><div class="memo-box">
           <label for="vMemo">추가/수정 메모 (항목 아래에 함께 기록됨)</label>
           <textarea id="vMemo" placeholder="예: 2027년 상반기 프로모션 확인 필요, 음료 포함 여부 재확인"></textarea>
-        </div>
-
-        <div class="toolbar-row">
-          <button type="submit" class="btn primary">+ 웨딩홀 추가 및 DB 저장</button>
+        </div><div class="toolbar-row"><button type="submit" class="btn primary">+ 웨딩홀 추가 및 DB 저장</button></div></form></details>
+<details class="wg-admin-disclosure"><summary>DB 일괄 관리 · 엑셀 가져오기 / 내보내기</summary><div class="toolbar-row">
+          
           <button type="button" class="btn" onclick="window.pushAllToRealtimeDB()">전체 목록 Realtime DB 동기화</button>
           <button type="button" class="btn" onclick="window.downloadExcelTemplate()">엑셀 기준 양식 다운로드</button>
           <button type="button" class="btn" onclick="window.exportVenuesToExcel()">엑셀 내보내기 (.xlsx)</button>
@@ -251,12 +230,10 @@
             엑셀 불러오기 (.xlsx/.csv)
             <input id="excelImportInput" type="file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="window.handleExcelFileSelect(event)" />
           </label>
-        </div>
-        <div class="excel-note">
+        </div><details class="excel-note"><summary>엑셀 기준 시트 및 열 안내</summary>
           <strong>엑셀 기준 시트 안내:</strong> <code>venues</code> 시트(첫 행 헤더)를 사용하며, <code>시/도</code>, <code>시/군/구</code>, <code>웨딩홀명</code>, <code>홀명</code>, <code>체급</code>, <code>식대(원)</code>, <code>대관료(만원)</code>, <code>최소보증인원</code>, <code>분위기</code>, <code>식사형태</code>, <code>주차대수</code>, <code>교통점수(1~5)</code>, <code>음식점수(1~5)</code>, <code>프로모션요약</code>, <code>메모</code>, <code>확인일</code>, <code>ID</code> 열을 인식합니다.
-        </div>
-      </form>
-
+        </details></details>
+<div class="wg-admin-list-title"><h2>등록 웨딩홀 목록</h2><p>업체 검색, 개별 홀 정보 수정, 사진 및 협업 후기 관리</p></div>
       <div class="search-bar">
         <input id="searchQueryInput" type="text" placeholder="검색: 지역, 웨딩홀명, 홀명, 메모, 프로모션, ID" oninput="window.handleSearchChange()" />
         <select id="searchSidoSelect" onchange="window.handleSearchChange()">
