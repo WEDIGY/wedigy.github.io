@@ -169,7 +169,7 @@
 @media(max-width:900px){.ad-workspace{grid-template-columns:1fr}.ad-map-screen{max-width:none}.ad-settings-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.admin-tab{padding:9px 16px}.ad-modes{grid-template-columns:1fr 1fr}.ad-mode{font-size:13px}.ad-filters .grid-form,#pageAdForm .grid-form{grid-template-columns:1fr}#adminAdsPanel .card{padding:14px}.ad-map-side{width:100px}}
 </style>
-<link rel="stylesheet" href="/wedigy-admin-organize.css?v=20261226b"><link rel="stylesheet" href="/wedigy-admin-shell.css?v=20261226c"></head>
+<link rel="stylesheet" href="/wedigy-admin-organize.css?v=20261226b"><link rel="stylesheet" href="/wedigy-admin-shell.css?v=20261226workspace"></head>
 <body class="auth-locked">
 <section id="adminLoginPanel" aria-labelledby="loginTitle">
   <div class="card">
@@ -184,7 +184,7 @@
     <a href="./index.html" class="btn">홈으로 이동</a>
   </div>
 </section>
-<div id="adminApp" class="wg-admin-shell"><aside class="wg-admin-sidebar"><a class="wg-admin-logo" href="/admin.html" aria-label="웨디지 관리자 홈"><img src="/logo.png" alt="WEDIGY"></a><p>웨디지 관리자</p><span class="wg-admin-nav-label">운영 관리</span><div role="tablist" aria-label="웨딩홀·광고 관리" class="wg-admin-nav-tabs"><button type="button" id="adminVenuesTab" role="tab" aria-selected="true" aria-controls="adminVenuesPanel">웨딩홀 관리</button><button type="button" id="adminAdsTab" role="tab" aria-selected="false" aria-controls="adminAdsPanel">광고 관리</button></div><a href="/sdm/admin.html">스드메·스냅 관리</a><a href="/admin-community.html">커뮤니티 신고 관리</a><a href="/sdm/data-hub.html">참가격 수집 자료</a><div class="wg-admin-side-footer"><a href="/" target="_blank" rel="noopener">사용자 화면 보기 ↗</a><a href="/admin.html">관리자 홈</a></div></aside><main class="wg-admin-content">
+<div id="adminApp" class="wg-admin-shell"><aside class="wg-admin-sidebar"><a class="wg-admin-logo" href="/admin.html" aria-label="웨디지 관리자 홈"><img src="/logo.png" alt="WEDIGY"></a><p>웨디지 관리자</p><span class="wg-admin-nav-label">운영 관리</span><div role="tablist" aria-label="운영 관리" class="wg-admin-nav-tabs"><button type="button" id="adminVenuesTab" role="tab" aria-selected="true" aria-controls="adminVenuesPanel">웨딩홀 관리</button><button type="button" id="adminAdsTab" role="tab" aria-selected="false" aria-controls="adminAdsPanel">광고 관리</button><button type="button" id="adminSdmTab" role="tab" aria-selected="false" aria-controls="adminSdmPanel">스드메·스냅 관리</button><button type="button" id="adminCommunityTab" role="tab" aria-selected="false" aria-controls="adminCommunityPanel">커뮤니티 신고 관리</button><button type="button" id="adminArchiveTab" role="tab" aria-selected="false" aria-controls="adminArchivePanel">참가격 수집 자료</button></div><div class="wg-admin-side-footer"><a href="/" target="_blank" rel="noopener">사용자 화면 보기 ↗</a><a href="/admin.html">관리자 홈</a></div></aside><main class="wg-admin-content">
   <header>
     <div class="topbar">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -194,7 +194,7 @@
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <a href="/" class="btn sm" target="_blank" rel="noopener">사용자 화면 보기 ↗</a>
-        <button type="button" class="btn sm danger" onclick="window.logoutAdmin()">로그아웃</button>
+        <button type="button" id="adminRefreshTab" class="btn sm" hidden>현재 탭 새로고침</button><button type="button" class="btn sm danger" onclick="window.logoutAdmin()">로그아웃</button>
       </div>
     </div>
     
@@ -355,6 +355,9 @@
         <div class="card"><h2>광고 실적 집계</h2><p id="adMetricsStatus" role="status">집계 연결 상태 미확인</p><div class="toolbar-row"><button type="button" class="btn" onclick="window.connectAdMetrics()">집계 연결·동기화</button><button type="button" class="btn" onclick="window.refreshAdMetrics()">실적 새로고침</button><button type="button" class="btn" onclick="window.stopAdMetrics()">집계 중지</button></div><details><summary>집계 기준</summary>실제 광고의 50% 이상이 1초 이상 보이면 유효 노출, 업체 링크를 누르면 유효 클릭으로 기록합니다. 광고별·브라우저 인증 ID별 24시간에 각 1회만 집계하며 청구용 확정 수치가 아닙니다. 최초 1회 Firebase 집계 규칙 게시 후 연결하세요.</details></div>
       </div>
     </section>
+<section id="adminSdmPanel" class="wg-admin-frame-panel" role="tabpanel" aria-labelledby="adminSdmTab" hidden><iframe title="스드메·스냅 관리" data-admin-src="/sdm/admin.html" id="adminSdmPanelFrame"></iframe><p class="wg-frame-wait" role="status">관리자 자료 연결 중…</p></section>
+<section id="adminCommunityPanel" class="wg-admin-frame-panel" role="tabpanel" aria-labelledby="adminCommunityTab" hidden><iframe title="커뮤니티 신고 관리" data-admin-src="/admin-community.html" id="adminCommunityPanelFrame"></iframe><p class="wg-frame-wait" role="status">관리자 자료 연결 중…</p></section>
+<section id="adminArchivePanel" class="wg-admin-frame-panel" role="tabpanel" aria-labelledby="adminArchiveTab" hidden><iframe title="참가격 수집 자료" data-admin-src="/sdm/data-hub.html" id="adminArchivePanelFrame"></iframe><p class="wg-frame-wait" role="status">관리자 자료 연결 중…</p></section>
   </div></main>
 </div>
 
@@ -495,7 +498,7 @@
     let denied=false,hadAdminSession=false;
     auth.onAuthStateChanged(async user=>{
       if(!isAllowedAdmin(user)){
-        document.body.classList.add("auth-locked");dbReady=false;isInitialized=false;
+        document.body.classList.add("auth-locked");dbReady=false;isInitialized=false;disposeAdminFrames();
         if(hadAdminSession){window.location.replace("./admin.html");return;}
         if(user){denied=true;try{await auth.signOut();}catch(e){}}
         button.disabled=false;status.textContent=denied?"등록된 관리자 계정으로 로그인해 주세요.":"";
@@ -503,8 +506,9 @@
       }
       hadAdminSession=true;denied=false;document.body.classList.remove("auth-locked");status.textContent="";
       const userLbl=document.getElementById("adminUserLabel");if(userLbl)userLbl.textContent="관리자 계정: "+user.email;
+      ensureAdminFrames();
       if(!isInitialized){isInitialized=true;await loadAdminData();}
-    },()=>{document.body.classList.add("auth-locked");button.disabled=true;status.textContent="인증 서비스 연결 실패. 새로고침해 주세요.";});
+    },()=>{document.body.classList.add("auth-locked");disposeAdminFrames();button.disabled=true;status.textContent="인증 서비스 연결 실패. 새로고침해 주세요.";});
     form.addEventListener("submit",async e=>{
       e.preventDefault();if(button.disabled)return;button.disabled=true;status.textContent="로그인 중...";
       try{
@@ -1456,17 +1460,66 @@
   window.refreshAdMetrics=async function(){const status=document.getElementById("adMetricsStatus");if(!dbReady||!isAllowedAdmin(window.wedigyAuth?.currentUser))return;try{adTotals=await WedigyAds.readMetricTotals();status.textContent="누적 유효 노출·클릭 집계 불러옴";if(adDraft){readAdDraft();drawAdEditor();}}catch{status.textContent="Firebase 집계 규칙 게시 후 이용할 수 있습니다.";adTotals=null;}};
 
   window.logoutAdmin = async function() {
+    disposeAdminFrames();
     if (window.wedigyAuth) {
       try { await window.wedigyAuth.signOut(); } catch (e) {}
     }
     window.location.replace("./index.html");
   };
 
-  const adminTabs=[["adminVenuesTab","adminVenuesPanel","venues"],["adminAdsTab","adminAdsPanel","ads"]];
-  function showAdminTab(name,update=false){for(const [tab,panel,key] of adminTabs){const active=key===name;document.getElementById(tab).setAttribute("aria-selected",String(active));document.getElementById(tab).tabIndex=active?0:-1;document.getElementById(panel).hidden=!active;}if(update){history.replaceState(null,"",name==="ads"?"#ads":location.pathname+location.search);window.scrollTo(0,0);}}
-  for(const [tab,,key] of adminTabs){const button=document.getElementById(tab);button.onclick=()=>showAdminTab(key,true);button.onkeydown=e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();const next=e.key==="Home"?"venues":e.key==="End"?"ads":key==="ads"?"venues":"ads";showAdminTab(next,true);document.getElementById(next==="ads"?"adminAdsTab":"adminVenuesTab").focus();}};}
-  showAdminTab(location.hash==="#ads"?"ads":"venues");
+
+  const adminTabs=[["adminVenuesTab","adminVenuesPanel","venues"],["adminAdsTab","adminAdsPanel","ads"],["adminSdmTab","adminSdmPanel","sdm"],["adminCommunityTab","adminCommunityPanel","community"],["adminArchiveTab","adminArchivePanel","archive"]];
+  const adminFrames=Array.from(document.querySelectorAll("iframe[data-admin-src]"));
+  const tabContainer=document.querySelector("#adminApp>.wg-admin-content>.container");
+  const refreshPanel=document.getElementById("adminRefreshTab");
+  let activeAdminTab="venues";
+  function hashTab(){const k=location.hash.slice(1);return adminTabs.some(t=>t[2]===k)?k:"venues";}
+  function ensureAdminFrames(){
+    if(!isAllowedAdmin(window.wedigyAuth?.currentUser))return;
+    for(const frame of adminFrames){
+      if(frame.getAttribute("src"))continue;
+      const url=new URL(frame.dataset.adminSrc,location.origin);
+      url.searchParams.set("embedded","1");url.searchParams.set("v","20261226workspace");
+      const provider=new URLSearchParams(location.search).get("provider");
+      if(provider&&frame.id==="adminSdmPanelFrame")url.searchParams.set("provider",provider);
+      frame.parentElement.classList.remove("wg-frame-loaded");
+      frame.onload=()=>{if(frame.getAttribute("src"))frame.parentElement.classList.add("wg-frame-loaded");};
+      frame.src=url.href;
+    }
+  }
+  function disposeAdminFrames(){
+    for(const frame of adminFrames){frame.onload=null;frame.removeAttribute("src");frame.parentElement.classList.remove("wg-frame-loaded");}
+  }
+  function showAdminTab(name,update=false){
+    const target=adminTabs.find(t=>t[2]===name)||adminTabs[0];
+    const panel=document.getElementById(target[1]);
+    for(const [tab,panelId,key] of adminTabs){
+      const active=key===target[2];const b=document.getElementById(tab);
+      b.setAttribute("aria-selected",String(active));b.tabIndex=active?0:-1;document.getElementById(panelId).hidden=!active;
+    }
+    const external=panel.classList.contains("wg-admin-frame-panel");
+    tabContainer.classList.toggle("wg-external-active",external);refreshPanel.hidden=!external;
+    if(activeAdminTab!==target[2])tabContainer.scrollTop=0;
+    activeAdminTab=target[2];ensureAdminFrames();
+    if(update&&hashTab()!==target[2])history.pushState(null,"",location.pathname+location.search+(target[2]==="venues"?"":"#"+target[2]));
+  }
+  for(const [tab,,key] of adminTabs){
+    const button=document.getElementById(tab);button.onclick=()=>showAdminTab(key,true);
+    button.onkeydown=e=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End"].includes(e.key))return;e.preventDefault();
+      const i=adminTabs.findIndex(t=>t[2]===key);const next=e.key==="Home"?0:e.key==="End"?adminTabs.length-1:(i+(["ArrowLeft","ArrowUp"].includes(e.key)?-1:1)+adminTabs.length)%adminTabs.length;
+      showAdminTab(adminTabs[next][2],true);document.getElementById(adminTabs[next][0]).focus();};
+  }
+  document.querySelectorAll("#adminApp .wg-admin-sidebar a[href='/admin.html']").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();showAdminTab("venues",true);}));
+  window.addEventListener("popstate",()=>showAdminTab(hashTab()));
+  window.addEventListener("hashchange",()=>showAdminTab(hashTab()));
+  window.addEventListener("message",e=>{
+    if(e.origin!==location.origin||!adminFrames.some(f=>f.contentWindow===e.source)||e.data?.type!=="wedigy-admin-tab"||!isAllowedAdmin(window.wedigyAuth?.currentUser))return;
+    if(adminTabs.some(t=>t[2]===e.data.tab))showAdminTab(e.data.tab,true);
+  });
+  refreshPanel.onclick=()=>{const panel=adminTabs.find(t=>t[2]===activeAdminTab);const frame=panel&&document.getElementById(panel[1]+"Frame");if(frame&&frame.src&&confirm("현재 탭을 다시 불러올까요? 저장하지 않은 내용은 사라질 수 있습니다.")){frame.parentElement.classList.remove("wg-frame-loaded");frame.src=frame.src;}};
+  showAdminTab(hashTab());
   verifyAccess();
+
 })();
 </script>
 </body>

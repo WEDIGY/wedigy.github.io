@@ -39,3 +39,26 @@
 @media(max-width:1280px){.wg-hall-workspace:has(#editVenueModal.open){grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1050px){.wg-admin-shell{grid-template-columns:145px minmax(0,1fr)}.wg-admin-sidebar{padding:14px 8px}.wg-admin-sidebar .wg-admin-logo img{width:106px}.wg-admin-sidebar a:not(.wg-admin-logo),.wg-admin-sidebar button{font-size:12px}.wg-admin-content{padding:18px 13px}}
 @media(max-width:760px){.wg-admin-shell{display:block}.wg-admin-sidebar{height:auto;position:static;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;padding:8px;gap:4px;border-right:0;border-bottom:1px solid #e8e1d9}.wg-admin-sidebar .wg-admin-logo img{width:65px;height:42px}.wg-admin-sidebar>p,.wg-admin-nav-label,.wg-admin-side-footer{display:none!important}.wg-admin-nav-tabs{display:flex;gap:4px}.wg-admin-sidebar a:not(.wg-admin-logo),.wg-admin-sidebar button{width:auto;padding:7px 8px;font-size:12px}.wg-admin-content{padding:14px 10px}#editVenueModal.wg-inline-editor .modal-grid{grid-template-columns:1fr}.wg-private-title{flex-wrap:wrap}}
+
+/* A single persistent administrator workspace: navigation never reloads the shell. */
+#adminApp{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+#adminApp>.wg-admin-content{display:flex;flex-direction:column;height:100%;min-height:0;padding-bottom:16px}
+#adminApp>.wg-admin-content>header{flex:0 0 auto}
+#adminApp>.wg-admin-content>.container{flex:1 1 0;min-height:0;min-width:0;overflow:auto;scrollbar-gutter:stable}
+#adminApp>.wg-admin-content>.container.wg-external-active{overflow:hidden;scrollbar-gutter:auto}
+#adminApp [role=tabpanel][hidden],#adminRefreshTab[hidden]{display:none!important}
+.wg-admin-frame-panel{position:relative;width:100%;height:100%;min-height:0;overflow:hidden}
+.wg-admin-frame-panel iframe{display:block;width:100%;height:100%;border:0;background:#fdfbf8}
+.wg-frame-wait{position:absolute;inset:0;display:grid;place-items:center;margin:0;background:#fdfbf8;color:#746b64;font-size:13px;pointer-events:none}
+.wg-frame-loaded>.wg-frame-wait{display:none}
+html.wg-admin-embedded .wg-admin-shell:not([hidden]){grid-template-columns:minmax(0,1fr);min-height:0}
+html.wg-admin-embedded .wg-admin-sidebar{display:none!important}
+html.wg-admin-embedded .wg-admin-content{width:100%;min-width:0;max-width:none;padding:2px 5px 18px 0}
+html.wg-admin-embedded body{overflow-x:hidden;background:#fdfbf8}
+@media(max-width:760px){
+ #adminApp{display:flex;flex-direction:column}
+ #adminApp>.wg-admin-sidebar{flex-shrink:0;max-height:35dvh;width:100%;overflow:auto}
+ #adminApp>.wg-admin-content{flex:1 1 0;height:auto}
+ #adminApp .wg-admin-nav-tabs{flex-wrap:wrap}
+ html.wg-admin-embedded .wg-admin-content{padding:2px 3px 15px 0}
+}
