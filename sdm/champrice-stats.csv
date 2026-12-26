@@ -1,0 +1,18 @@
+﻿지역,하위10%(만원),하위25%(만원),중간값(만원),상위25%(만원),상위10%(만원),평균(만원),표본 수,비율(%),출처,확인일,기준
+전국,200,249,300,358,450,317,1765,100.0,https://www.price.go.kr/tprice/portal/wedding/areaStatisticDetailSDM.do,2026-12-26,조회 화면 기본값; 조회 기준월 미확인
+수도권,190,250,342,440,590,364,667,37.8,https://www.price.go.kr/tprice/portal/wedding/areaStatisticDetailSDM.do,2026-12-26,조회 화면 기본값; 조회 기준월 미확인
+비수도권,209,240,289,338,370,288,1098,62.2,https://www.price.go.kr/tprice/portal/wedding/areaStatisticDetailSDM.do,2026-12-26,조회 화면 기본값; 조회 기준월 미확인
+서울(강남),205,270,350,450,594,389,546,30.9,https://www.price.go.kr/tprice/portal/wedding/areaStatisticDetailSDM.do,2026-12-26,조회 화면 기본값; 조회 기준월 미확인
+서울(강남외),340,385,598,598,598,507,10,0.6,https://www.price.go.kr/tprice/portal/wedding/areaStatisticDetailSDM.do,2026-12-26,조회 화면 기본값; 조회 기준월 미확인
+부산,155,200,280,300,392,274,183,10.4,https://www.price.go.kr/tprice/portal/wedding/areaStatisticDetailSDM.do,2026-12-26,조회 화면 기본값; 조회 기준월 미확인
+대구,220,240,262,300,380,284,208,11.8,https://www.price.go.kr/tprice/portal/wedding/areaStatisticDetailSDM.do,2026-12-26,조회 화면 기본값; 조회 기준월 미확인
+인천,178,178,219,222,274,217,73,4.1,https://www.price.go.kr/tprice/portal/wedding/areaStatisticDetailSDM.do,2026-12-26,조회 화면 기본값; 조회 기준월 미확인
+광주·전남,250,300,320,350,400,326,162,9.2,https://www.price.go.kr/tprice/portal/wedding/areaStatisticDetailSDM.do,2026-12-26,조회 화면 기본값; 조회 기준월 미확인
+대전,230,259,259,320,341,283,62,3.5,https://www.price.go.kr/tprice/portal/wedding/areaStatisticDetailSDM.do,2026-12-26,조회 화면 기본값; 조회 기준월 미확인
+울산,207,210,230,240,300,231,51,2.9,https://www.price.go.kr/tprice/portal/wedding/areaStatisticDetailSDM.do,2026-12-26,조회 화면 기본값; 조회 기준월 미확인
+경기,189,230,259,275,297,253,38,2.2,https://www.price.go.kr/tprice/portal/wedding/areaStatisticDetailSDM.do,2026-12-26,조회 화면 기본값; 조회 기준월 미확인
+강원,101,220,243,260,260,228,55,3.1,https://www.price.go.kr/tprice/portal/wedding/areaStatisticDetailSDM.do,2026-12-26,조회 화면 기본값; 조회 기준월 미확인
+충청·세종,200,230,274,314,340,273,189,10.7,https://www.price.go.kr/tprice/portal/wedding/areaStatisticDetailSDM.do,2026-12-26,조회 화면 기본값; 조회 기준월 미확인
+전북,260,300,343,360,396,334,170,9.6,https://www.price.go.kr/tprice/portal/wedding/areaStatisticDetailSDM.do,2026-12-26,조회 화면 기본값; 조회 기준월 미확인
+경상,166,166,251,300,300,238,18,1.0,https://www.price.go.kr/tprice/portal/wedding/areaStatisticDetailSDM.do,2026-12-26,조회 화면 기본값; 조회 기준월 미확인
+제주,,,,,,,0,0.0,https://www.price.go.kr/tprice/portal/wedding/areaStatisticDetailSDM.do,2026-12-26,조회 화면 기본값; 조회 기준월 미확인

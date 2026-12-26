@@ -1,0 +1,32 @@
+ .w2-hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;margin:28px 0 22px}.w2-hero .hero{margin:0;min-height:360px;position:relative;display:block;padding:34px;background:linear-gradient(90deg,#fff 0%,#ffffffed 47%,#ffffff55 100%),url(/mood-bright.webp) center/cover}.w2-hero .hero>div{position:relative;z-index:1;max-width:460px}.w2-hero .hero-logo{display:none}.w2-hero .hero h1{font-size:clamp(27px,3.7vw,43px)}.w2-hero .dday-banner{margin:0!important;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;min-width:0;padding:24px;overflow:hidden}.w2-hero .dday-visual{width:100%;max-width:none;margin-top:14px;position:relative}.w2-hero .dday-image{max-height:160px;width:100%;object-fit:cover;border-radius:12px}.w2-prices,.w2-quick-links{--line:#e8dfd7;--accent:#9b7044;--surface:#f7f0e8}.w2-prices .section-title p{font-size:14px;color:var(--muted);margin:6px 0}.w2-prices .note{font-size:12px;color:var(--muted);margin-top:12px}.w2-prices .btn.secondary{border:1px solid #d6c2af;background:#fff}.w2-prices .category-copy h3{margin:0}.w2-prices .cat-icon{display:block}.w2-quick-links{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 5px;margin-bottom:32px}
+.w2-quick-links a{padding:7px 19px;border-right:1px solid var(--line);display:grid;gap:2px}
+.w2-quick-links a:last-child{border:0}
+.w2-quick-links b{font-size:16px}
+.w2-quick-links span{font-size:13px;color:var(--muted)}
+.w2-quick-links a:hover b{color:var(--accent)}
+.textlink{color:var(--accent);font-size:13px;font-weight:700;white-space:nowrap}
+.category-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.category-card{background:#fff;border:1px solid var(--line);border-radius:9px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.category-card:hover{border-color:var(--accent)}
+.cat-icon{height:107px;background-image:url(categories.webp);background-size:300% auto;background-repeat:no-repeat}
+.cat-icon.dress{background-position:center center}
+.cat-icon.makeup{background-position:right center}
+.cat-icon.snap{background-position:left center}
+.cat-icon.studio{background-image:url(/mood-garden.webp);background-size:cover;background-position:center 45%}
+.category-copy{padding:12px 15px 8px}
+.category-copy h3{font-size:18px;margin-bottom:3px}
+.category-copy p{font-size:12px;color:var(--muted);margin-bottom:8px}
+.category-copy strong{font-size:25px;color:var(--accent);display:block;line-height:1.45;letter-spacing:-.6px}
+.category-copy small{font-size:12px;color:var(--muted)}
+.category-link{border-top:1px solid var(--line);margin-top:auto;text-align:center;padding:9px;font-size:13px;font-weight:650;color:var(--accent)}
+.package-strip{display:flex;justify-content:space-between;gap:20px;align-items:center;background:var(--surface);border-radius:8px;padding:14px 20px;margin-top:13px}
+.package-strip .kicker{margin:0 0 3px;font-size:11px}
+.package-strip h3{font-size:17px}
+.package-strip p{font-size:12px;color:var(--muted);margin-top:3px}
+.package-number small{display:block;color:var(--muted);font-size:12px}
+.package-number b{display:block;font-size:29px;color:var(--accent);line-height:1.3;white-space:nowrap}
+.package-number em{font-style:normal;font-size:14px;margin-left:3px;font-weight:500}
+.w2-quick-links a:nth-child(2){border:0}
+.package-strip>div:first-child{flex:1;min-width:150px}
+.package-strip .btn{font-size:12px}
+@media(max-width:850px){.w2-hero{grid-template-columns:1fr}.w2-hero .hero{min-height:auto;padding:28px}.w2-hero .dday-banner{display:grid;grid-template-columns:1.2fr 1fr;gap:8px}.w2-hero .dday-visual{margin:0}.w2-quick-links,.w2-prices .category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.w2-prices .package-strip{flex-wrap:wrap}.w2-prices .category-copy{padding:10px}.w2-prices .cat-icon{height:86px}.w2-prices .category-copy strong{font-size:20px}}@media(max-width:480px){.w2-hero .dday-banner{grid-template-columns:1fr}.w2-hero .dday-image{max-height: 145px}.w2-quick-links a{padding:8px 12px}.w2-prices .section-title{flex-wrap:wrap}}
