@@ -13,7 +13,7 @@ header.wg-global-header{position:sticky;top:0;z-index:20;display:block;width:100
 .wg-global-header .wg-primary-nav>.nav-home{padding:5px 12px;background:#f6efe7;border:1px solid #e8ded0;border-radius:7px;color:#6f563b}
 .wg-global-header .wg-primary-nav>.nav-home:hover,.wg-global-header .wg-primary-nav>.nav-home[aria-current=page]{background:#e8ded0;color:#59432e}
 .wg-global-header .wg-primary-nav>:focus-visible,.wg-global-header .wg-brand:focus-visible{outline:2px solid #8f4a58;outline-offset:4px}
-@media(max-width:1020px){.wg-global-header .wg-header-inner{flex-wrap:wrap;gap:2px;padding-bottom:10px}.wg-global-header .wg-primary-nav{width:100%;justify-content:flex-start;gap:16px;overflow:auto;scrollbar-width:thin}}
+@media(max-width:1100px){.wg-global-header .wg-header-inner{flex-wrap:wrap;gap:2px;padding-bottom:10px}.wg-global-header .wg-primary-nav{width:100%;justify-content:flex-start;gap:16px;overflow:auto;scrollbar-width:thin}}
 @media(max-width:560px){.wg-global-header .wg-header-inner{padding:0 16px 10px}.wg-global-header .wg-brand img{width:56px;height:56px;transform:translateY(6px) scale(1.12)}.wg-global-header .wg-brand-wordmark{font-size:24px}.wg-global-header .wg-brand-tagline{font-size:11px}.wg-global-header .wg-primary-nav{gap:14px;font-size:13px}}
 .wg-data-jump{display:flex;flex-wrap:wrap;gap:14px;padding-top:17px;font-size:13px;font-weight:650;color:#8f4a58}
 @media print{header.wg-global-header{display:none!important}}
