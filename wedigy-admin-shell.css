@@ -1,0 +1,41 @@
+/* Same administrator navigation and warm-white design for each console. */
+.wg-admin-shell{display:grid;grid-template-columns:190px minmax(0,1fr);min-height:100vh;background:#fdfbf8}
+.wg-admin-sidebar{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;background:#fff;border-right:1px solid #e8e1d9;padding:19px 14px;display:flex;flex-direction:column;gap:6px;color:#24201f;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+.wg-admin-sidebar .wg-admin-logo{display:flex;justify-content:center;padding:0;margin:0 0 7px}
+.wg-admin-sidebar .wg-admin-logo img{width:140px;height:72px;object-fit:contain}
+.wg-admin-sidebar>p{margin:0 8px 20px;font-size:13px;font-weight:700;color:#746b64}
+.wg-admin-sidebar .wg-admin-nav-label{font-size:11px;color:#746b64;padding:0 8px}
+.wg-admin-nav-tabs{display:grid;gap:6px}
+.wg-admin-sidebar a:not(.wg-admin-logo),.wg-admin-sidebar button{appearance:none;display:block;width:100%;text-align:left;background:transparent;border:0;color:#24201f;cursor:pointer;padding:10px 8px;border-radius:6px;text-decoration:none;font:650 13px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+.wg-admin-sidebar a:hover,.wg-admin-sidebar button:hover{background:#f5f1ec}
+.wg-admin-sidebar a[aria-current=page],.wg-admin-sidebar button[aria-selected=true]{background:#f8eef0;color:#8f4a58}
+.wg-admin-sidebar :focus-visible{outline:2px solid #8f4a58;outline-offset:2px}
+.wg-admin-side-footer{display:grid;gap:5px;margin-top:auto;padding-top:15px;border-top:1px solid #e8e1d9}
+.wg-admin-content{min-width:0;padding:24px 23px 30px;max-width:none}
+.wg-admin-content>header{position:static;margin:0 0 18px;padding:0;background:transparent;border:0;box-shadow:none}
+.wg-admin-content .topbar{max-width:none;margin:0}
+.wg-admin-content .container{max-width:none;margin:0;padding:0}
+.wg-admin-page-title{margin:0 0 5px;font-size:25px;font-weight:750;letter-spacing:-.6px;line-height:1.3}
+.wg-admin-intro{margin:0 0 18px;color:#746b64;font-size:13px}
+.wg-admin-gate{max-width:540px;margin:65px auto;padding:24px;background:white;border:1px solid #e8e1d9;border-radius:12px}
+.wg-admin-gate a{color:#8f4a58;font-weight:700}
+.wg-admin-shell[hidden],.wg-admin-gate[hidden]{display:none!important}
+.wg-admin-content .wg-hall-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.wg-hall-workspace:has(#editVenueModal.open){grid-template-columns:minmax(0,1.18fr) minmax(350px,1fr)}
+.wg-hall-workspace>.card{min-width:0}
+#editVenueModal.wg-inline-editor{position:relative;inset:auto;z-index:auto;background:transparent;padding:0;display:none;min-width:0}
+#editVenueModal.wg-inline-editor.open{display:block}
+#editVenueModal.wg-inline-editor .modal-card{max-width:none;max-height:none;overflow:visible;padding:18px;box-shadow:0 8px 24px rgba(31,28,26,.04);border-radius:12px}
+#editVenueModal.wg-inline-editor .modal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.wg-select-hall{border:0;background:transparent;color:#24201f;font:inherit;font-weight:750;text-align:left;padding:0;cursor:pointer}
+.wg-select-hall:hover{color:#8f4a58;text-decoration:underline}
+#adminVenuesPanel .table-wrap{max-height:68vh;overflow:auto}
+#adminVenuesPanel .table-wrap thead{position:sticky;top:0;z-index:1}
+.wg-admin-private .shell{width:100%;max-width:none;margin:0}
+.wg-admin-private .panel{padding:18px}
+.wg-private-title{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:18px}
+.wg-admin-content .community-report{border:1px solid #e6ddd3;border-radius:10px;padding:16px;margin:10px 0;background:white}
+.wg-admin-content .community-report>div{overflow-wrap:anywhere}
+@media(max-width:1280px){.wg-hall-workspace:has(#editVenueModal.open){grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1050px){.wg-admin-shell{grid-template-columns:145px minmax(0,1fr)}.wg-admin-sidebar{padding:14px 8px}.wg-admin-sidebar .wg-admin-logo img{width:106px}.wg-admin-sidebar a:not(.wg-admin-logo),.wg-admin-sidebar button{font-size:12px}.wg-admin-content{padding:18px 13px}}
+@media(max-width:760px){.wg-admin-shell{display:block}.wg-admin-sidebar{height:auto;position:static;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;padding:8px;gap:4px;border-right:0;border-bottom:1px solid #e8e1d9}.wg-admin-sidebar .wg-admin-logo img{width:65px;height:42px}.wg-admin-sidebar>p,.wg-admin-nav-label,.wg-admin-side-footer{display:none!important}.wg-admin-nav-tabs{display:flex;gap:4px}.wg-admin-sidebar a:not(.wg-admin-logo),.wg-admin-sidebar button{width:auto;padding:7px 8px;font-size:12px}.wg-admin-content{padding:14px 10px}#editVenueModal.wg-inline-editor .modal-grid{grid-template-columns:1fr}.wg-private-title{flex-wrap:wrap}}

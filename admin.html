@@ -169,7 +169,7 @@
 @media(max-width:900px){.ad-workspace{grid-template-columns:1fr}.ad-map-screen{max-width:none}.ad-settings-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.admin-tab{padding:9px 16px}.ad-modes{grid-template-columns:1fr 1fr}.ad-mode{font-size:13px}.ad-filters .grid-form,#pageAdForm .grid-form{grid-template-columns:1fr}#adminAdsPanel .card{padding:14px}.ad-map-side{width:100px}}
 </style>
-<link rel="stylesheet" href="/wedigy-admin-organize.css?v=20261226b"></head>
+<link rel="stylesheet" href="/wedigy-admin-organize.css?v=20261226b"><link rel="stylesheet" href="/wedigy-admin-shell.css?v=20261226c"></head>
 <body class="auth-locked">
 <section id="adminLoginPanel" aria-labelledby="loginTitle">
   <div class="card">
@@ -184,7 +184,7 @@
     <a href="./index.html" class="btn">홈으로 이동</a>
   </div>
 </section>
-<div id="adminApp">
+<div id="adminApp" class="wg-admin-shell"><aside class="wg-admin-sidebar"><a class="wg-admin-logo" href="/admin.html" aria-label="웨디지 관리자 홈"><img src="/logo.png" alt="WEDIGY"></a><p>웨디지 관리자</p><span class="wg-admin-nav-label">운영 관리</span><div role="tablist" aria-label="웨딩홀·광고 관리" class="wg-admin-nav-tabs"><button type="button" id="adminVenuesTab" role="tab" aria-selected="true" aria-controls="adminVenuesPanel">웨딩홀 관리</button><button type="button" id="adminAdsTab" role="tab" aria-selected="false" aria-controls="adminAdsPanel">광고 관리</button></div><a href="/sdm/admin.html">스드메·스냅 관리</a><a href="/admin-community.html">커뮤니티 신고 관리</a><a href="/sdm/data-hub.html">참가격 수집 자료</a><div class="wg-admin-side-footer"><a href="/" target="_blank" rel="noopener">사용자 화면 보기 ↗</a><a href="/admin.html">관리자 홈</a></div></aside><main class="wg-admin-content">
   <header>
     <div class="topbar">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -193,18 +193,15 @@
         <span id="adminUserLabel" style="font-size:12px;color:#665e57;"></span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a href="./index.html" class="btn sm">사용자 화면 보기</a>
+        <a href="/" class="btn sm" target="_blank" rel="noopener">사용자 화면 보기 ↗</a>
         <button type="button" class="btn sm danger" onclick="window.logoutAdmin()">로그아웃</button>
       </div>
     </div>
-    <div class="wg-admin-nav"><nav class="admin-tabs" role="tablist" aria-label="웨딩홀·광고 관리">
-      <button type="button" class="admin-tab" id="adminVenuesTab" role="tab" aria-selected="true" aria-controls="adminVenuesPanel">웨딩홀 관리</button>
-      <button type="button" class="admin-tab" id="adminAdsTab" role="tab" aria-selected="false" aria-controls="adminAdsPanel">광고 관리</button>
-    </nav><nav class="wg-admin-related" aria-label="다른 관리 메뉴"><a href="/sdm/admin.html">스드메·스냅 관리</a><a href="/community.html#moderation-panel">커뮤니티 신고 관리</a></nav></div>
+    
   </header>
 
   <div class="container">
-    <section id="adminVenuesPanel" role="tabpanel" aria-labelledby="adminVenuesTab">
+    <section id="adminVenuesPanel" role="tabpanel" aria-labelledby="adminVenuesTab"><div class="wg-hall-workspace">
     <div class="card">
       <div class="card-head">
         <h2>웨딩홀 데이터 관리</h2>
@@ -280,58 +277,11 @@
         <span id="paginationInfo" class="count-label">0건</span>
         <div id="paginationButtons" class="page-btns"></div>
       </div>
-    </div>
-
-    </section>
-    <section id="adminAdsPanel" role="tabpanel" aria-labelledby="adminAdsTab" hidden>
-      <h1 class="ad-panel-title">광고 관리</h1>
-      <p class="ad-panel-intro">광고 위치, 광고주, 계약 기간과 실적을 한곳에서 관리하세요.</p>
-      <div class="card" id="pageAdsCard">
-        <div class="card-head"><h2>광고 등록 · 편집</h2><span id="pageAdStatus" class="count-label" role="status">노출 대상 선택 후 불러오세요.</span></div>
-        <div class="ad-modes" role="group" aria-label="광고 종류">
-          <button type="button" class="ad-mode" data-ad-mode="page" aria-pressed="true">페이지별 광고</button>
-          <button type="button" class="ad-mode" data-ad-mode="regionalInventory" aria-pressed="false">지역별 유료 광고</button>
-          <button type="button" class="ad-mode" data-ad-mode="venueInventory" aria-pressed="false">업체 전용 광고</button>
-          <button type="button" class="ad-mode" data-ad-mode="globalInventory" aria-pressed="false">설문 결과 광고</button>
-        </div>
-        <p class="ad-mode-note" id="adModeNote"></p>
-        <div class="ad-filters">
-          <div class="grid-form"><label id="adPageTypeField">페이지 종류<select id="pageAdPage"></select></label><label id="adTargetSearchField">지역·업체 검색<input id="pageAdSearch" placeholder="서울, 전주시, 업체명" maxlength="100"></label><label>노출 대상<select id="pageAdTarget"><option value="">대상 선택</option></select></label></div>
-          <div class="toolbar-row"><button type="button" class="btn primary" onclick="window.openPageAds()">선택 광고 불러오기</button></div>
-        </div>
-        <div class="ad-workspace"><div id="pageAdMap"></div><div><div id="pageAdForm"></div><div class="toolbar-row ad-save-row"><button type="button" id="savePageAdsBtn" class="btn primary" onclick="window.savePageAds()" disabled>선택 광고 위치 저장</button></div></div></div>
-      </div>
-      <div class="ad-settings-grid">
-        <div class="card"><h2>예시 광고 표시</h2><p>빈 광고 위치에 예시를 표시합니다. 실제 광고가 우선하며 애드센스 재심사 전에는 예시를 끄는 것을 권장합니다.</p><div class="toolbar-row"><label><input type="checkbox" id="demoAdsEnabled" checked disabled> 전체 예시 광고 표시</label><button type="button" class="btn" id="demoAdsSave" onclick="window.saveDemoAds()" disabled>설정 저장</button><span id="demoAdsStatus" role="status" class="count-label"></span></div></div>
-        <div class="card"><h2>광고 실적 집계</h2><p id="adMetricsStatus" role="status">집계 연결 상태 미확인</p><div class="toolbar-row"><button type="button" class="btn" onclick="window.connectAdMetrics()">집계 연결·동기화</button><button type="button" class="btn" onclick="window.refreshAdMetrics()">실적 새로고침</button><button type="button" class="btn" onclick="window.stopAdMetrics()">집계 중지</button></div><details><summary>집계 기준</summary>실제 광고의 50% 이상이 1초 이상 보이면 유효 노출, 업체 링크를 누르면 유효 클릭으로 기록합니다. 광고별·브라우저 인증 ID별 24시간에 각 1회만 집계하며 청구용 확정 수치가 아닙니다. 최초 1회 Firebase 집계 규칙 게시 후 연결하세요.</details></div>
-      </div>
-    </section>
-  </div>
-</div>
-
-<!-- 개별 홀 사진 관리 -->
-<div id="hallPhotoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hallPhotoTitle">
-  <div class="modal-card">
-    <div class="card-head"><h2 id="hallPhotoTitle">웨딩홀 사진 관리</h2><button type="button" class="btn sm" onclick="window.closeHallPhotos()">닫기</button></div>
-    <p id="hallPhotoCompany" style="font-weight:700"></p>
-    <div class="grid-form"><label>세부 홀 선택<select id="hallPhotoSelect" onchange="window.changeHallPhoto()"></select></label></div>
-    <p id="hallPhotoStatus" role="status" aria-live="polite" style="color:#665e57;font-size:13px"></p>
-    <form id="hallPhotoForm" onsubmit="return window.saveHallPhotos(event)" hidden>
-      <p style="font-size:13px"> <a href="https://imagekit.io/" target="_blank" rel="noopener noreferrer">ImageKit</a> 또는 Cloudinary에 사진을 업로드한 뒤 공개 이미지 URL을 입력하세요. 저장 즉시 해당 홀에만 표시됩니다.</p>
-      <div id="hallPhotoFields" class="grid-form"></div>
-      <div class="grid-form" style="margin-top:12px"><label>사진 출처<select id="hallPhotoSource" required><option value="">출처 선택</option><option>업체 공식 제공</option><option>직접 촬영</option><option>이용 허가받은 사진</option></select></label></div>
-      <p><label><input id="hallPhotoPermission" type="checkbox" required> 모든 사진의 게시 권한을 확보했으며 개인정보가 노출되지 않음을 확인합니다.</label></p>
-      <div class="toolbar-row"><button type="submit" class="btn primary" id="hallPhotoSave">선택한 홀 사진 저장</button><button type="button" class="btn danger" id="hallPhotoDelete" onclick="window.deleteHallPhotos()">선택한 홀 사진 삭제</button></div>
-    </form>
-  </div>
-</div>
-
-<div id="hallBlogModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hallBlogTitle"><div class="modal-card"><div class="card-head"><h2 id="hallBlogTitle">협업 블로그 관리</h2><button type="button" class="btn sm" onclick="window.closeHallBlogs()">닫기</button></div><p id="hallBlogName" style="font-weight:700"></p><p style="font-size:13px">해당 세부 홀에만 후기 링크를 노출합니다. 네이버 블로그 게시글 주소를 등록하세요. 기존 운영진 후기는 유지됩니다.</p><label>등록 슬롯 (최대 10개)<select id="hallBlogSlot" onchange="window.changeHallBlog()"></select></label><p id="hallBlogStatus" role="status" aria-live="polite"></p><form id="hallBlogForm" hidden onsubmit="return window.saveHallBlog(event)"><div class="grid-form"><label>블로그 닉네임<input id="hallBlogAuthor" maxlength="80" required></label><label>후기 제목<input id="hallBlogPost" maxlength="150" required></label><label>네이버 블로그 게시글 URL<input id="hallBlogUrl" type="url" maxlength="1000" placeholder="https://blog.naver.com/블로그ID/글번호" required></label><label>경제적 이해관계<select id="hallBlogDisclosure" required><option value="">선택</option><option value="none">대가성 없음</option><option value="sponsored">광고·협찬·제휴 등 대가성 있음</option></select></label></div><p style="font-size:13px">게시글과 홀의 일치 여부 및 공개 링크를 확인해 주세요. 대가성 링크는 협찬·광고로 표시됩니다.</p><div class="toolbar-row"><button class="btn primary" id="hallBlogSave">링크 저장</button><button type="button" class="btn danger" id="hallBlogDelete" onclick="window.deleteHallBlog()">선택 링크 삭제</button></div></form></div></div>
-<!-- 세부 항목 수정 모달 -->
-<div id="editVenueModal" class="modal-backdrop" onclick="if(event.target===this) window.closeEditModal()">
+    </div><!-- 세부 항목 수정 모달 -->
+<div id="editVenueModal" class="modal-backdrop wg-inline-editor" aria-label="선택 웨딩홀 세부 설정">
   <div class="modal-card">
     <div class="card-head">
-      <h2>웨딩홀 세부 항목 수정</h2>
+      <h2>선택 웨딩홀 세부 설정</h2>
       <button type="button" class="btn sm" onclick="window.closeEditModal()">닫기</button>
     </div>
     <form id="editVenueForm" onsubmit="return window.saveVenueEdit(event)">
@@ -382,6 +332,50 @@
   </div>
 </div>
 
+</div></section><section id="adminAdsPanel" role="tabpanel" aria-labelledby="adminAdsTab" hidden>
+      <h1 class="ad-panel-title">광고 관리</h1>
+      <p class="ad-panel-intro">광고 위치, 광고주, 계약 기간과 실적을 한곳에서 관리하세요.</p>
+      <div class="card" id="pageAdsCard">
+        <div class="card-head"><h2>광고 등록 · 편집</h2><span id="pageAdStatus" class="count-label" role="status">노출 대상 선택 후 불러오세요.</span></div>
+        <div class="ad-modes" role="group" aria-label="광고 종류">
+          <button type="button" class="ad-mode" data-ad-mode="page" aria-pressed="true">페이지별 광고</button>
+          <button type="button" class="ad-mode" data-ad-mode="regionalInventory" aria-pressed="false">지역별 유료 광고</button>
+          <button type="button" class="ad-mode" data-ad-mode="venueInventory" aria-pressed="false">업체 전용 광고</button>
+          <button type="button" class="ad-mode" data-ad-mode="globalInventory" aria-pressed="false">설문 결과 광고</button>
+        </div>
+        <p class="ad-mode-note" id="adModeNote"></p>
+        <div class="ad-filters">
+          <div class="grid-form"><label id="adPageTypeField">페이지 종류<select id="pageAdPage"></select></label><label id="adTargetSearchField">지역·업체 검색<input id="pageAdSearch" placeholder="서울, 전주시, 업체명" maxlength="100"></label><label>노출 대상<select id="pageAdTarget"><option value="">대상 선택</option></select></label></div>
+          <div class="toolbar-row"><button type="button" class="btn primary" onclick="window.openPageAds()">선택 광고 불러오기</button></div>
+        </div>
+        <div class="ad-workspace"><div id="pageAdMap"></div><div><div id="pageAdForm"></div><div class="toolbar-row ad-save-row"><button type="button" id="savePageAdsBtn" class="btn primary" onclick="window.savePageAds()" disabled>선택 광고 위치 저장</button></div></div></div>
+      </div>
+      <div class="ad-settings-grid">
+        <div class="card"><h2>예시 광고 표시</h2><p>빈 광고 위치에 예시를 표시합니다. 실제 광고가 우선하며 애드센스 재심사 전에는 예시를 끄는 것을 권장합니다.</p><div class="toolbar-row"><label><input type="checkbox" id="demoAdsEnabled" checked disabled> 전체 예시 광고 표시</label><button type="button" class="btn" id="demoAdsSave" onclick="window.saveDemoAds()" disabled>설정 저장</button><span id="demoAdsStatus" role="status" class="count-label"></span></div></div>
+        <div class="card"><h2>광고 실적 집계</h2><p id="adMetricsStatus" role="status">집계 연결 상태 미확인</p><div class="toolbar-row"><button type="button" class="btn" onclick="window.connectAdMetrics()">집계 연결·동기화</button><button type="button" class="btn" onclick="window.refreshAdMetrics()">실적 새로고침</button><button type="button" class="btn" onclick="window.stopAdMetrics()">집계 중지</button></div><details><summary>집계 기준</summary>실제 광고의 50% 이상이 1초 이상 보이면 유효 노출, 업체 링크를 누르면 유효 클릭으로 기록합니다. 광고별·브라우저 인증 ID별 24시간에 각 1회만 집계하며 청구용 확정 수치가 아닙니다. 최초 1회 Firebase 집계 규칙 게시 후 연결하세요.</details></div>
+      </div>
+    </section>
+  </div></main>
+</div>
+
+<!-- 개별 홀 사진 관리 -->
+<div id="hallPhotoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hallPhotoTitle">
+  <div class="modal-card">
+    <div class="card-head"><h2 id="hallPhotoTitle">웨딩홀 사진 관리</h2><button type="button" class="btn sm" onclick="window.closeHallPhotos()">닫기</button></div>
+    <p id="hallPhotoCompany" style="font-weight:700"></p>
+    <div class="grid-form"><label>세부 홀 선택<select id="hallPhotoSelect" onchange="window.changeHallPhoto()"></select></label></div>
+    <p id="hallPhotoStatus" role="status" aria-live="polite" style="color:#665e57;font-size:13px"></p>
+    <form id="hallPhotoForm" onsubmit="return window.saveHallPhotos(event)" hidden>
+      <p style="font-size:13px"> <a href="https://imagekit.io/" target="_blank" rel="noopener noreferrer">ImageKit</a> 또는 Cloudinary에 사진을 업로드한 뒤 공개 이미지 URL을 입력하세요. 저장 즉시 해당 홀에만 표시됩니다.</p>
+      <div id="hallPhotoFields" class="grid-form"></div>
+      <div class="grid-form" style="margin-top:12px"><label>사진 출처<select id="hallPhotoSource" required><option value="">출처 선택</option><option>업체 공식 제공</option><option>직접 촬영</option><option>이용 허가받은 사진</option></select></label></div>
+      <p><label><input id="hallPhotoPermission" type="checkbox" required> 모든 사진의 게시 권한을 확보했으며 개인정보가 노출되지 않음을 확인합니다.</label></p>
+      <div class="toolbar-row"><button type="submit" class="btn primary" id="hallPhotoSave">선택한 홀 사진 저장</button><button type="button" class="btn danger" id="hallPhotoDelete" onclick="window.deleteHallPhotos()">선택한 홀 사진 삭제</button></div>
+    </form>
+  </div>
+</div>
+
+<div id="hallBlogModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hallBlogTitle"><div class="modal-card"><div class="card-head"><h2 id="hallBlogTitle">협업 블로그 관리</h2><button type="button" class="btn sm" onclick="window.closeHallBlogs()">닫기</button></div><p id="hallBlogName" style="font-weight:700"></p><p style="font-size:13px">해당 세부 홀에만 후기 링크를 노출합니다. 네이버 블로그 게시글 주소를 등록하세요. 기존 운영진 후기는 유지됩니다.</p><label>등록 슬롯 (최대 10개)<select id="hallBlogSlot" onchange="window.changeHallBlog()"></select></label><p id="hallBlogStatus" role="status" aria-live="polite"></p><form id="hallBlogForm" hidden onsubmit="return window.saveHallBlog(event)"><div class="grid-form"><label>블로그 닉네임<input id="hallBlogAuthor" maxlength="80" required></label><label>후기 제목<input id="hallBlogPost" maxlength="150" required></label><label>네이버 블로그 게시글 URL<input id="hallBlogUrl" type="url" maxlength="1000" placeholder="https://blog.naver.com/블로그ID/글번호" required></label><label>경제적 이해관계<select id="hallBlogDisclosure" required><option value="">선택</option><option value="none">대가성 없음</option><option value="sponsored">광고·협찬·제휴 등 대가성 있음</option></select></label></div><p style="font-size:13px">게시글과 홀의 일치 여부 및 공개 링크를 확인해 주세요. 대가성 링크는 협찬·광고로 표시됩니다.</p><div class="toolbar-row"><button class="btn primary" id="hallBlogSave">링크 저장</button><button type="button" class="btn danger" id="hallBlogDelete" onclick="window.deleteHallBlog()">선택 링크 삭제</button></div></form></div></div>
 <!-- 엑셀 불러오기 미리보기 모달 -->
 <div id="excelPreviewModal" class="modal-backdrop" onclick="if(event.target===this) window.closeExcelPreviewModal()">
   <div class="modal-card">
@@ -675,7 +669,7 @@
           <td><input type="checkbox" ${checked} onchange="window.toggleSelectVenue('${escapeHtml(v.id)}', this.checked)" /></td>
           <td>${escapeHtml(v.sido || v.region || "")} ${escapeHtml(v.sigungu || "")}</td>
           <td>
-            <strong>${escapeHtml(v.name)}</strong> · ${escapeHtml(v.hallName || "")}
+            <button type="button" class="wg-select-hall" onclick="window.openEditModal(${idx})">${escapeHtml(v.name)} · ${escapeHtml(v.hallName || "")}</button>
             ${memo ? `<span class="memo-preview">메모: ${escapeHtml(memo)}</span>` : ""}
           </td>
           <td>${escapeHtml(v.tierGrade || "미확인")}</td>
@@ -1071,7 +1065,7 @@
     document.getElementById("ePromoText").value = priv.promoBenefitText || "";
     document.getElementById("eHold").checked=WedigySchema.isHold(v);
     document.getElementById("eMemo").value = priv.adminMemo || v.memo || "";
-    document.getElementById("editVenueModal").classList.add("open");
+    document.getElementById("editVenueModal").classList.add("open");if(window.innerWidth<=1280)document.getElementById("editVenueModal").scrollIntoView({behavior:"smooth",block:"start"});
   };
 
   window.closeEditModal = function() {

@@ -26,12 +26,13 @@ $('run').onclick=async()=>{
   const [vr,sr]=await Promise.all([fetch('champrice-vendors.json',{cache:'no-store'}),fetch('champrice-stats.json',{cache:'no-store'})]);if(!vr.ok||!sr.ok)throw Error('수집 원본 확인 실패');
   const [vendors,stats]=await Promise.all([vr.json(),sr.json()]);if(vendors.length!==133||stats.length!==17)throw Error('원본 건수 불일치');
   const ref=db.ref('weddingServices');
-  const result=await ref.transaction(old=>{
+  let listener;const current=await new Promise((resolve,reject)=>{listener=s=>resolve(s.val());ref.on('value',listener,reject);});let first=true;
+  const result=await ref.transaction(old=>{if(first){first=false;old=old||current;}
    if(!old?.draft||!old?.published||old.draft.chamArchive?.vendors)return;
    const next=sanitized(old.published);
    if(!next.providers.length||!next.products.length)return;
    return {...old,revision:Number(old.revision||0)+1,draft:{...old.draft,chamArchive:{vendors,stats,archivedAt:new Date().toISOString(),publishedBeforePrivacy:old.published}},published:next};
-  },undefined,false);
+  },undefined,false);ref.off('value',listener);
   if(!result.committed)throw Error('이관 미실행: 원본 또는 동시 변경 확인 필요');
   const x=result.snapshot.val(),archive=arr(x.draft.chamArchive.vendors);
   if(archive.length!==133)throw Error('이관 확인 실패');

@@ -22,7 +22,7 @@ const storeNick=n=>{nickname=n;try{sessionStorage.setItem('wedigyCommunityNickna
 $('board-title').textContent=boards[board];
 for(const a of document.querySelectorAll('[data-board]'))if(a.dataset.board===board)a.setAttribute('aria-current','page');
 if(!db||!auth){notice('게시판 연결 설정을 확인하는 중입니다.');return;}
-const ready=new Promise(resolve=>{let first=true;auth.onAuthStateChanged(u=>{user=u;$('moderation-panel').hidden=!admin();if(first){first=false;resolve();}if(connected&&!busy)render();});});
+const ready=new Promise(resolve=>{let first=true;auth.onAuthStateChanged(u=>{user=u;if(first){first=false;resolve();}if(connected&&!busy)render();});});
 async function guest(){
  await ready;
  if(auth.currentUser){
@@ -95,16 +95,5 @@ $('new-post').onclick=()=>{const f=$('post-form');f.hidden=false;f.elements.nick
 $('cancel-post').onclick=()=>{$('post-form').hidden=true;};
 $('post-search').oninput=render;$('refresh-posts').onclick=loadPosts;
 $('post-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('[type=submit]');let s=f.querySelector('[role=status]');if(!s){s=statusNode();f.append(s);}b.disabled=true;try{const n=safeNickname(clean(f.elements.nickname.value,20)),title=clean(f.elements.title.value,80),body=clean(f.elements.body.value,2000),id=db.ref(root+'posts/'+board).push().key;await write('posts/'+board+'/'+id,{nickname:n,title,body});storeNick(n);f.reset();f.hidden=true;await loadPosts();}catch(err){fail(s,err);}finally{b.disabled=false;}};
-async function loadReports(){
- if(!admin())return;const out=$('report-list');out.replaceChildren(el('p','신고 확인 중…','muted'));
- try{const snap=await db.ref(root+'reports').orderByKey().limitToLast(50).once('value');out.replaceChildren();const items=[];snap.forEach(x=>items.push([x.key,x.val()]));if(!items.length)out.append(el('p','접수된 신고가 없습니다.','muted'));
- for(const [id,r] of items.reverse()){if(!validId(id)||!r||!Object.hasOwn(boards,r.board)||!validId(r.post)||(r.comment!=='none'&&!validId(r.comment)))continue;const card=el('article',undefined,'community-report'),isComment=r.comment!=='none',path=root+(isComment?'comments/'+r.board+'/'+r.post+'/'+r.comment:'posts/'+r.board+'/'+r.post);card.append(el('strong',boards[r.board]+' · '+r.reason),el('p',time(r.createdAt)+' · '+(isComment?'댓글':'게시글'),'muted'));const target=el('div'),actions=el('div',undefined,'community-actions');
-  actions.append(button('내용 확인',async()=>{try{const s=await db.ref(path).once('value'),v=s.val();target.replaceChildren(v?el('strong',String(v.title||v.nickname||'')):el('p','대상이 이미 삭제되었습니다.'));if(v){target.append(styleBody(v.body));if(typeof v.uid==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(v.uid)&&!admins.has(v.uid))target.append(button('작성자 차단',async()=>{if(!confirm('이 익명 계정의 추가 작성을 차단할까요?'))return;try{await db.ref(root+'blocked/'+v.uid).set(true);target.append(el('p','차단 완료','muted'));}catch(e){target.append(el('p',errText(e),'muted'));}}));}}catch(e){target.replaceChildren(el('p',errText(e)));}}),
- button('대상 삭제 및 신고 종결',async()=>{if(!confirm('신고된 내용을 삭제하고 신고를 종결할까요?'))return;try{const changes={[path]:null,[root+'reports/'+id]:null};if(!isComment)changes[root+'comments/'+r.board+'/'+r.post]=null;await db.ref().update(changes);await loadReports();if(board===r.board)await loadPosts();}catch(e){target.append(el('p',errText(e)));}}),
- button('삭제 없이 종결',async()=>{if(!confirm('게시물은 유지하고 신고만 종결할까요?'))return;try{await db.ref(root+'reports/'+id).remove();await loadReports();}catch(e){target.append(el('p',errText(e)));}}));
- card.append(actions,target);out.append(card);
- }
- }catch(e){out.replaceChildren(el('p','신고 목록을 불러오지 못했습니다.','muted'));}
-}
-$('load-reports').onclick=loadReports;loadPosts();
+loadPosts();
 })();
