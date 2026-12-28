@@ -1,0 +1,111 @@
+{
+  "community": {
+    "posts": {
+      "$board": {
+        ".read": "($board == 'quotes' || $board == 'tours' || $board == 'questions') && (query.limitToLast != null && query.limitToLast <= 50)",
+        "$post": {
+          ".read": "($board == 'quotes' || $board == 'tours' || $board == 'questions')",
+          ".write": "($board == 'quotes' || $board == 'tours' || $board == 'questions') && ((!data.exists() && newData.exists() && ((auth != null && auth.token.firebase.sign_in_provider == 'anonymous') && !root.child('community/blocked').child(auth.uid).exists()) && $post.matches(/^[A-Za-z0-9_-]{20}$/) && (newData.parent().parent().parent().child('rate').child(auth.uid).child('at').val() == now && newData.parent().parent().parent().child('rate').child(auth.uid).child('target').val() == 'posts/' + $board + '/' + $post && (!root.child('community/rate').child(auth.uid).exists() || root.child('community/rate').child(auth.uid).child('at').val() <= now - 20000))) || (data.exists() && !newData.exists() && ((auth != null && (auth.uid == 'cHIBYR1VZ1VBdzbt62Spw3m5Qqy2' || auth.uid == '8jk4etaBgYVN2mgeeRquV3kksAG2')) || (auth != null && data.child('uid').val() == auth.uid))))",
+          ".validate": "newData.hasChildren(['uid','nickname','title','body','createdAt'])",
+          "uid": {
+            ".validate": "newData.isString() && newData.val() == auth.uid"
+          },
+          "nickname": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20 && !newData.val().matches(/^(관리자|운영자|웨디지|[Ww][Ee][Dd][Ii][Gg][Yy]).*/)"
+          },
+          "body": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 2000"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && newData.val() == now"
+          },
+          "$other": {
+            ".validate": false
+          },
+          "title": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+          }
+        }
+      }
+    },
+    "comments": {
+      "$board": {
+        "$post": {
+          ".read": "($board == 'quotes' || $board == 'tours' || $board == 'questions') && (((query.limitToLast != null && query.limitToLast <= 50) && root.child('community/posts').child($board).child($post).exists()) || (auth != null && (auth.uid == 'cHIBYR1VZ1VBdzbt62Spw3m5Qqy2' || auth.uid == '8jk4etaBgYVN2mgeeRquV3kksAG2')))",
+          ".write": "(auth != null && (auth.uid == 'cHIBYR1VZ1VBdzbt62Spw3m5Qqy2' || auth.uid == '8jk4etaBgYVN2mgeeRquV3kksAG2')) && !newData.exists()",
+          "$comment": {
+            ".read": "($board == 'quotes' || $board == 'tours' || $board == 'questions') && (root.child('community/posts').child($board).child($post).exists() || (auth != null && (auth.uid == 'cHIBYR1VZ1VBdzbt62Spw3m5Qqy2' || auth.uid == '8jk4etaBgYVN2mgeeRquV3kksAG2')))",
+            ".write": "($board == 'quotes' || $board == 'tours' || $board == 'questions') && ((!data.exists() && newData.exists() && ((auth != null && auth.token.firebase.sign_in_provider == 'anonymous') && !root.child('community/blocked').child(auth.uid).exists()) && root.child('community/posts').child($board).child($post).exists() && newData.parent().parent().parent().parent().child('posts').child($board).child($post).exists() && $comment.matches(/^[A-Za-z0-9_-]{20}$/) && (newData.parent().parent().parent().parent().child('rate').child(auth.uid).child('at').val() == now && newData.parent().parent().parent().parent().child('rate').child(auth.uid).child('target').val() == 'comments/' + $board + '/' + $post + '/' + $comment && (!root.child('community/rate').child(auth.uid).exists() || root.child('community/rate').child(auth.uid).child('at').val() <= now - 20000))) || (data.exists() && !newData.exists() && ((auth != null && (auth.uid == 'cHIBYR1VZ1VBdzbt62Spw3m5Qqy2' || auth.uid == '8jk4etaBgYVN2mgeeRquV3kksAG2')) || (auth != null && data.child('uid').val() == auth.uid))))",
+            ".validate": "newData.hasChildren(['uid','nickname','body','createdAt'])",
+            "uid": {
+              ".validate": "newData.isString() && newData.val() == auth.uid"
+            },
+            "nickname": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20 && !newData.val().matches(/^(관리자|운영자|웨디지|[Ww][Ee][Dd][Ii][Gg][Yy]).*/)"
+            },
+            "body": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 800"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber() && newData.val() == now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "reports": {
+      ".read": "(auth != null && (auth.uid == 'cHIBYR1VZ1VBdzbt62Spw3m5Qqy2' || auth.uid == '8jk4etaBgYVN2mgeeRquV3kksAG2'))",
+      "$report": {
+        ".write": "((!data.exists() && newData.exists() && ((auth != null && auth.token.firebase.sign_in_provider == 'anonymous') && !root.child('community/blocked').child(auth.uid).exists()) && $report.matches(/^[A-Za-z0-9_-]{20}$/) && (newData.parent().parent().child('rate').child(auth.uid).child('at').val() == now && newData.parent().parent().child('rate').child(auth.uid).child('target').val() == 'reports/' + $report && (!root.child('community/rate').child(auth.uid).exists() || root.child('community/rate').child(auth.uid).child('at').val() <= now - 20000))) || ((auth != null && (auth.uid == 'cHIBYR1VZ1VBdzbt62Spw3m5Qqy2' || auth.uid == '8jk4etaBgYVN2mgeeRquV3kksAG2')) && !newData.exists()))",
+        ".validate": "newData.hasChildren(['uid','board','post','comment','reason','createdAt']) && root.child('community/posts').child(newData.child('board').val()).child(newData.child('post').val()).exists() && (newData.child('comment').val() == 'none' || root.child('community/comments').child(newData.child('board').val()).child(newData.child('post').val()).child(newData.child('comment').val()).exists())",
+        "uid": {
+          ".validate": "newData.isString() && newData.val() == auth.uid"
+        },
+        "board": {
+          ".validate": "newData.val() == 'quotes' || newData.val() == 'tours' || newData.val() == 'questions'"
+        },
+        "post": {
+          ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{20}$/)"
+        },
+        "comment": {
+          ".validate": "newData.isString() && (newData.val() == 'none' || newData.val().matches(/^[A-Za-z0-9_-]{20}$/))"
+        },
+        "reason": {
+          ".validate": "newData.val() == '광고·도배' || newData.val() == '욕설·비방' || newData.val() == '개인정보·비공개 정보' || newData.val() == '허위·기타'"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber() && newData.val() == now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "rate": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "((auth != null && auth.token.firebase.sign_in_provider == 'anonymous') && !root.child('community/blocked').child(auth.uid).exists()) && auth.uid == $uid && newData.exists() && (!data.exists() || data.child('at').val() <= now - 20000)",
+        ".validate": "newData.hasChildren(['at','target'])",
+        "at": {
+          ".validate": "newData.isNumber() && newData.val() == now"
+        },
+        "target": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "blocked": {
+      "$uid": {
+        ".read": "(auth != null && (auth.uid == 'cHIBYR1VZ1VBdzbt62Spw3m5Qqy2' || auth.uid == '8jk4etaBgYVN2mgeeRquV3kksAG2'))",
+        ".write": "(auth != null && (auth.uid == 'cHIBYR1VZ1VBdzbt62Spw3m5Qqy2' || auth.uid == '8jk4etaBgYVN2mgeeRquV3kksAG2'))",
+        ".validate": "newData.val() == true"
+      }
+    }
+  }
+}

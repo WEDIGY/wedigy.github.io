@@ -1,0 +1,14 @@
+.pdf-export-status{margin-top:12px;padding:12px 14px;border:1px solid #e1d6cb;border-radius:8px;background:#f8f5f0;color:#6e6256;font-size:13px;line-height:1.6}
+.pdf-export-status[hidden],.pdf-export-status [hidden]{display:none!important}
+.pdf-export-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+#wedigy-print-root{display:none}
+@media(max-width:760px),(hover:none) and (pointer:coarse){#print{display:none!important}#pdf-save{flex:1}}
+@media print{
+ @page{size:A4 portrait;margin:0}
+ html,body{margin:0!important;padding:0!important;background:#fff!important}
+ body.wedigy-printing>:not(#wedigy-print-root){display:none!important}
+ body>#wedigy-print-root{display:block!important;margin:0!important;padding:0!important;width:209.8mm!important}
+ #wedigy-print-root .wedigy-print-sheet{display:block!important;width:209.8mm!important;height:296.8mm!important;overflow:hidden;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid;margin:0!important;padding:0!important;background:white}
+ #wedigy-print-root .wedigy-print-sheet:last-child{break-after:auto;page-break-after:auto}
+ #wedigy-print-root .wedigy-print-sheet img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:contain}
+}

@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>WEDIGY | 관리자 페이지</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background: #f6f3ef;
+    color: #1f1c1a;
+    line-height: 1.5;
+  }
+  body.auth-locked #adminApp { display: none !important; }
+
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: #ffffff;
+    border-bottom: 1px solid #e6ddd3;
+    padding: 14px 20px;
+  }
+  .topbar {
+    max-width: 1180px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand-title { font-size: 18px; font-weight: 800; color: #8f4a58; }
+  .status-badge {
+    font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: #eef7f2; color: #1f6f50;
+  }
+  .container { max-width: 1180px; margin: 20px auto; padding: 0 20px 60px; }
+  .card {
+    background: #fff; border: 1px solid #e6ddd3; border-radius: 16px;
+    padding: 20px; margin-bottom: 18px; box-shadow: 0 8px 24px rgba(31, 28, 26, 0.04);
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .card h2 { margin: 0; font-size: 18px; }
+  .count-label { font-size: 13px; font-weight: 700; color: #665e57; }
+  .btn {
+    border: 1px solid #d9cfc4; background: #fff; padding: 8px 14px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover:not(:disabled) { background: #f5f0ea; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.primary { background: #8f4a58; color: #fff; border-color: #8f4a58; }
+  .btn.active-page { background: #8f4a58; color: #fff; border-color: #8f4a58; }
+  .btn.danger { background: #fff2f2; color: #b91c1c; border-color: #f8caca; }
+  .btn.danger-solid { background: #b91c1c; color: #fff; border-color: #b91c1c; }
+  .btn.danger-solid:hover { filter: brightness(0.94); }
+  .btn.sm { padding: 6px 11px; font-size: 12px; }
+
+  .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+  .grid-form input, .grid-form select, .grid-form textarea,
+  .modal-grid input, .modal-grid select, .modal-grid textarea,
+  .search-bar input, .search-bar select {
+    width: 100%; padding: 9px 11px; border: 1px solid #dfd5ca; border-radius: 10px; font-size: 13px; font-family: inherit; background: #fff;
+  }
+  .memo-box { margin-top: 10px; }
+  .memo-box label { display: block; font-size: 12px; font-weight: 700; color: #5b524a; margin-bottom: 5px; }
+  .memo-box textarea { width: 100%; min-height: 68px; padding: 10px 12px; border: 1px solid #dfd5ca; border-radius: 10px; font-size: 13px; font-family: inherit; resize: vertical; }
+
+  .toolbar-row {
+    margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  }
+  .excel-note {
+    margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+    background: #fbf8f5; border: 1px solid #ece4db; font-size: 12px; color: #5c534b;
+  }
+
+  .search-bar {
+    margin-top: 14px; padding: 12px; border-radius: 12px; background: #f8f5f1; border: 1px solid #e6ddd3;
+    display: grid; grid-template-columns: minmax(220px, 1.8fr) minmax(160px, 1fr) auto auto; gap: 10px; align-items: center;
+  }
+  .search-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #4e463f; white-space: nowrap; cursor: pointer; }
+
+  .bulk-bar {
+    margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #faf7f3; border: 1px solid #e6ddd3;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .bulk-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; font-weight: 700; }
+  .bulk-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid #e6ddd3; border-radius: 12px; margin-top: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 820px; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid #ece4db; text-align: left; vertical-align: top; }
+  th { background: #f8f4ef; font-weight: 700; }
+  .memo-preview { display: block; margin-top: 4px; font-size: 11.5px; color: #6d665f; background: #f8f5f1; padding: 4px 8px; border-radius: 6px; }
+
+  .pagination-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; margin-top: 14px;
+  }
+  .page-btns { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+  .ad-item {
+    border: 1px solid #e6ddd3; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
+    display: grid; grid-template-columns: 180px 1fr auto; gap: 10px; align-items: center;
+  }
+  .ad-item input { width: 100%; padding: 8px 10px; border: 1px solid #dfd5ca; border-radius: 8px; font-size: 12.5px; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(24, 20, 18, 0.55); display: none;
+    align-items: center; justify-content: center; z-index: 999; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: 100%; max-width: 760px; max-height: 90vh; overflow-y: auto;
+    background: #fff; border-radius: 18px; padding: 22px; border: 1px solid #e6ddd3;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+  }
+  .modal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+  .field-lbl { display: block; font-size: 12px; font-weight: 700; color: #5c534b; margin-bottom: 4px; }
+  .preview-summary {
+    padding: 12px 14px; border-radius: 12px; background: #faf7f3; border: 1px solid #e6ddd3;
+    font-size: 13px; margin-bottom: 12px;
+  }
+  .warn-list {
+    margin: 8px 0 12px; padding: 10px 14px; border-radius: 12px;
+    background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; font-size: 12.5px;
+  }
+  @media (max-width: 820px) { .search-bar { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .ad-item { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body class="auth-locked">
+<div id="adminApp">
+  <header>
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="brand-title">WEDIGY 관리자 콘솔</span>
+        <span id="dbStatusBadge" class="status-badge">Firebase 연결 확인 중...</span>
+        <span id="adminUserLabel" style="font-size:12px;color:#665e57;"></span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="./index.html" class="btn sm">사용자 화면 보기</a>
+        <button type="button" class="btn sm danger" onclick="window.logoutAdmin()">로그아웃</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <div class="card-head">
+        <h2>웨딩홀 추가 / 세부 설정 / DB 저장</h2>
+        <span id="venueCountLabel" class="count-label">총 0건</span>
+      </div>
+
+      <form id="addVenueForm" onsubmit="return window.handleAddVenue(event)">
+        <div class="grid-form">
+          <input id="vSido" type="text" placeholder="시/도 (예: 전북특별자치도)" required />
+          <input id="vSigungu" type="text" placeholder="시/군/구 (예: 전주시)" required />
+          <input id="vName" type="text" placeholder="웨딩홀명 (예: 더메이 웨딩홀)" required />
+          <input id="vHallName" type="text" placeholder="홀명 (예: 그랜드홀)" required />
+          <select id="vTier">
+            <option value="실속·가성비급">실속·가성비급</option>
+            <option value="표준·균형급" selected>표준·균형급</option>
+            <option value="프리미엄·컨벤션급">프리미엄·컨벤션급</option>
+            <option value="하이엔드·호텔급">하이엔드·호텔급</option>
+          </select>
+          <input id="vMealPrice" type="number" placeholder="식대(원, 예: 55000)" />
+          <input id="vRentalFee" type="number" placeholder="대관료(만원, 예: 300)" />
+          <input id="vMinGuarantee" type="number" placeholder="최소보증인원 (예: 200)" />
+          <select id="vInteriorStyle">
+            <option value="모던/미니멀 세련됨" selected>모던/미니멀 세련됨</option>
+            <option value="밝은 홀(화이트톤·화사함)">밝은 홀(화이트톤·화사함)</option>
+            <option value="어두운 홀(호텔식·조명 집중)">어두운 홀(호텔식·조명 집중)</option>
+            <option value="야외/가든 느낌">야외/가든 느낌</option>
+          </select>
+          <select id="vFoodType">
+            <option value="뷔페" selected>뷔페</option>
+            <option value="코스">코스</option>
+            <option value="세미뷔페">세미뷔페</option>
+          </select>
+          <input id="vParking" type="number" placeholder="주차대수 (예: 400)" />
+          <input id="vPromoText" type="text" placeholder="프로모션/할인 요약 (선택)" />
+        </div>
+
+        <div class="memo-box">
+          <label for="vMemo">추가/수정 메모 (항목 아래에 함께 기록됨)</label>
+          <textarea id="vMemo" placeholder="예: 2027년 상반기 프로모션 확인 필요, 음료 포함 여부 재확인"></textarea>
+        </div>
+
+        <div class="toolbar-row">
+          <button type="submit" class="btn primary">+ 웨딩홀 추가 및 DB 저장</button>
+          <button type="button" class="btn" onclick="window.pushAllToRealtimeDB()">전체 목록 Realtime DB 동기화</button>
+          <button type="button" class="btn" onclick="window.downloadExcelTemplate()">엑셀 기준 양식 다운로드</button>
+          <button type="button" class="btn" onclick="window.exportVenuesToExcel()">엑셀 내보내기 (.xlsx)</button>
+          <label class="btn" style="cursor:pointer;">
+            엑셀 불러오기 (.xlsx/.csv)
+            <input id="excelImportInput" type="file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="window.handleExcelFileSelect(event)" />
+          </label>
+        </div>
+        <div class="excel-note">
+          <strong>엑셀 기준 시트 안내:</strong> <code>venues</code> 시트(첫 행 헤더)를 사용하며, <code>시/도</code>, <code>시/군/구</code>, <code>웨딩홀명</code>, <code>홀명</code>, <code>체급</code>, <code>식대(원)</code>, <code>대관료(만원)</code>, <code>최소보증인원</code>, <code>분위기</code>, <code>식사형태</code>, <code>주차대수</code>, <code>무료주차(시간)</code>, <code>교통점수(1~5)</code>, <code>음식점수(1~5)</code>, <code>프로모션요약</code>, <code>메모</code>, <code>확인일</code>, <code>ID</code> 열을 인식합니다.
+        </div>
+      </form>
+
+      <div class="search-bar">
+        <input id="searchQueryInput" type="text" placeholder="검색: 지역, 웨딩홀명, 홀명, 메모, 프로모션, ID" oninput="window.handleSearchChange()" />
+        <select id="searchSidoSelect" onchange="window.handleSearchChange()">
+          <option value="전체">시/도 전체</option>
+        </select>
+        <label class="search-check">
+          <input id="zeroRentalOnlyCheckbox" type="checkbox" onchange="window.handleSearchChange()" />
+          대관료 0원만 보기
+        </label>
+        <button type="button" class="btn sm" onclick="window.resetSearchFilter()">초기화</button>
+      </div>
+
+      <div class="bulk-bar">
+        <div class="bulk-left">
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="selectAllCheckbox" onchange="window.toggleSelectAll(this.checked)" />
+            전체 선택
+          </label>
+          <span id="selectedCountLabel" style="color:#8f4a58;">선택 0건</span>
+        </div>
+        <div class="bulk-right">
+          <button type="button" class="btn sm danger" onclick="window.deleteSelectedVenues()">선택 삭제</button>
+          <button type="button" class="btn sm danger-solid" onclick="window.deleteAllVenues()">전체 삭제</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:48px;">선택</th>
+              <th>지역</th>
+              <th>웨딩홀 / 홀명 / 메모</th>
+              <th>체급</th>
+              <th>식대 / 대관료 / 보증</th>
+              <th style="width:130px;">관리</th>
+            </tr>
+          </thead>
+          <tbody id="venueTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="pagination-bar">
+        <span id="paginationInfo" class="count-label">0건</span>
+        <div id="paginationButtons" class="page-btns"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>광고 슬롯 설정 (Realtime DB 동기화)</h2>
+      <div id="adSlotsList"></div>
+      <div style="margin-top:12px;">
+        <button type="button" class="btn primary" onclick="window.saveAdSlots()">광고 설정 저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 세부 항목 수정 모달 -->
+<div id="editVenueModal" class="modal-backdrop" onclick="if(event.target===this) window.closeEditModal()">
+  <div class="modal-card">
+    <div class="card-head">
+      <h2>웨딩홀 세부 항목 수정</h2>
+      <button type="button" class="btn sm" onclick="window.closeEditModal()">닫기</button>
+    </div>
+    <form id="editVenueForm" onsubmit="return window.saveVenueEdit(event)">
+      <input type="hidden" id="editIndex" />
+      <div class="modal-grid">
+        <div><label class="field-lbl">시/도</label><input id="eSido" type="text" required /></div>
+        <div><label class="field-lbl">시/군/구</label><input id="eSigungu" type="text" required /></div>
+        <div><label class="field-lbl">웨딩홀명</label><input id="eName" type="text" required /></div>
+        <div><label class="field-lbl">홀명</label><input id="eHallName" type="text" required /></div>
+        <div>
+          <label class="field-lbl">체급</label>
+          <select id="eTier">
+            <option value="실속·가성비급">실속·가성비급</option>
+            <option value="표준·균형급">표준·균형급</option>
+            <option value="프리미엄·컨벤션급">프리미엄·컨벤션급</option>
+            <option value="하이엔드·호텔급">하이엔드·호텔급</option>
+          </select>
+        </div>
+        <div><label class="field-lbl">식대(원)</label><input id="eMealPrice" type="number" /></div>
+        <div><label class="field-lbl">대관료(만원)</label><input id="eRentalFee" type="number" /></div>
+        <div><label class="field-lbl">최소보증인원</label><input id="eMinGuarantee" type="number" /></div>
+        <div>
+          <label class="field-lbl">분위기</label>
+          <select id="eInteriorStyle">
+            <option value="모던/미니멀 세련됨">모던/미니멀 세련됨</option>
+            <option value="밝은 홀(화이트톤·화사함)">밝은 홀(화이트톤·화사함)</option>
+            <option value="어두운 홀(호텔식·조명 집중)">어두운 홀(호텔식·조명 집중)</option>
+            <option value="야외/가든 느낌">야외/가든 느낌</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-lbl">식사 형태</label>
+          <select id="eFoodType">
+            <option value="뷔페">뷔페</option>
+            <option value="코스">코스</option>
+            <option value="세미뷔페">세미뷔페</option>
+          </select>
+        </div>
+        <div><label class="field-lbl">주차대수</label><input id="eParking" type="number" /></div>
+        <div><label class="field-lbl">무료주차(시간)</label><input id="eFreeParking" type="number" /></div>
+        <div><label class="field-lbl">교통점수(1~5)</label><input id="eTransit" type="number" min="1" max="5" /></div>
+        <div><label class="field-lbl">음식점수(1~5)</label><input id="eFoodScore" type="number" min="1" max="5" /></div>
+        <div><label class="field-lbl">프로모션/할인 요약</label><input id="ePromoText" type="text" /></div>
+      </div>
+
+      <div class="memo-box">
+        <label for="eMemo">세부 수정 메모 (항목 아래에 표시됨)</label>
+        <textarea id="eMemo" placeholder="수정 사유나 확인 메모를 남겨주세요."></textarea>
+      </div>
+
+      <div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn" onclick="window.closeEditModal()">취소</button>
+        <button type="submit" class="btn primary">세부 항목 저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 엑셀 불러오기 미리보기 모달 -->
+<div id="excelPreviewModal" class="modal-backdrop" onclick="if(event.target===this) window.closeExcelPreviewModal()">
+  <div class="modal-card">
+    <div class="card-head">
+      <h2>엑셀 불러오기 미리보기</h2>
+      <button type="button" class="btn sm" onclick="window.closeExcelPreviewModal()">닫기</button>
+    </div>
+    <div id="excelPreviewSummary" class="preview-summary"></div>
+    <div id="excelPreviewWarnings" class="warn-list" style="display:none;"></div>
+    <div class="table-wrap" style="max-height:320px;">
+      <table style="min-width:680px;">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>지역</th>
+            <th>웨딩홀 / 홀명</th>
+            <th>체급</th>
+            <th>식대 / 대관료 / 보증</th>
+            <th>메모</th>
+          </tr>
+        </thead>
+        <tbody id="excelPreviewBody"></tbody>
+      </table>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+      <button type="button" class="btn" onclick="window.closeExcelPreviewModal()">취소</button>
+      <button type="button" class="btn" onclick="window.applyImportedVenues('merge')">기존 유지 병합 저장</button>
+      <button type="button" class="btn primary" onclick="window.applyImportedVenues('replace')">전체 덮어쓰기 저장</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="./firebase-config.js"></script>
+
+<script>
+(function() {
+  const ADMIN_EMAILS = ["a52431372@gmail.com", "nky0417@gmail.com", "nky0417@naver.com"];
+  const STORAGE_KEY_HALLS = "wedigy_halls_v1";
+  const STORAGE_KEY_ADS = "wedigy_ads_v1";
+  const PAGE_SIZE = 20;
+
+  const EXCEL_HEADERS = [
+    "시/도", "시/군/구", "웨딩홀명", "홀명", "체급", "식대(원)", "대관료(만원)",
+    "최소보증인원", "분위기", "식사형태", "주차대수", "무료주차(시간)",
+    "교통점수(1~5)", "음식점수(1~5)", "프로모션요약", "메모", "확인일", "ID"
+  ];
+
+  const HEADER_ALIAS_MAP = {
+    "시/도": "sido", "시도": "sido", "sido": "sido", "region": "sido",
+    "시/군/구": "sigungu", "시군구": "sigungu", "sigungu": "sigungu",
+    "웨딩홀명": "name", "홀업체명": "name", "name": "name",
+    "홀명": "hallName", "hallname": "hallName", "floor": "hallName",
+    "체급": "tierGrade", "tiergrade": "tierGrade", "tier": "tierGrade",
+    "식대(원)": "mealPriceAdult", "식대": "mealPriceAdult", "mealpriceadult": "mealPriceAdult", "mealprice": "mealPriceAdult",
+    "대관료(만원)": "baseRentalFee", "대관료": "baseRentalFee", "baserentalfee": "baseRentalFee", "samedayrentalfee": "baseRentalFee", "rentalfee": "baseRentalFee",
+    "최소보증인원": "minGuarantee", "보증인원": "minGuarantee", "minguarantee": "minGuarantee",
+    "분위기": "interiorStyle", "interiorstyle": "interiorStyle",
+    "식사형태": "foodType", "foodtype": "foodType",
+    "주차대수": "parkingSpaces", "주차": "parkingSpaces", "parkingspaces": "parkingSpaces",
+    "무료주차(시간)": "freeParkingHours", "무료주차": "freeParkingHours", "freeparkinghours": "freeParkingHours",
+    "교통점수(1~5)": "transitLevel", "교통점수": "transitLevel", "transitlevel": "transitLevel",
+    "음식점수(1~5)": "foodScore", "음식점수": "foodScore", "foodscore": "foodScore",
+    "프로모션요약": "promoBenefitText", "프로모션": "promoBenefitText", "promobenefittext": "promoBenefitText",
+    "메모": "adminMemo", "adminmemo": "adminMemo", "memo": "adminMemo",
+    "확인일": "lastVerified", "lastverified": "lastVerified",
+    "id": "id"
+  };
+
+  const DEFAULT_SLOTS = [
+    "상단 메인 리더보드 배너",
+    "설문·단계 하단 가로 배너",
+    "추천 결과 1차 인피드 배너",
+    "추천 결과 2차 인피드 배너",
+    "우측 사이드 상단 세로 배너",
+    "우측 사이드 중단 카드 배너",
+    "우측 사이드 3단 카드 배너",
+    "우측 사이드 4단 카드 배너",
+    "우측 사이드 최하단 연장 배너"
+  ];
+
+  let venues = [];
+  let selectedIds = new Set();
+  let currentPage = 1;
+  let searchQuery = "";
+  let searchSido = "전체";
+  let zeroRentalOnly = false;
+  let pendingImport = { items: [], warnings: [] };
+  let adSlots = DEFAULT_SLOTS.map((name, i) => ({
+    id: "slot-" + i,
+    label: name,
+    enabled: false,
+    type: "banner",
+    codeOrImg: "",
+    linkUrl: ""
+  }));
+  let isInitialized = false;
+
+  function isAllowedAdmin(user) {
+    const email = String(user && user.email || "").trim().toLowerCase();
+    return !!(email && ADMIN_EMAILS.map(e => e.toLowerCase()).includes(email));
+  }
+
+  async function blockAndRedirect(user) {
+    if (user && window.wedigyAuth) {
+      try { await window.wedigyAuth.signOut(); } catch (e) {}
+    }
+    window.location.replace("./index.html");
+  }
+
+  function verifyAccess() {
+    if (!window.wedigyAuth) {
+      blockAndRedirect(null);
+      return;
+    }
+    window.wedigyAuth.onAuthStateChanged(async (user) => {
+      if (!isAllowedAdmin(user)) {
+        await blockAndRedirect(user);
+        return;
+      }
+      document.body.classList.remove("auth-locked");
+      const userLbl = document.getElementById("adminUserLabel");
+      if (userLbl) userLbl.textContent = "관리자 계정: " + user.email;
+      if (!isInitialized) {
+        isInitialized = true;
+        await loadAdminData();
+      }
+    });
+  }
+
+  function ensureVenueIds() {
+    venues.forEach((v, i) => {
+      if (!v.id) v.id = "v-item-" + i + "-" + Date.now();
+    });
+  }
+
+  async function loadAdminData() {
+    const badge = document.getElementById("dbStatusBadge");
+    try {
+      const localHalls = localStorage.getItem(STORAGE_KEY_HALLS);
+      if (localHalls) {
+        const parsed = JSON.parse(localHalls);
+        if (Array.isArray(parsed)) venues = parsed.filter(Boolean);
+      }
+    } catch (e) {}
+
+    try {
+      const localAds = localStorage.getItem(STORAGE_KEY_ADS);
+      if (localAds) {
+        const parsedAds = JSON.parse(localAds);
+        if (Array.isArray(parsedAds) && parsedAds.length) adSlots = parsedAds;
+      }
+    } catch (e) {}
+
+    if (window.wedigyDb) {
+      try {
+        const [hSnap, aSnap] = await Promise.all([
+          window.wedigyDb.ref("halls").once("value"),
+          window.wedigyDb.ref("adSlots").once("value")
+        ]);
+        const dbHalls = hSnap.val();
+        if (Array.isArray(dbHalls)) {
+          venues = dbHalls.filter(Boolean);
+          localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(venues));
+        } else if (dbHalls && typeof dbHalls === "object") {
+          venues = Object.values(dbHalls).filter(Boolean);
+          localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(venues));
+        }
+        const dbAds = aSnap.val();
+        if (Array.isArray(dbAds) && dbAds.length) {
+          adSlots = dbAds;
+          localStorage.setItem(STORAGE_KEY_ADS, JSON.stringify(adSlots));
+        }
+        if (badge) badge.textContent = "Realtime DB 연결됨";
+      } catch (err) {
+        if (badge) badge.textContent = "로컬 캐시 모드";
+      }
+    }
+
+    ensureVenueIds();
+    populateSearchSidoOptions();
+    renderVenueTable();
+    renderAdSlots();
+  }
+
+  async function persistVenues() {
+    ensureVenueIds();
+    localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(venues));
+    if (window.wedigyDb) {
+      await window.wedigyDb.ref("halls").set(venues);
+    }
+  }
+
+  function populateSearchSidoOptions() {
+    const sel = document.getElementById("searchSidoSelect");
+    if (!sel) return;
+    const sidos = [...new Set(venues.map(v => String(v.sido || v.region || "").trim()).filter(Boolean))].sort();
+    const prev = searchSido;
+    sel.innerHTML = `<option value="전체">시/도 전체</option>` + sidos.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+    if (prev && (prev === "전체" || sidos.includes(prev))) {
+      sel.value = prev;
+    } else {
+      searchSido = "전체";
+      sel.value = "전체";
+    }
+  }
+
+  function getRentalFeeValue(v) {
+    const priv = v.adminPrivate || {};
+    const raw = priv.samedayRentalFee ?? priv.baseRentalFee ?? v.rentalFee ?? 0;
+    const num = Number(raw);
+    return Number.isFinite(num) ? num : 0;
+  }
+
+  function getFilteredVenuesWithIndex() {
+    const q = searchQuery.trim().toLowerCase();
+    return venues
+      .map((v, idx) => ({ v, idx }))
+      .filter(({ v }) => {
+        const sido = String(v.sido || v.region || "").trim();
+        if (searchSido !== "전체" && sido !== searchSido) return false;
+        if (zeroRentalOnly && getRentalFeeValue(v) > 0) return false;
+        if (!q) return true;
+        const priv = v.adminPrivate || {};
+        const hay = [
+          v.id, sido, v.sigungu, v.name, v.hallName, v.tierGrade,
+          v.memo, priv.adminMemo, priv.promoBenefitText
+        ].map(x => String(x || "").toLowerCase()).join(" ");
+        return hay.includes(q);
+      });
+  }
+
+  window.handleSearchChange = function() {
+    searchQuery = document.getElementById("searchQueryInput")?.value || "";
+    searchSido = document.getElementById("searchSidoSelect")?.value || "전체";
+    zeroRentalOnly = !!document.getElementById("zeroRentalOnlyCheckbox")?.checked;
+    currentPage = 1;
+    renderVenueTable();
+  };
+
+  window.resetSearchFilter = function() {
+    searchQuery = "";
+    searchSido = "전체";
+    zeroRentalOnly = false;
+    const qEl = document.getElementById("searchQueryInput");
+    const sEl = document.getElementById("searchSidoSelect");
+    const zEl = document.getElementById("zeroRentalOnlyCheckbox");
+    if (qEl) qEl.value = "";
+    if (sEl) sEl.value = "전체";
+    if (zEl) zEl.checked = false;
+    currentPage = 1;
+    renderVenueTable();
+  };
+
+  function updateCounts(filteredCount) {
+    const totalLbl = document.getElementById("venueCountLabel");
+    const isFiltered = filteredCount !== venues.length;
+    if (totalLbl) {
+      totalLbl.textContent = isFiltered ? `검색 ${filteredCount}건 / 총 ${venues.length}건` : `총 ${venues.length}건`;
+    }
+    const selLbl = document.getElementById("selectedCountLabel");
+    if (selLbl) selLbl.textContent = `선택 ${selectedIds.size}건`;
+    const allCb = document.getElementById("selectAllCheckbox");
+    if (allCb) {
+      allCb.checked = venues.length > 0 && venues.every(v => selectedIds.has(v.id));
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderVenueTable() {
+    const filtered = getFilteredVenuesWithIndex();
+    updateCounts(filtered.length);
+
+    const tbody = document.getElementById("venueTableBody");
+    const infoEl = document.getElementById("paginationInfo");
+    const btnsEl = document.getElementById("paginationButtons");
+    if (!tbody) return;
+
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#777;">조건에 맞는 웨딩홀이 없습니다. 검색/필터를 초기화하거나 새 항목을 추가해 주세요.</td></tr>`;
+      if (infoEl) infoEl.textContent = "0건";
+      if (btnsEl) btnsEl.innerHTML = "";
+      return;
+    }
+
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    const startIdx = (currentPage - 1) * PAGE_SIZE;
+    const endIdx = Math.min(filtered.length, startIdx + PAGE_SIZE);
+    const pageItems = filtered.slice(startIdx, endIdx);
+
+    tbody.innerHTML = pageItems.map(({ v, idx }) => {
+      const priv = v.adminPrivate || {};
+      const meal = priv.mealPriceAdult ? Number(priv.mealPriceAdult).toLocaleString() + "원" : "-";
+      const rental = getRentalFeeValue(v) + "만원";
+      const minG = v.minGuarantee ? v.minGuarantee + "명" : "-";
+      const memo = priv.adminMemo || v.memo || "";
+      const checked = selectedIds.has(v.id) ? "checked" : "";
+
+      return `
+        <tr>
+          <td><input type="checkbox" ${checked} onchange="window.toggleSelectVenue('${escapeHtml(v.id)}', this.checked)" /></td>
+          <td>${escapeHtml(v.sido || v.region || "")} ${escapeHtml(v.sigungu || "")}</td>
+          <td>
+            <strong>${escapeHtml(v.name)}</strong> · ${escapeHtml(v.hallName || "")}
+            ${memo ? `<span class="memo-preview">메모: ${escapeHtml(memo)}</span>` : ""}
+          </td>
+          <td>${escapeHtml(v.tierGrade || "표준")}</td>
+          <td>식대 ${meal} / 대관 ${rental} / 보증 ${minG}</td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn sm" onclick="window.openEditModal(${idx})">수정</button>
+            <button type="button" class="btn sm danger" onclick="window.deleteVenue(${idx})">삭제</button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    if (infoEl) infoEl.textContent = `${startIdx + 1} - ${endIdx} / 검색 ${filtered.length}건 (전체 ${venues.length}건 · ${currentPage}/${totalPages}페이지)`;
+
+    if (btnsEl) {
+      let html = `<button type="button" class="btn sm" ${currentPage <= 1 ? "disabled" : ""} onclick="window.goVenuePage(${currentPage - 1})">이전</button>`;
+      const windowRadius = 2;
+      const from = Math.max(1, currentPage - windowRadius);
+      const to = Math.min(totalPages, currentPage + windowRadius);
+
+      if (from > 1) html += `<button type="button" class="btn sm" onclick="window.goVenuePage(1)">1</button>${from > 2 ? `<span style="padding:0 4px;">…</span>` : ""}`;
+      for (let p = from; p <= to; p++) {
+        html += `<button type="button" class="btn sm ${p === currentPage ? "active-page" : ""}" onclick="window.goVenuePage(${p})">${p}</button>`;
+      }
+      if (to < totalPages) html += `${to < totalPages - 1 ? `<span style="padding:0 4px;">…</span>` : ""}<button type="button" class="btn sm" onclick="window.goVenuePage(${totalPages})">${totalPages}</button>`;
+      html += `<button type="button" class="btn sm" ${currentPage >= totalPages ? "disabled" : ""} onclick="window.goVenuePage(${currentPage + 1})">다음</button>`;
+      btnsEl.innerHTML = html;
+    }
+  }
+
+  window.goVenuePage = function(page) {
+    const filteredCount = getFilteredVenuesWithIndex().length;
+    const totalPages = Math.max(1, Math.ceil(filteredCount / PAGE_SIZE));
+    currentPage = Math.max(1, Math.min(totalPages, Number(page) || 1));
+    renderVenueTable();
+    document.querySelector(".table-wrap")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+
+  function venueToExcelRow(v) {
+    const priv = v.adminPrivate || {};
+    return {
+      "시/도": v.sido || v.region || "",
+      "시/군/구": v.sigungu || "",
+      "웨딩홀명": v.name || "",
+      "홀명": v.hallName || "",
+      "체급": v.tierGrade || "표준·균형급",
+      "식대(원)": Number(priv.mealPriceAdult ?? 0),
+      "대관료(만원)": Number(priv.baseRentalFee ?? priv.samedayRentalFee ?? 0),
+      "최소보증인원": Number(v.minGuarantee ?? 0),
+      "분위기": v.interiorStyle || "모던/미니멀 세련됨",
+      "식사형태": v.foodType || "뷔페",
+      "주차대수": Number(v.parkingSpaces ?? 400),
+      "무료주차(시간)": Number(v.freeParkingHours ?? 3),
+      "교통점수(1~5)": Number(v.transitLevel ?? 3),
+      "음식점수(1~5)": Number(v.foodScore ?? 3),
+      "프로모션요약": priv.promoBenefitText || "",
+      "메모": priv.adminMemo || v.memo || "",
+      "확인일": v.lastVerified || new Date().toISOString().slice(0, 10),
+      "ID": v.id || ""
+    };
+  }
+
+  window.downloadExcelTemplate = function() {
+    if (!window.XLSX) {
+      alert("엑셀 라이브러리(SheetJS)를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.");
+      return;
+    }
+    const sampleRow = [{
+      "시/도": "전북특별자치도", "시/군/구": "전주시", "웨딩홀명": "더메이 웨딩홀", "홀명": "그랜드홀",
+      "체급": "표준·균형급", "식대(원)": 55000, "대관료(만원)": 300, "최소보증인원": 200,
+      "분위기": "모던/미니멀 세련됨", "식사형태": "뷔페", "주차대수": 400, "무료주차(시간)": 3,
+      "교통점수(1~5)": 3, "음식점수(1~5)": 3, "프로모션요약": "상반기 대관 할인",
+      "메모": "예시 행 — 실제 데이터 입력 시 삭제하거나 수정하세요",
+      "확인일": new Date().toISOString().slice(0, 10), "ID": ""
+    }];
+    const guideRows = [
+      { "항목": "체급 허용값", "설명": "실속·가성비급 / 표준·균형급 / 프리미엄·컨벤션급 / 하이엔드·호텔급" },
+      { "항목": "분위기 허용값", "설명": "모던/미니멀 세련됨 / 밝은 홀(화이트톤·화사함) / 어두운 홀(호텔식·조명 집중) / 야외/가든 느낌" },
+      { "항목": "식사형태 허용값", "설명": "뷔페 / 코스 / 세미뷔페" },
+      { "항목": "병합 기준", "설명": "ID가 일치하거나 (시/도+시/군/구+웨딩홀명+홀명)이 같으면 기존 항목을 업데이트합니다." }
+    ];
+
+    const wb = XLSX.utils.book_new();
+    const wsVenues = XLSX.utils.json_to_sheet(sampleRow, { header: EXCEL_HEADERS });
+    const wsGuide = XLSX.utils.json_to_sheet(guideRows);
+    XLSX.utils.book_append_sheet(wb, wsVenues, "venues");
+    XLSX.utils.book_append_sheet(wb, wsGuide, "guide");
+    XLSX.writeFile(wb, "wedigy_venues_template.xlsx");
+  };
+
+  window.exportVenuesToExcel = function() {
+    if (!window.XLSX) {
+      alert("엑셀 라이브러리(SheetJS)를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.");
+      return;
+    }
+    const targetList = getFilteredVenuesWithIndex().map(x => x.v);
+    if (!targetList.length) {
+      alert("내보낼 웨딩홀 데이터가 없습니다.");
+      return;
+    }
+    const rows = targetList.map(venueToExcelRow);
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.json_to_sheet(rows, { header: EXCEL_HEADERS });
+    XLSX.utils.book_append_sheet(wb, ws, "venues");
+    const today = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(wb, `wedigy_venues_${today}.xlsx`);
+  };
+
+  function toNumberOr(val, fallback) {
+    if (val === "" || val === null || val === undefined) return fallback;
+    const cleaned = String(val).replace(/,/g, "").trim();
+    const num = Number(cleaned);
+    return Number.isFinite(num) ? num : fallback;
+  }
+
+  function normalizeImportedRow(rawRow, rowNum, warnings) {
+    const mapped = {};
+    Object.entries(rawRow || {}).forEach(([k, v]) => {
+      const normKey = String(k || "").trim().toLowerCase();
+      const targetKey = HEADER_ALIAS_MAP[k] || HEADER_ALIAS_MAP[normKey];
+      if (targetKey) mapped[targetKey] = v;
+    });
+
+    const sido = String(mapped.sido || "").trim();
+    const sigungu = String(mapped.sigungu || "").trim();
+    const name = String(mapped.name || "").trim();
+    const hallName = String(mapped.hallName || "").trim();
+
+    if (!name || !hallName) {
+      warnings.push(`${rowNum}행: 웨딩홀명 또는 홀명이 비어 있어 제외됨`);
+      return null;
+    }
+    if (!sido) {
+      warnings.push(`${rowNum}행 (${name}): 시/도가 비어 있어 '전북특별자치도'로 보정됨`);
+    }
+
+    const finalSido = sido || "전북특별자치도";
+    const rentalFee = Math.max(0, toNumberOr(mapped.baseRentalFee, 0));
+    const mealPrice = Math.max(0, toNumberOr(mapped.mealPriceAdult, 50000));
+    const minGuarantee = Math.max(0, toNumberOr(mapped.minGuarantee, 0));
+    const parkingSpaces = Math.max(0, toNumberOr(mapped.parkingSpaces, 400));
+    const freeParkingHours = Math.max(0, toNumberOr(mapped.freeParkingHours, 3));
+    const transitLevel = Math.min(5, Math.max(1, toNumberOr(mapped.transitLevel, 3)));
+    const foodScore = Math.min(5, Math.max(1, toNumberOr(mapped.foodScore, 3)));
+    const promoText = String(mapped.promoBenefitText || "").trim();
+    const memo = String(mapped.adminMemo || "").trim();
+    const verified = String(mapped.lastVerified || "").trim() || new Date().toISOString().slice(0, 10);
+    const id = String(mapped.id || "").trim() || `v-xl-${Date.now()}-${rowNum}`;
+
+    return {
+      id,
+      region: finalSido,
+      sido: finalSido,
+      sigungu,
+      name,
+      hallName,
+      tierGrade: String(mapped.tierGrade || "").trim() || "표준·균형급",
+      address: `${finalSido} ${sigungu}`.trim(),
+      floor: hallName,
+      minGuarantee,
+      interiorStyle: String(mapped.interiorStyle || "").trim() || "모던/미니멀 세련됨",
+      ceilingLevel: 3,
+      virginRoadLevel: 3,
+      freshFlower: false,
+      foodType: String(mapped.foodType || "").trim() || "뷔페",
+      foodScore,
+      parkingSpaces,
+      freeParkingHours,
+      transitLevel,
+      lastVerified: verified,
+      memo,
+      adminPrivate: {
+        baseRentalFee: rentalFee,
+        samedayRentalFee: rentalFee,
+        mealPriceAdult: mealPrice,
+        promoBenefitText: promoText,
+        promoActive: !!promoText,
+        adminMemo: memo
+      }
+    };
+  }
+
+  window.handleExcelFileSelect = async function(e) {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!window.XLSX) {
+      alert("엑셀 라이브러리(SheetJS)를 불러오지 못했습니다.");
+      return;
+    }
+
+    try {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: "array" });
+      const sheetName = wb.SheetNames.includes("venues") ? "venues" : wb.SheetNames[0];
+      const ws = wb.Sheets[sheetName];
+      const rawRows = XLSX.utils.sheet_to_json(ws, { defval: "" });
+
+      if (!rawRows.length) {
+        alert("선택한 시트에 데이터가 없습니다.");
+        return;
+      }
+
+      const warnings = [];
+      const items = rawRows
+        .map((r, i) => normalizeImportedRow(r, i + 2, warnings))
+        .filter(Boolean);
+
+      if (!items.length) {
+        alert("유효한 웨딩홀 행이 없습니다. 시트 헤더와 필수값(웨딩홀명, 홀명)을 확인해 주세요.");
+        return;
+      }
+
+      pendingImport = { items, warnings };
+      openExcelPreviewModal(file.name, sheetName, items, warnings);
+    } catch (err) {
+      console.error(err);
+      alert("엑셀 파일을 읽는 중 오류가 발생했습니다.");
+    }
+  };
+
+  function openExcelPreviewModal(fileName, sheetName, items, warnings) {
+    const summaryEl = document.getElementById("excelPreviewSummary");
+    const warnEl = document.getElementById("excelPreviewWarnings");
+    const bodyEl = document.getElementById("excelPreviewBody");
+
+    summaryEl.innerHTML = `
+      <strong>파일:</strong> ${escapeHtml(fileName)} (시트: <code>${escapeHtml(sheetName)}</code>) ·
+      <strong>인식된 행:</strong> ${items.length}건 ·
+      <strong>현재 DB:</strong> ${venues.length}건
+    `;
+
+    if (warnings.length) {
+      warnEl.style.display = "block";
+      warnEl.innerHTML = `<strong>주의/보정 안내 (${warnings.length}건):</strong><br>` + warnings.slice(0, 15).map(escapeHtml).join("<br>");
+    } else {
+      warnEl.style.display = "none";
+      warnEl.innerHTML = "";
+    }
+
+    bodyEl.innerHTML = items.slice(0, 50).map((v, idx) => {
+      const priv = v.adminPrivate || {};
+      return `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${escapeHtml(v.sido)} ${escapeHtml(v.sigungu)}</td>
+          <td><strong>${escapeHtml(v.name)}</strong> · ${escapeHtml(v.hallName)}</td>
+          <td>${escapeHtml(v.tierGrade)}</td>
+          <td>식대 ${Number(priv.mealPriceAdult || 0).toLocaleString()}원 / 대관 ${priv.baseRentalFee || 0}만원 / 보증 ${v.minGuarantee || 0}명</td>
+          <td>${escapeHtml(priv.adminMemo || "")}</td>
+        </tr>
+      `;
+    }).join("");
+
+    document.getElementById("excelPreviewModal").classList.add("open");
+  }
+
+  window.closeExcelPreviewModal = function() {
+    document.getElementById("excelPreviewModal").classList.remove("open");
+  };
+
+  function makeVenueKey(v) {
+    return [
+      String(v.sido || v.region || "").trim().toLowerCase(),
+      String(v.sigungu || "").trim().toLowerCase(),
+      String(v.name || "").trim().toLowerCase(),
+      String(v.hallName || "").trim().toLowerCase()
+    ].join("|");
+  }
+
+  window.applyImportedVenues = async function(mode) {
+    const incoming = pendingImport.items || [];
+    if (!incoming.length) return;
+
+    if (mode === "replace") {
+      if (!confirm(`기존 ${venues.length}건을 지우고 엑셀 ${incoming.length}건으로 덮어쓸까요?`)) return;
+      venues = incoming.slice();
+    } else {
+      const next = venues.slice();
+      const byId = new Map(next.map((v, i) => [String(v.id || ""), i]));
+      const byKey = new Map(next.map((v, i) => [makeVenueKey(v), i]));
+
+      incoming.forEach(item => {
+        const idIdx = item.id && byId.has(item.id) ? byId.get(item.id) : -1;
+        const key = makeVenueKey(item);
+        const keyIdx = byKey.has(key) ? byKey.get(key) : -1;
+        const targetIdx = idIdx >= 0 ? idIdx : keyIdx;
+
+        if (targetIdx >= 0) {
+          const existing = next[targetIdx];
+          next[targetIdx] = {
+            ...existing,
+            ...item,
+            id: existing.id || item.id,
+            adminPrivate: {
+              ...(existing.adminPrivate || {}),
+              ...(item.adminPrivate || {})
+            }
+          };
+        } else {
+          next.push(item);
+        }
+      });
+      venues = next;
+    }
+
+    try {
+      selectedIds.clear();
+      currentPage = 1;
+      await persistVenues();
+      window.closeExcelPreviewModal();
+      populateSearchSidoOptions();
+      renderVenueTable();
+      alert(`엑셀 ${incoming.length}건이 ${mode === "replace" ? "덮어쓰기" : "병합"} 저장되었습니다.`);
+    } catch (err) {
+      console.error(err);
+      alert("DB 저장 중 오류가 발생했습니다.");
+    }
+  };
+
+  window.toggleSelectVenue = function(id, checked) {
+    if (checked) selectedIds.add(id);
+    else selectedIds.delete(id);
+    updateCounts(getFilteredVenuesWithIndex().length);
+  };
+
+  window.toggleSelectAll = function(checked) {
+    selectedIds.clear();
+    if (checked) {
+      venues.forEach(v => selectedIds.add(v.id));
+    }
+    renderVenueTable();
+  };
+
+  window.openEditModal = function(index) {
+    const v = venues[index];
+    if (!v) return;
+    const priv = v.adminPrivate || {};
+    document.getElementById("editIndex").value = index;
+    document.getElementById("eSido").value = v.sido || v.region || "";
+    document.getElementById("eSigungu").value = v.sigungu || "";
+    document.getElementById("eName").value = v.name || "";
+    document.getElementById("eHallName").value = v.hallName || "";
+    document.getElementById("eTier").value = v.tierGrade || "표준·균형급";
+    document.getElementById("eMealPrice").value = priv.mealPriceAdult ?? "";
+    document.getElementById("eRentalFee").value = priv.baseRentalFee ?? "";
+    document.getElementById("eMinGuarantee").value = v.minGuarantee ?? "";
+    document.getElementById("eInteriorStyle").value = v.interiorStyle || "모던/미니멀 세련됨";
+    document.getElementById("eFoodType").value = v.foodType || "뷔페";
+    document.getElementById("eParking").value = v.parkingSpaces ?? 400;
+    document.getElementById("eFreeParking").value = v.freeParkingHours ?? 3;
+    document.getElementById("eTransit").value = v.transitLevel ?? 3;
+    document.getElementById("eFoodScore").value = v.foodScore ?? 3;
+    document.getElementById("ePromoText").value = priv.promoBenefitText || "";
+    document.getElementById("eMemo").value = priv.adminMemo || v.memo || "";
+    document.getElementById("editVenueModal").classList.add("open");
+  };
+
+  window.closeEditModal = function() {
+    document.getElementById("editVenueModal").classList.remove("open");
+  };
+
+  window.saveVenueEdit = async function(e) {
+    e.preventDefault();
+    const index = Number(document.getElementById("editIndex").value);
+    const v = venues[index];
+    if (!v) return false;
+
+    const sido = document.getElementById("eSido").value.trim();
+    const sigungu = document.getElementById("eSigungu").value.trim();
+    const hallName = document.getElementById("eHallName").value.trim();
+    const rentalFee = Number(document.getElementById("eRentalFee").value) || 0;
+    const mealPrice = Number(document.getElementById("eMealPrice").value) || 0;
+    const memo = document.getElementById("eMemo").value.trim();
+    const promoText = document.getElementById("ePromoText").value.trim();
+
+    v.region = sido;
+    v.sido = sido;
+    v.sigungu = sigungu;
+    v.address = `${sido} ${sigungu}`;
+    v.name = document.getElementById("eName").value.trim();
+    v.hallName = hallName;
+    v.floor = hallName;
+    v.tierGrade = document.getElementById("eTier").value;
+    v.minGuarantee = Number(document.getElementById("eMinGuarantee").value) || 0;
+    v.interiorStyle = document.getElementById("eInteriorStyle").value;
+    v.foodType = document.getElementById("eFoodType").value;
+    v.parkingSpaces = Number(document.getElementById("eParking").value) || 0;
+    v.freeParkingHours = Number(document.getElementById("eFreeParking").value) || 0;
+    v.transitLevel = Number(document.getElementById("eTransit").value) || 3;
+    v.foodScore = Number(document.getElementById("eFoodScore").value) || 3;
+    v.lastVerified = new Date().toISOString().slice(0, 10);
+    v.memo = memo;
+    v.adminPrivate = {
+      ...(v.adminPrivate || {}),
+      baseRentalFee: rentalFee,
+      samedayRentalFee: rentalFee,
+      mealPriceAdult: mealPrice,
+      promoBenefitText: promoText,
+      promoActive: !!promoText,
+      adminMemo: memo
+    };
+
+    try {
+      await persistVenues();
+      window.closeEditModal();
+      populateSearchSidoOptions();
+      renderVenueTable();
+      alert("세부 항목과 메모가 저장되었습니다.");
+    } catch (err) {
+      console.error(err);
+      alert("저장 중 오류가 발생했습니다.");
+    }
+    return false;
+  };
+
+  function renderAdSlots() {
+    const wrap = document.getElementById("adSlotsList");
+    if (!wrap) return;
+    wrap.innerHTML = adSlots.map((s, i) => `
+      <div class="ad-item">
+        <div>
+          <label style="font-size:12px;font-weight:700;display:block;">
+            <input type="checkbox" id="adEn_${i}" ${s.enabled ? "checked" : ""} /> 사용 (${escapeHtml(s.label)})
+          </label>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input type="text" id="adImg_${i}" placeholder="배너 이미지 URL (./banner.png 등)" value="${escapeHtml(s.codeOrImg || "")}" />
+          <input type="text" id="adLink_${i}" placeholder="클릭 이동 링크 URL (선택)" value="${escapeHtml(s.linkUrl || "")}" />
+        </div>
+        <div style="font-size:11.5px;color:#666;">슬롯 #${i + 1}</div>
+      </div>
+    `).join("");
+  }
+
+  window.handleAddVenue = async function(e) {
+    e.preventDefault();
+    const sido = document.getElementById("vSido").value.trim();
+    const sigungu = document.getElementById("vSigungu").value.trim();
+    const name = document.getElementById("vName").value.trim();
+    const hallName = document.getElementById("vHallName").value.trim();
+    const tierGrade = document.getElementById("vTier").value;
+    const mealPriceAdult = Number(document.getElementById("vMealPrice").value) || 50000;
+    const baseRentalFee = Number(document.getElementById("vRentalFee").value) || 0;
+    const minGuarantee = Number(document.getElementById("vMinGuarantee").value) || 0;
+    const interiorStyle = document.getElementById("vInteriorStyle").value;
+    const foodType = document.getElementById("vFoodType").value;
+    const parkingSpaces = Number(document.getElementById("vParking").value) || 400;
+    const promoText = document.getElementById("vPromoText").value.trim();
+    const memo = document.getElementById("vMemo").value.trim();
+
+    const newItem = {
+      id: "v-custom-" + Date.now(),
+      region: sido,
+      sido,
+      sigungu,
+      name,
+      hallName,
+      tierGrade,
+      address: `${sido} ${sigungu}`,
+      floor: hallName,
+      minGuarantee,
+      interiorStyle,
+      ceilingLevel: 3,
+      virginRoadLevel: 3,
+      freshFlower: false,
+      foodType,
+      foodScore: 3,
+      parkingSpaces,
+      freeParkingHours: 3,
+      transitLevel: 3,
+      lastVerified: new Date().toISOString().slice(0, 10),
+      memo,
+      adminPrivate: {
+        baseRentalFee,
+        samedayRentalFee: baseRentalFee,
+        mealPriceAdult,
+        promoBenefitText: promoText,
+        promoActive: !!promoText,
+        adminMemo: memo
+      }
+    };
+
+    try {
+      venues.unshift(newItem);
+      currentPage = 1;
+      await persistVenues();
+      document.getElementById("addVenueForm").reset();
+      populateSearchSidoOptions();
+      renderVenueTable();
+      alert("웨딩홀과 메모가 추가되고 DB에 저장되었습니다.");
+    } catch (err) {
+      console.error(err);
+      alert("저장 중 오류가 발생했습니다.");
+    }
+    return false;
+  };
+
+  window.deleteVenue = async function(index) {
+    if (!confirm("해당 웨딩홀을 삭제할까요?")) return;
+    try {
+      const removed = venues[index];
+      if (removed) selectedIds.delete(removed.id);
+      venues.splice(index, 1);
+      await persistVenues();
+      populateSearchSidoOptions();
+      renderVenueTable();
+    } catch (err) {
+      console.error(err);
+      alert("삭제 중 오류가 발생했습니다.");
+    }
+  };
+
+  window.deleteSelectedVenues = async function() {
+    if (!selectedIds.size) {
+      alert("삭제할 항목을 먼저 선택해 주세요.");
+      return;
+    }
+    if (!confirm(`선택한 ${selectedIds.size}건을 삭제하시겠습니까?`)) return;
+    try {
+      venues = venues.filter(v => !selectedIds.has(v.id));
+      selectedIds.clear();
+      await persistVenues();
+      populateSearchSidoOptions();
+      renderVenueTable();
+      alert("선택한 웨딩홀이 삭제되었습니다.");
+    } catch (err) {
+      console.error(err);
+      alert("선택 삭제 중 오류가 발생했습니다.");
+    }
+  };
+
+  window.deleteAllVenues = async function() {
+    if (!venues.length) {
+      alert("삭제할 웨딩홀 데이터가 없습니다.");
+      return;
+    }
+    if (!confirm(`등록된 웨딩홀 ${venues.length}건을 모두 삭제하시겠습니까?`)) return;
+    if (!confirm("정말 전체 삭제할까요? Realtime DB의 halls 데이터도 비워집니다.")) return;
+
+    try {
+      venues = [];
+      selectedIds.clear();
+      currentPage = 1;
+      await persistVenues();
+      populateSearchSidoOptions();
+      renderVenueTable();
+      alert("전체 웨딩홀 데이터가 삭제되었습니다.");
+    } catch (err) {
+      console.error(err);
+      alert("전체 삭제 중 오류가 발생했습니다.");
+    }
+  };
+
+  window.pushAllToRealtimeDB = async function() {
+    if (!venues.length && Array.isArray(window.WEDIGY_INITIAL_VENUES)) {
+      venues = window.WEDIGY_INITIAL_VENUES.slice();
+      ensureVenueIds();
+      localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(venues));
+      populateSearchSidoOptions();
+      renderVenueTable();
+    }
+    if (!window.wedigyDb) {
+      alert("Realtime DB 연결 객체가 없습니다.");
+      return;
+    }
+    try {
+      await persistVenues();
+      alert("현재 웨딩홀 목록이 Realtime DB에 동기화되었습니다.");
+    } catch (err) {
+      console.error(err);
+      alert("동기화 중 오류가 발생했습니다.");
+    }
+  };
+
+  window.saveAdSlots = async function() {
+    adSlots = adSlots.map((s, i) => ({
+      ...s,
+      enabled: !!document.getElementById(`adEn_${i}`).checked,
+      codeOrImg: document.getElementById(`adImg_${i}`).value.trim(),
+      linkUrl: document.getElementById(`adLink_${i}`).value.trim()
+    }));
+    localStorage.setItem(STORAGE_KEY_ADS, JSON.stringify(adSlots));
+    if (window.wedigyDb) {
+      try {
+        await window.wedigyDb.ref("adSlots").set(adSlots);
+      } catch (err) {
+        console.error(err);
+        alert("광고 설정 DB 저장 중 오류가 발생했습니다.");
+        return;
+      }
+    }
+    alert("광고 슬롯 설정이 저장되었습니다.");
+  };
+
+  window.logoutAdmin = async function() {
+    if (window.wedigyAuth) {
+      try { await window.wedigyAuth.signOut(); } catch (e) {}
+    }
+    window.location.replace("./index.html");
+  };
+
+  verifyAccess();
+})();
+</script>
+</body>
+</html>

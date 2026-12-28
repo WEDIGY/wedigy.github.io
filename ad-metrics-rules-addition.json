@@ -1,0 +1,31 @@
+{
+  "adMetricRegistry": {
+    ".read": "auth != null && (auth.uid === 'cHIBYR1VZ1VBdzbt62Spw3m5Qqy2' || auth.uid === '8jk4etaBgYVN2mgeeRquV3kksAG2')",
+    ".write": "auth != null && (auth.uid === 'cHIBYR1VZ1VBdzbt62Spw3m5Qqy2' || auth.uid === '8jk4etaBgYVN2mgeeRquV3kksAG2')",
+    "$campaign": {
+      ".validate": "$campaign.matches(/^m[0-9a-f]{16}$/) && newData.val() === true"
+    }
+  },
+  "adMetrics": {
+    ".read": "auth != null && (auth.uid === 'cHIBYR1VZ1VBdzbt62Spw3m5Qqy2' || auth.uid === '8jk4etaBgYVN2mgeeRquV3kksAG2')",
+    ".write": "auth != null && (auth.uid === 'cHIBYR1VZ1VBdzbt62Spw3m5Qqy2' || auth.uid === '8jk4etaBgYVN2mgeeRquV3kksAG2')",
+    "$campaign": {
+      "$uid": {
+        "$kind": {
+          ".read": "auth != null && auth.uid === $uid && ($kind === 'view' || $kind === 'click')",
+          ".write": "auth != null && auth.uid === $uid && ($kind === 'view' || $kind === 'click') && $campaign.matches(/^m[0-9a-f]{16}$/) && root.child('adMetricRegistry').child($campaign).val() === true && newData.exists() && newData.hasChildren(['count','last']) && newData.child('count').isNumber() && newData.child('last').isNumber() && newData.child('last').val() === now && ((!data.exists() && newData.child('count').val() === 1) || (data.exists() && newData.child('count').val() === data.child('count').val() + 1 && now - data.child('last').val() >= 86400000))",
+          ".validate": "newData.hasChildren(['count','last'])",
+          "count": {
+            ".validate": "newData.isNumber() && newData.val() >= 1"
+          },
+          "last": {
+            ".validate": "newData.isNumber() && newData.val() <= now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    }
+  }
+}

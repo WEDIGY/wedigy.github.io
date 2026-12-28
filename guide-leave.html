@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>웨딩 D-DAY 연차 계산기 | WEDIGY 웨디지</title><meta name="description" content="신랑·신부의 주 5일제·2교대·3교대 근무 일정과 예식 예정일을 기준으로 결혼 준비, 신혼여행에 필요한 연차와 예상 잔여 연차를 계산하세요."><meta name="robots" content="index,follow"><link rel="canonical" href="https://wedigy.github.io/guide-leave.html"><link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="leave-planner-v3.css?v=20261227a"><script src="leave-export.js?v=20261227pdf1" defer></script><script src="leave-planner-v3.js?v=20261227pdf1" defer></script><style>@media print{#page-top-ad-root{display:none!important}}</style><link rel="stylesheet" id="wedigy-ad-preview-css" href="wedigy-ad-preview.css?v=20261224c"><link rel="stylesheet" href="/wedigy-nav.css?v=20261226signature"><link rel="stylesheet" href="leave-export.css?v=20261227pdf1"></head>
+<body class="wedigy-leave-v3" data-region=""><header class="site-header wg-global-header"><div class="wrap header-inner wg-header-inner"><a class="brand wg-brand" href="/" aria-label="웨디지 홈"><img src="/logo.png" alt=""><div class="brand-copy wg-brand-copy"><strong class="brand-wordmark wg-brand-wordmark">WEDIGY</strong><span class="brand-tagline wg-brand-tagline">데이터로 비교하고, 취향으로 선택하다</span></div></a><nav class="wg-primary-nav" aria-label="주 메뉴"><a class="nav-home" href="/">홈</a><a href="/survey.html">웨딩홀 설문</a><a href="/venues.html">전국 웨딩홀</a><a href="/sdm/">스드메·스냅</a><a href="/guide-leave.html" aria-current="page">연차 계산기</a><a href="/quote-builder.html">가견적 계산기</a><a href="/community.html">커뮤니티</a><a href="/submit.html">정보 제보</a></nav></div></header><div id="page-top-ad-root" class="wrap"></div>
+
+<main class="wrap" id="planner">
+<div class="breadcrumb"><a href="/">홈</a> <span>/</span> 연차 계산기</div>
+<section class="planner-hero"><div class="hero-copy"><div class="hero-kicker">웨딩 D-DAY 연차 계산기</div><h1>우리 둘의 결혼 준비,<br>연차까지 계획해요.</h1><p>근무 형태에 맞춰 함께 쉴 수 있는 날을 찾고, 결혼 준비에 필요한 연차를 미리 계산해 보세요.</p><div class="hero-date"><span class="dday" id="dday">D-300</span><span id="ceremony-text">2027. 10. 23. (토) 예식 예정</span></div></div><div class="hero-image"><img src="wedding-dday.webp" alt="결혼 준비 다이어리와 웨딩 반지"></div></section>
+<section class="panel quick-result" aria-labelledby="quick-title">
+  <div class="quick-intro"><h2 id="quick-title">우리 부부 예상 잔여 연차</h2><p>입력한 일정에 따라 실시간으로 계산해요.</p></div>
+  <div class="quick-couple" id="quick-couple"></div>
+  <a class="button primary" href="#final-result">종합 결과 보기</a>
+</section>
+<div class="workspace">
+<div class="main-column">
+<section class="panel" id="settings">
+ <div class="section-top"><div><h2>우리의 예식일과 근무 설정</h2><p>두 사람의 실제 휴무일을 기준으로 추천해요. 처음 표시된 날짜와 연차는 예시입니다.</p></div><span class="tiny-tag">회원가입 없이 이용</span></div>
+ <div class="date-row"><label class="field">예상 예식일<input type="date" id="wedding-date"></label><div class="date-help" id="date-help">준비 시기가 예식일에 맞춰 자동 계산됩니다.</div></div>
+ <div class="couple-grid" id="couple"></div>
+ <details class="trip" id="trip-details"><summary>신혼여행 및 결혼 경조휴가 설정 <span id="trip-summary"></span></summary><div class="trip-content"><div class="grid2"><label class="field">출발일<input id="trip-start" type="date"></label><label class="field">귀국일<input id="trip-end" type="date"></label></div><p class="help">회사에서 승인된 경조휴가 중 예식·여행 기간의 근무일을 대체하는 일수를 입력하세요. 일반 연차와 별도로 계산합니다.</p><div id="trip-special"></div><div id="trip-result" class="subnotice"></div></div></details>
+</section>
+<section class="panel recommendations" id="rec">
+ <div class="section-top"><div><h2>웨디지 추천 준비 일정</h2><p>연차를 아끼는 방법을 먼저 추천하고, 필요한 부분만 수정하세요.</p></div><button class="button outline small" id="reset-recs">추천 다시 적용</button></div>
+ <div class="mode-row"><button class="mode" data-preset="off"><strong>연차 최소</strong><span>휴무·전화 상담 우선</span></button><button class="mode" data-preset="balanced"><strong>균형형</strong><span>평일 촬영·가봉 포함</span></button><button class="mode" data-preset="direct"><strong>직접 설정</strong><span>선택한 일정만 유지</span></button></div>
+ <div class="progress-row"><div><strong id="complete-count">0 / 23 완료</strong><span id="next-task"></span></div><div class="track"><i id="progress"></i></div></div>
+ <div class="task-controls"><div class="tabs" aria-label="일정 필터"><button class="filter active" data-filter="all">전체</button><button class="filter" data-filter="todo">예정</button><button class="filter" data-filter="done">완료·생략</button></div><button class="link-button" id="expand-all">모든 단계 펼치기</button></div>
+ <div id="timeline"></div>
+ <button class="button outline wide" id="add-task">+ 나만의 일정 추가</button>
+</section>
+
+</div>
+<aside class="summary-column">
+<section class="panel summary" id="summary">
+ <div class="section-top"><div><h2>실시간 연차 요약</h2><p>각자의 남은 일반 연차</p></div></div>
+ <div id="summary-couple"></div>
+ <div class="summary-info"><div><span>준비 일정</span><strong id="summary-plans">0회</strong></div><div><span>함께 방문 추천일</span><strong id="summary-days">0일</strong></div></div>
+ <div class="summary-warning" id="summary-warning"></div>
+ <button class="button primary wide" id="go-timeline">종합 결과 보기</button>
+ <p class="saved" id="saved-status">이 기기에 자동 저장</p>
+</section>
+<section class="panel calendar" id="calendar">
+ <div class="section-top"><div><h2>공동 휴무일 찾기</h2><p>달력 날짜를 눌러 근무 상태 확인</p></div></div>
+ <div class="month-nav"><button class="icon-btn" id="prev" aria-label="이전 달">‹</button><strong id="month-label"></strong><button class="icon-btn" id="next" aria-label="다음 달">›</button></div>
+ <div class="calendar-grid" id="calendar-grid"></div>
+ <div class="legend"><span><i class="dot both"></i> 둘 다 휴무</span><span><i class="dot one"></i> 한 명 휴무</span><span><i class="dot unknown"></i> 미확인</span></div>
+ <div id="calendar-detail" class="cal-detail"></div>
+ <p class="help">공휴일·대체휴무는 자동 적용하지 않고 개인별 추가 휴무일 입력을 반영합니다. 업체 영업 여부는 별도로 확인해 주세요.</p>
+</section>
+</aside>
+</div>
+<section class="panel final-result" id="final-result" aria-labelledby="final-title">
+  <div class="final-title-row"><div><div class="final-kicker">WEDIGY D-DAY PLANNER</div><h2 id="final-title">결혼 준비 연차 종합 결과</h2><p id="result-date"></p></div><a href="#settings" class="button outline">설정 수정</a></div>
+  <div class="final-couple" id="final-couple"></div>
+  <div class="final-status" id="final-status" role="status"></div>
+  <h3 class="final-detail-title">연차 계산 내역</h3>
+  <div class="final-table-wrap"><table class="final-table"><thead><tr><th scope="col">구분</th><th scope="col">신랑</th><th scope="col">신부</th></tr></thead><tbody id="final-rows"></tbody></table></div>
+  <p class="result-note">잔여 연차 = 총 일반 연차 − 이미 사용한 연차 − 사용 연차 합계. 결혼 경조휴가는 일반 연차와 별도이며, 예비 연차는 잔여 연차에 포함됩니다.</p>
+  <div class="foot-tools final-tools"><button class="button primary" id="pdf-save">PDF 저장</button><button class="button outline" id="print">A4 인쇄</button><button class="button outline" id="download">캘린더 일정 저장 (.ics)</button><button class="link-button" id="reset">전체 초기화</button></div>
+  <div class="pdf-export-status" id="pdf-export-status" role="status" hidden><div id="pdf-export-message"></div><div class="pdf-export-actions"><a class="button outline small" id="pdf-open" hidden target="_blank" rel="noopener">PDF 열기</a><button class="button outline small" id="pdf-share" hidden>PDF 공유·파일 저장</button></div></div>
+</section>
+
+
+<section class="panel planner-next" aria-labelledby="dday-next-survey"><div><h2 id="dday-next-survey">연차 계획을 세웠다면, 이제 우리에게 맞는 웨딩홀을 찾아보세요.</h2><p>24문항 취향 설문으로 예산과 선호 분위기에 맞는 웨딩홀 TOP 5를 비교할 수 있어요.</p></div><a class="button primary" href="survey.html?resume=1">웨딩홀 설문 시작하기</a></section>
+<section class="panel planner-guide"><h2>직장인 예비부부를 위한 연차 절약 팁</h2><div class="planner-tips"><div><h3>투어는 주말에 묶어서</h3><p>방문 동선을 고려해 하루에 여러 업체를 예약하면 평일 연차를 줄일 수 있습니다.</p></div><div><h3>촬영과 피팅은 미리 확인</h3><p>스냅·스튜디오 촬영은 소요 시간이 길 수 있고, 드레스 확정은 주말이나 퇴근 후 가능한지 문의하세요.</p></div><div><h3>두 사람 일정은 따로 계산</h3><p>신랑·신부의 근무 일정과 경조휴가 조건이 다를 수 있습니다. 각자의 실제 연차와 회사 규정을 확인하세요.</p></div></div><p class="help">계산된 연차는 입력한 일정 기준의 계획값이며 보장되는 휴가 일수는 아닙니다. 회사 규정, 이미 완료된 일정, 이동 시간, 공휴일을 반영하세요. 계산 입력값은 이 기기의 브라우저에 자동 저장되며 서버로 전송하지 않습니다.</p><div class="planner-actions"><a class="button outline" href="index.html#wedding-guides">다른 결혼 준비 가이드</a></div></section>
+<noscript><p class="help">실시간 계산과 날짜별 일정 표시를 이용하려면 자바스크립트를 활성화해 주세요.</p></noscript>
+<div class="mobile-result" id="mobile-result"><div id="mobile-balances"></div><a class="button primary" href="#final-result">결과 보기</a></div>
+<dialog id="custom-dialog"><form id="custom-form"><div class="section-top"><h2>나만의 일정 추가</h2><button class="icon-btn" type="button" id="close-dialog" aria-label="닫기">×</button></div><label class="field">일정 이름<input id="custom-name" required placeholder="예: 양가 식사"></label><label class="field">예식 몇 개월 전<input id="custom-month" type="number" min="0" max="24" value="2" required></label><button class="button primary wide" type="submit">일정 추가</button></form></dialog>
+
+</main><footer class="footer"><div class="wrap"><div class="footer-links"><a href="about.html">서비스 소개 · 데이터 기준</a><a href="terms.html">이용약관</a><a href="privacy.html">개인정보처리방침</a><a href="submit.html">문의·정보 제보</a><a href="admin.html">관리자</a></div><div>© WEDIGY 웨디지 · 표시 가격은 참고용이며 실제 계약 조건과 다를 수 있습니다.</div></div></footer><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script><script src="firebase-config.js"></script><script src="wedigy-ads.js?v=20261224ads3"></script><script>WedigyAds.load().then(slots=>WedigyAds.mountPageTop(slots,WedigyAds.pageTarget("leave"))).catch(()=>{});</script></body></html>

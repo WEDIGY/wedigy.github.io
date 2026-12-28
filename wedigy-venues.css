@@ -1,0 +1,9 @@
+/* Additions to existing portal UI. No banner styles. */
+.wg-venue-summary{margin-top:20px;scroll-margin-top:145px}
+.wg-price-table{margin:16px 0;scroll-margin-top:145px}
+.wg-price-table>summary,.wg-region-switch>summary{cursor:pointer;font-weight:700;color:var(--accent,#8f4a58)}
+.wg-price-table[open]>summary{margin-bottom:10px}
+.wg-region-switch{margin:0 0 18px}
+.wg-region-switch[open]>summary{margin-bottom:10px}
+.wg-region-switch .regions{margin-top:12px}
+.wg-region-switch .region[aria-current=page]{background:#f5f1ec;border-color:#b6956c;color:#8f4a58}

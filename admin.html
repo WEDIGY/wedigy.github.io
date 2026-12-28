@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>WEDIGY | 관리자 페이지</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background: #FDFBF8;
+    color: #1f1c1a;
+    line-height: 1.5;
+  }
+  body.auth-locked #adminApp { display: none !important; }
+
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: #ffffff;
+    border-bottom: 1px solid #e6ddd3;
+    padding: 14px 20px;
+  }
+  .topbar {
+    max-width: 1180px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand-title { font-size: 18px; font-weight: 800; color: #8f4a58; }
+  .status-badge {
+    font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: #eef7f2; color: #1f6f50;
+  }
+  .container { max-width: 1180px; margin: 20px auto; padding: 0 20px 60px; }
+  .card {
+    background: #fff; border: 1px solid #e6ddd3; border-radius: 16px;
+    padding: 20px; margin-bottom: 18px; box-shadow: 0 8px 24px rgba(31, 28, 26, 0.04);
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .card h2 { margin: 0; font-size: 18px; }
+  .count-label { font-size: 13px; font-weight: 700; color: #665e57; }
+  .btn {
+    border: 1px solid #d9cfc4; background: #fff; padding: 8px 14px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover:not(:disabled) { background: #f5f0ea; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.primary { background: #8f4a58; color: #fff; border-color: #8f4a58; }
+  .btn.active-page { background: #8f4a58; color: #fff; border-color: #8f4a58; }
+  .btn.danger { background: #fff2f2; color: #b91c1c; border-color: #f8caca; }
+  .btn.danger-solid { background: #b91c1c; color: #fff; border-color: #b91c1c; }
+  .btn.danger-solid:hover { filter: brightness(0.94); }
+  .btn.sm { padding: 6px 11px; font-size: 12px; }
+
+  .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+  .grid-form input, .grid-form select, .grid-form textarea,
+  .modal-grid input, .modal-grid select, .modal-grid textarea,
+  .search-bar input, .search-bar select {
+    width: 100%; padding: 9px 11px; border: 1px solid #dfd5ca; border-radius: 10px; font-size: 13px; font-family: inherit; background: #fff;
+  }
+  .memo-box { margin-top: 10px; }
+  .memo-box label { display: block; font-size: 12px; font-weight: 700; color: #5b524a; margin-bottom: 5px; }
+  .memo-box textarea { width: 100%; min-height: 68px; padding: 10px 12px; border: 1px solid #dfd5ca; border-radius: 10px; font-size: 13px; font-family: inherit; resize: vertical; }
+
+  .toolbar-row {
+    margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  }
+  .excel-note {
+    margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+    background: #fbf8f5; border: 1px solid #ece4db; font-size: 12px; color: #5c534b;
+  }
+
+  .search-bar {
+    margin-top: 14px; padding: 12px; border-radius: 12px; background: #f8f5f1; border: 1px solid #e6ddd3;
+    display: grid; grid-template-columns: minmax(220px, 1.8fr) minmax(160px, 1fr) auto auto; gap: 10px; align-items: center;
+  }
+  .search-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #4e463f; white-space: nowrap; cursor: pointer; }
+
+  .bulk-bar {
+    margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #faf7f3; border: 1px solid #e6ddd3;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .bulk-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; font-weight: 700; }
+  .bulk-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid #e6ddd3; border-radius: 12px; margin-top: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 820px; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid #ece4db; text-align: left; vertical-align: top; }
+  th { background: #f8f4ef; font-weight: 700; }
+  .memo-preview { display: block; margin-top: 4px; font-size: 11.5px; color: #6d665f; background: #f8f5f1; padding: 4px 8px; border-radius: 6px; }
+
+  .pagination-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; margin-top: 14px;
+  }
+  .page-btns { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+  .ad-item {
+    border: 1px solid #e6ddd3; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
+    display: grid; grid-template-columns: 180px 1fr auto; gap: 10px; align-items: center;
+  }
+  .ad-item input { width: 100%; padding: 8px 10px; border: 1px solid #dfd5ca; border-radius: 8px; font-size: 12.5px; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(24, 20, 18, 0.55); display: none;
+    align-items: center; justify-content: center; z-index: 999; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: 100%; max-width: 760px; max-height: 90vh; overflow-y: auto;
+    background: #fff; border-radius: 18px; padding: 22px; border: 1px solid #e6ddd3;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+  }
+  .modal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+  .field-lbl { display: block; font-size: 12px; font-weight: 700; color: #5c534b; margin-bottom: 4px; }
+  .preview-summary {
+    padding: 12px 14px; border-radius: 12px; background: #faf7f3; border: 1px solid #e6ddd3;
+    font-size: 13px; margin-bottom: 12px;
+  }
+  .warn-list {
+    margin: 8px 0 12px; padding: 10px 14px; border-radius: 12px;
+    background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; font-size: 12.5px;
+  }
+  @media (max-width: 820px) { .search-bar { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .ad-item { grid-template-columns: 1fr; } }
+
+  #adminLoginPanel{display:none;max-width:440px;margin:8vh auto;padding:0 16px}
+  body.auth-locked #adminLoginPanel{display:block}
+  #adminLoginPanel .card{padding:26px}
+  #adminLoginPanel label{display:grid;gap:5px;margin:12px 0;font-weight:600;font-size:14px}
+  #adminLoginPanel input{width:100%;font:inherit;padding:11px;border:1px solid #dfd5ca;border-radius:10px}
+  #adminLoginPanel .primary{width:100%;justify-content:center;padding:13px}
+  #adminLoginStatus{color:#8f4a58;font-size:13px;min-height:20px}
+
+  #regionalAdsCard .grid-form, #pageAdsCard .grid-form { align-items:start; }
+  #regionalAdsCard .grid-form label, #pageAdsCard .grid-form label { min-width:0; }
+  #pageAdsCard .ad-save-row { margin-top:16px; }
+  #pageAdForm:not(:empty) { margin-top:12px; }
+</style>
+<style>
+.ad-map-heading,.ad-editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.ad-map-heading span,.ad-editor-head p,.ad-stats-tools p{font-size:12px;color:#665e57;margin:4px 0}.ad-map-screen{max-width:780px;border:1px solid #dfd8cf;border-radius:12px;padding:10px;background:#f9f6f0;margin:10px 0 16px}.ad-map-nav{padding:7px 9px;background:#fff;border:1px solid #e9e2d9;border-radius:6px;color:#76624d;font-size:12px;word-break:break-all}.ad-map-top,.ad-map-region{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}.ad-map-body{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}.ad-map-main{min-width:0;display:flex;flex-direction:column;gap:6px}.ad-map-side{display:grid;width:140px;gap:6px;align-content:start}.ad-map-placeholder{min-height:55px;flex:1;background:#fff;border:1px dashed #d7cdc1;border-radius:6px;display:grid;place-items:center;color:#85796d;font-size:11px}.ad-map-slot{background:#f0e5e5;color:#784453;min-width:0;padding:10px 5px;border:1px solid #cfadb3;border-radius:7px;font-weight:700;cursor:pointer;text-align:center;font-size:12px}.ad-map-slot small{display:block;font-size:10px;font-weight:400}.ad-map-slot.selected{background:#864f60;color:white;border-color:#864f60;outline:2px solid #b5949d;outline-offset:1px}.ad-map-side .ad-map-slot{min-height:42px}.ad-campaign-card{padding:14px;border:1px solid #e4d9d0;border-radius:10px;background:#fffdf9;margin:10px 0}.ad-editor-head h3,.ad-editor-head h4{margin:0}.ad-editor-head span{color:#685e58;font-size:12px}.ad-editor-flags{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0}.ad-editor-flags label{display:flex;align-items:center;gap:6px}.ad-stats-tools{margin:12px 0;padding:12px;border:1px solid #e0d7ca;border-radius:10px;background:#faf7f1}@media(max-width:500px){.ad-map-side{width:100px}.ad-map-slot{font-size:11px}.ad-map-screen{padding:6px}}
+</style>
+<style>
+#adminVenuesPanel[hidden],#adminAdsPanel[hidden],#adPageTypeField[hidden],#adTargetSearchField[hidden]{display:none!important}
+.admin-tabs{display:flex;gap:8px;max-width:1180px;margin:14px auto 0;border-top:1px solid #f0e9e1;padding-top:10px}
+.admin-tab{border:0;border-radius:9px;padding:10px 24px;background:transparent;color:#655952;font:inherit;font-weight:750;cursor:pointer}
+.admin-tab[aria-selected=true]{background:#8f4a58;color:#fff}
+.ad-panel-title{margin:0 0 4px;font-size:25px}.ad-panel-intro{font-size:14px;color:#665e57;margin:0 0 18px}
+.ad-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.ad-mode{border:1px solid #dfd5ca;border-radius:10px;padding:12px 8px;background:#fff;color:#594e47;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.ad-mode[aria-pressed=true]{background:#f2e7e8;color:#8f4a58;border-color:#8f4a58}
+.ad-mode-note{background:#faf7f3;border-radius:8px;margin:0 0 15px;padding:10px 12px;font-size:13px;color:#665e57}
+.ad-filters{padding:14px;border:1px solid #e9e0d7;border-radius:12px;background:#fbf9f6}
+.ad-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:20px;margin-top:20px;align-items:start}
+.ad-workspace>div{min-width:0}.ad-workspace #pageAdForm:not(:empty){margin-top:0}
+#pageAdMap:empty::before{content:"광고를 불러오면 위치 지도가 표시됩니다.";display:block;color:#74695f;padding:22px 12px;background:#faf7f3;border-radius:10px;font-size:13px;text-align:center}
+#pageAdForm:empty::before{content:"지도에서 광고 위치를 선택하면 광고주 설정이 표시됩니다.";display:block;color:#74695f;padding:22px 12px;background:#faf7f3;border-radius:10px;font-size:13px;text-align:center}
+.ad-map-side{width:124px}.ad-map-slot{overflow-wrap:anywhere}
+.ad-settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ad-settings-grid .card{margin-bottom:0}.ad-settings-grid p{font-size:13px;color:#665e57}
+.ad-settings-grid details{font-size:12px;color:#665e57;margin-top:10px}
+#pageAdsCard .ad-save-row{justify-content:flex-end;padding-top:12px;border-top:1px solid #eee6df}
+#pageAdForm .grid-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+#pageAdForm .grid-form label{font-size:13px;display:grid;gap:4px}
+#pageAdForm input[data-field=codeOrImg],#pageAdForm input[data-field=linkUrl]{min-width:0}
+@media(max-width:900px){.ad-workspace{grid-template-columns:1fr}.ad-map-screen{max-width:none}.ad-settings-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.admin-tab{padding:9px 16px}.ad-modes{grid-template-columns:1fr 1fr}.ad-mode{font-size:13px}.ad-filters .grid-form,#pageAdForm .grid-form{grid-template-columns:1fr}#adminAdsPanel .card{padding:14px}.ad-map-side{width:100px}}
+</style>
+<link rel="stylesheet" href="/wedigy-admin-organize.css?v=20261226b"><link rel="stylesheet" href="/wedigy-admin-shell.css?v=20261226workspace"></head>
+<body class="auth-locked">
+<section id="adminLoginPanel" aria-labelledby="loginTitle">
+  <div class="card">
+    <p class="brand-title">WEDIGY</p><h1 id="loginTitle">관리자 로그인</h1>
+    <p>등록된 관리자 계정으로 로그인해 주세요.</p>
+    <form id="adminLoginForm">
+      <label>이메일<input type="email" id="adminLoginEmail" autocomplete="username" required></label>
+      <label>비밀번호<input type="password" id="adminLoginPassword" autocomplete="current-password" required></label>
+      <button type="submit" class="btn primary" id="adminLoginButton" disabled>로그인</button>
+      <p id="adminLoginStatus" role="status" aria-live="polite">인증 연결 중...</p>
+    </form>
+    <a href="./index.html" class="btn">홈으로 이동</a>
+  </div>
+</section>
+<div id="adminApp" class="wg-admin-shell"><aside class="wg-admin-sidebar"><a class="wg-admin-logo" href="/admin.html" aria-label="웨디지 관리자 홈"><img src="/logo.png" alt="WEDIGY"></a><p>웨디지 관리자</p><span class="wg-admin-nav-label">운영 관리</span><div role="tablist" aria-label="운영 관리" class="wg-admin-nav-tabs"><button type="button" id="adminVenuesTab" role="tab" aria-selected="true" aria-controls="adminVenuesPanel">웨딩홀 관리</button><button type="button" id="adminAdsTab" role="tab" aria-selected="false" aria-controls="adminAdsPanel">광고 관리</button><button type="button" id="adminSdmTab" role="tab" aria-selected="false" aria-controls="adminSdmPanel">스드메·스냅 관리</button><button type="button" id="adminCommunityTab" role="tab" aria-selected="false" aria-controls="adminCommunityPanel">커뮤니티 신고 관리</button><button type="button" id="adminArchiveTab" role="tab" aria-selected="false" aria-controls="adminArchivePanel">참가격 수집 자료</button></div><div class="wg-admin-side-footer"><a href="/" target="_blank" rel="noopener">사용자 화면 보기 ↗</a><a href="/admin.html">관리자 홈</a></div></aside><main class="wg-admin-content">
+  <header>
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="brand-title">WEDIGY 관리자 콘솔</span>
+        <span id="dbStatusBadge" class="status-badge">Firebase 연결 확인 중...</span>
+        <span id="adminUserLabel" style="font-size:12px;color:#665e57;"></span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="/" class="btn sm" target="_blank" rel="noopener">사용자 화면 보기 ↗</a>
+        <button type="button" id="adminRefreshTab" class="btn sm" hidden>현재 탭 새로고침</button><button type="button" class="btn sm danger" onclick="window.logoutAdmin()">로그아웃</button>
+      </div>
+    </div>
+    
+  </header>
+
+  <div class="container">
+    <section id="adminVenuesPanel" role="tabpanel" aria-labelledby="adminVenuesTab"><div class="wg-hall-workspace">
+    <div class="card">
+      <div class="card-head">
+        <h2>웨딩홀 데이터 관리</h2>
+        <span id="venueCountLabel" class="count-label">총 0건</span>
+      </div>
+
+<details class="wg-admin-disclosure"><summary>+ 새 웨딩홀 등록</summary><form id="addVenueForm" onsubmit="return window.handleAddVenue(event)"><fieldset class="wg-admin-fieldset"><legend>기본 정보</legend><div class="grid-form"><label for="vSido">시·도 *<input id="vSido" type="text" placeholder="시/도 (예: 전북특별자치도)" required /></label><label for="vSigungu">시·군·구 *<input id="vSigungu" type="text" placeholder="시/군/구 (예: 전주시)" required /></label><label for="vName">웨딩홀명 *<input id="vName" type="text" placeholder="웨딩홀명 (예: 더메이 웨딩홀)" required /></label><label for="vHallName">개별 홀명 *<input id="vHallName" type="text" placeholder="홀명 (예: 그랜드홀)" required /></label></div></fieldset><fieldset class="wg-admin-fieldset"><legend>가격·계약 조건</legend><div class="grid-form"><label for="vMealPrice">성인 식대 (원)<input id="vMealPrice" type="number" placeholder="식대(원, 예: 55000)" /></label><label for="vRentalFee">대관료 (만원)<input id="vRentalFee" type="number" placeholder="대관료(만원, 예: 300)" /></label><label for="vMinGuarantee">최소 보증인원<input id="vMinGuarantee" type="number" placeholder="최소보증인원 (예: 200)" /></label><div class="wg-admin-check"><span>가격 공개 설정</span><label><input id="vHold" type="checkbox" /> 비공개 견적 (가격 공개 제외)</label></div></div></fieldset><fieldset class="wg-admin-fieldset"><legend>홀·식사·평가 정보</legend><div class="grid-form"><label for="vTier">체급<select id="vTier">
+<option value="">미확인</option><option value="실속·가성비급">실속·가성비급</option><option value="가성비·실속급">가성비·실속급</option><option value="표준·균형급">표준·균형급</option><option value="프리미엄·컨벤션급">프리미엄·컨벤션급</option><option value="하이엔드·호텔급">하이엔드·호텔급</option><option value="럭셔리·하이엔드급">럭셔리·하이엔드급</option><option value="호텔·프리미엄급">호텔·프리미엄급</option>
+</select></label><label for="vInteriorStyle">홀 분위기<select id="vInteriorStyle">
+<option value="">미확인</option><option value="어두운 홀(호텔식·조명 집중)">어두운 홀(호텔식·조명 집중)</option><option value="밝은 홀(자연광·화이트톤)">밝은 홀(자연광·화이트톤)</option><option value="가든·하우스 홀">가든·하우스 홀</option><option value="야외 홀">야외 홀</option><option value="채플홀">채플홀</option><option value="모던·스몰웨딩 홀">모던·스몰웨딩 홀</option>
+</select></label><label for="vFoodType">식사 형태<select id="vFoodType">
+<option value="">미확인</option><option value="뷔페">뷔페</option><option value="코스">코스</option><option value="양식 코스">양식 코스</option><option value="뷔페/코스">뷔페/코스</option><option value="코스/뷔페">코스/뷔페</option><option value="한정식">한정식</option><option value="한상(세미뷔페 병행)">한상(세미뷔페 병행)</option><option value="양식 코스/한식 퓨전">양식 코스/한식 퓨전</option><option value="뷔페/한정식">뷔페/한정식</option><option value="한정식/코스">한정식/코스</option><option value="한정식 코스">한정식 코스</option><option value="한정식/양식 코스">한정식/양식 코스</option><option value="한상">한상</option><option value="세미뷔페">세미뷔페</option>
+</select></label><label for="vParking">주차대수<input id="vParking" type="number" min="0" placeholder="주차대수 (선택)" /></label><label for="vTransit">교통점수 (1~5)<input id="vTransit" type="number" min="1" max="5" placeholder="교통점수 (1~5, 선택)" /></label><label for="vFoodScore">음식점수 (1~5)<input id="vFoodScore" type="number" min="1" max="5" placeholder="음식점수 (1~5, 선택)" /></label></div></fieldset><fieldset class="wg-admin-fieldset"><legend>프로모션 및 검수</legend><div class="grid-form"><label for="vPromoText">프로모션·할인 요약<input id="vPromoText" type="text" placeholder="프로모션/할인 요약 (선택)" /></label></div></fieldset><div class="memo-box">
+          <label for="vMemo">추가/수정 메모 (항목 아래에 함께 기록됨)</label>
+          <textarea id="vMemo" placeholder="예: 2027년 상반기 프로모션 확인 필요, 음료 포함 여부 재확인"></textarea>
+        </div><div class="toolbar-row"><button type="submit" class="btn primary">+ 웨딩홀 추가 및 DB 저장</button></div></form></details>
+<details class="wg-admin-disclosure"><summary>DB 일괄 관리 · 엑셀 가져오기 / 내보내기</summary><div class="toolbar-row">
+          
+          <button type="button" class="btn" onclick="window.pushAllToRealtimeDB()">전체 목록 Realtime DB 동기화</button>
+          <button type="button" class="btn" onclick="window.downloadExcelTemplate()">엑셀 기준 양식 다운로드</button>
+          <button type="button" class="btn" onclick="window.exportVenuesToExcel()">엑셀 내보내기 (.xlsx)</button>
+          <label class="btn" style="cursor:pointer;">
+            엑셀 불러오기 (.xlsx/.csv)
+            <input id="excelImportInput" type="file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="window.handleExcelFileSelect(event)" />
+          </label>
+        </div><details class="excel-note"><summary>엑셀 기준 시트 및 열 안내</summary>
+          <strong>엑셀 기준 시트 안내:</strong> <code>venues</code> 시트(첫 행 헤더)를 사용하며, <code>시/도</code>, <code>시/군/구</code>, <code>웨딩홀명</code>, <code>홀명</code>, <code>체급</code>, <code>식대(원)</code>, <code>대관료(만원)</code>, <code>최소보증인원</code>, <code>분위기</code>, <code>식사형태</code>, <code>주차대수</code>, <code>교통점수(1~5)</code>, <code>음식점수(1~5)</code>, <code>프로모션요약</code>, <code>메모</code>, <code>확인일</code>, <code>ID</code> 열을 인식합니다.
+        </details></details>
+<div class="wg-admin-list-title"><h2>등록 웨딩홀 목록</h2><p>업체 검색, 개별 홀 정보 수정, 사진 및 협업 후기 관리</p></div>
+      <div class="search-bar">
+        <input id="searchQueryInput" type="text" placeholder="검색: 지역, 웨딩홀명, 홀명, 메모, 프로모션, ID" oninput="window.handleSearchChange()" />
+        <select id="searchSidoSelect" onchange="window.handleSearchChange()">
+          <option value="전체">시/도 전체</option>
+        </select>
+        <label class="search-check">
+          <input id="zeroRentalOnlyCheckbox" type="checkbox" onchange="window.handleSearchChange()" />
+          대관료 0원만 보기
+        </label>
+        <button type="button" class="btn sm" onclick="window.resetSearchFilter()">초기화</button>
+      </div>
+
+      <div class="bulk-bar">
+        <div class="bulk-left">
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="selectAllCheckbox" onchange="window.toggleSelectAll(this.checked)" />
+            전체 선택
+          </label>
+          <span id="selectedCountLabel" style="color:#8f4a58;">선택 0건</span>
+        </div>
+        <div class="bulk-right">
+          <button type="button" class="btn sm danger" onclick="window.deleteSelectedVenues()">선택 삭제</button>
+          <button type="button" class="btn sm danger-solid" onclick="window.deleteAllVenues()">전체 삭제</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:48px;">선택</th>
+              <th>지역</th>
+              <th>웨딩홀 / 홀명 / 메모</th>
+              <th>체급</th>
+              <th>식대 / 대관료 / 보증</th>
+              <th style="width:130px;">관리</th>
+            </tr>
+          </thead>
+          <tbody id="venueTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="pagination-bar">
+        <span id="paginationInfo" class="count-label">0건</span>
+        <div id="paginationButtons" class="page-btns"></div>
+      </div>
+    </div><!-- 세부 항목 수정 모달 -->
+<div id="editVenueModal" class="modal-backdrop wg-inline-editor" aria-label="선택 웨딩홀 세부 설정">
+  <div class="modal-card">
+    <div class="card-head">
+      <h2>선택 웨딩홀 세부 설정</h2>
+      <button type="button" class="btn sm" onclick="window.closeEditModal()">닫기</button>
+    </div>
+    <form id="editVenueForm" onsubmit="return window.saveVenueEdit(event)">
+      <input type="hidden" id="editIndex" />
+      <div class="modal-grid">
+        <div><label class="field-lbl">시/도</label><input id="eSido" type="text" required /></div>
+        <div><label class="field-lbl">시/군/구</label><input id="eSigungu" type="text" required /></div>
+        <div><label class="field-lbl">웨딩홀명</label><input id="eName" type="text" required /></div>
+        <div><label class="field-lbl">홀명</label><input id="eHallName" type="text" required /></div>
+        <div>
+          <label class="field-lbl">체급</label>
+          <select id="eTier">
+<option value="">미확인</option><option value="실속·가성비급">실속·가성비급</option><option value="가성비·실속급">가성비·실속급</option><option value="표준·균형급">표준·균형급</option><option value="프리미엄·컨벤션급">프리미엄·컨벤션급</option><option value="하이엔드·호텔급">하이엔드·호텔급</option><option value="럭셔리·하이엔드급">럭셔리·하이엔드급</option><option value="호텔·프리미엄급">호텔·프리미엄급</option>
+</select>
+        </div>
+        <div><label class="field-lbl">식대(원)</label><input id="eMealPrice" type="number" /></div>
+        <div><label class="field-lbl">대관료(만원)</label><input id="eRentalFee" type="number" /></div>
+        <div><label class="field-lbl">최소보증인원</label><input id="eMinGuarantee" type="number" /></div>
+        <div>
+          <label class="field-lbl">분위기</label>
+          <select id="eInteriorStyle">
+<option value="">미확인</option><option value="어두운 홀(호텔식·조명 집중)">어두운 홀(호텔식·조명 집중)</option><option value="밝은 홀(자연광·화이트톤)">밝은 홀(자연광·화이트톤)</option><option value="가든·하우스 홀">가든·하우스 홀</option><option value="야외 홀">야외 홀</option><option value="채플홀">채플홀</option><option value="모던·스몰웨딩 홀">모던·스몰웨딩 홀</option>
+</select>
+        </div>
+        <div>
+          <label class="field-lbl">식사 형태</label>
+          <select id="eFoodType">
+<option value="">미확인</option><option value="뷔페">뷔페</option><option value="코스">코스</option><option value="양식 코스">양식 코스</option><option value="뷔페/코스">뷔페/코스</option><option value="코스/뷔페">코스/뷔페</option><option value="한정식">한정식</option><option value="한상(세미뷔페 병행)">한상(세미뷔페 병행)</option><option value="양식 코스/한식 퓨전">양식 코스/한식 퓨전</option><option value="뷔페/한정식">뷔페/한정식</option><option value="한정식/코스">한정식/코스</option><option value="한정식 코스">한정식 코스</option><option value="한정식/양식 코스">한정식/양식 코스</option><option value="한상">한상</option><option value="세미뷔페">세미뷔페</option>
+</select>
+        </div>
+        <div><label class="field-lbl">주차대수</label><input id="eParking" type="number" /></div>
+        <div><label class="field-lbl">교통점수(1~5)</label><input id="eTransit" type="number" min="1" max="5" /></div>
+        <div><label class="field-lbl">음식점수(1~5)</label><input id="eFoodScore" type="number" min="1" max="5" /></div>
+        <div><label><input id="eHold" type="checkbox" /> 비공개 견적 (가격 공개 제외)</label></div>
+        <div><label class="field-lbl">프로모션/할인 요약</label><input id="ePromoText" type="text" /></div>
+      </div>
+
+      <div class="memo-box">
+        <label for="eMemo">세부 수정 메모 (항목 아래에 표시됨)</label>
+        <textarea id="eMemo" placeholder="수정 사유나 확인 메모를 남겨주세요."></textarea>
+      </div>
+
+      <div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn" onclick="window.closeEditModal()">취소</button>
+        <button type="submit" class="btn primary">세부 항목 저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+</div></section><section id="adminAdsPanel" role="tabpanel" aria-labelledby="adminAdsTab" hidden>
+      <h1 class="ad-panel-title">광고 관리</h1>
+      <p class="ad-panel-intro">광고 위치, 광고주, 계약 기간과 실적을 한곳에서 관리하세요.</p>
+      <div class="card" id="pageAdsCard">
+        <div class="card-head"><h2>광고 등록 · 편집</h2><span id="pageAdStatus" class="count-label" role="status">노출 대상 선택 후 불러오세요.</span></div>
+        <div class="ad-modes" role="group" aria-label="광고 종류">
+          <button type="button" class="ad-mode" data-ad-mode="page" aria-pressed="true">페이지별 광고</button>
+          <button type="button" class="ad-mode" data-ad-mode="regionalInventory" aria-pressed="false">지역별 유료 광고</button>
+          <button type="button" class="ad-mode" data-ad-mode="venueInventory" aria-pressed="false">업체 전용 광고</button>
+          <button type="button" class="ad-mode" data-ad-mode="globalInventory" aria-pressed="false">설문 결과 광고</button>
+        </div>
+        <p class="ad-mode-note" id="adModeNote"></p>
+        <div class="ad-filters">
+          <div class="grid-form"><label id="adPageTypeField">페이지 종류<select id="pageAdPage"></select></label><label id="adTargetSearchField">지역·업체 검색<input id="pageAdSearch" placeholder="서울, 전주시, 업체명" maxlength="100"></label><label>노출 대상<select id="pageAdTarget"><option value="">대상 선택</option></select></label></div>
+          <div class="toolbar-row"><button type="button" class="btn primary" onclick="window.openPageAds()">선택 광고 불러오기</button></div>
+        </div>
+        <div class="ad-workspace"><div id="pageAdMap"></div><div><div id="pageAdForm"></div><div class="toolbar-row ad-save-row"><button type="button" id="savePageAdsBtn" class="btn primary" onclick="window.savePageAds()" disabled>선택 광고 위치 저장</button></div></div></div>
+      </div>
+      <div class="ad-settings-grid">
+        <div class="card"><h2>예시 광고 표시</h2><p>빈 광고 위치에 예시를 표시합니다. 실제 광고가 우선하며 애드센스 재심사 전에는 예시를 끄는 것을 권장합니다.</p><div class="toolbar-row"><label><input type="checkbox" id="demoAdsEnabled" checked disabled> 전체 예시 광고 표시</label><button type="button" class="btn" id="demoAdsSave" onclick="window.saveDemoAds()" disabled>설정 저장</button><span id="demoAdsStatus" role="status" class="count-label"></span></div></div>
+        <div class="card"><h2>광고 실적 집계</h2><p id="adMetricsStatus" role="status">집계 연결 상태 미확인</p><div class="toolbar-row"><button type="button" class="btn" onclick="window.connectAdMetrics()">집계 연결·동기화</button><button type="button" class="btn" onclick="window.refreshAdMetrics()">실적 새로고침</button><button type="button" class="btn" onclick="window.stopAdMetrics()">집계 중지</button></div><details><summary>집계 기준</summary>실제 광고의 50% 이상이 1초 이상 보이면 유효 노출, 업체 링크를 누르면 유효 클릭으로 기록합니다. 광고별·브라우저 인증 ID별 24시간에 각 1회만 집계하며 청구용 확정 수치가 아닙니다. 최초 1회 Firebase 집계 규칙 게시 후 연결하세요.</details></div>
+      </div>
+    </section>
+<section id="adminSdmPanel" class="wg-admin-frame-panel" role="tabpanel" aria-labelledby="adminSdmTab" hidden><iframe title="스드메·스냅 관리" data-admin-src="/sdm/admin.html" id="adminSdmPanelFrame"></iframe><p class="wg-frame-wait" role="status">관리자 자료 연결 중…</p></section>
+<section id="adminCommunityPanel" class="wg-admin-frame-panel" role="tabpanel" aria-labelledby="adminCommunityTab" hidden><iframe title="커뮤니티 신고 관리" data-admin-src="/admin-community.html" id="adminCommunityPanelFrame"></iframe><p class="wg-frame-wait" role="status">관리자 자료 연결 중…</p></section>
+<section id="adminArchivePanel" class="wg-admin-frame-panel" role="tabpanel" aria-labelledby="adminArchiveTab" hidden><iframe title="참가격 수집 자료" data-admin-src="/sdm/data-hub.html" id="adminArchivePanelFrame"></iframe><p class="wg-frame-wait" role="status">관리자 자료 연결 중…</p></section>
+  </div></main>
+</div>
+
+<!-- 개별 홀 사진 관리 -->
+<div id="hallPhotoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hallPhotoTitle">
+  <div class="modal-card">
+    <div class="card-head"><h2 id="hallPhotoTitle">웨딩홀 사진 관리</h2><button type="button" class="btn sm" onclick="window.closeHallPhotos()">닫기</button></div>
+    <p id="hallPhotoCompany" style="font-weight:700"></p>
+    <div class="grid-form"><label>세부 홀 선택<select id="hallPhotoSelect" onchange="window.changeHallPhoto()"></select></label></div>
+    <p id="hallPhotoStatus" role="status" aria-live="polite" style="color:#665e57;font-size:13px"></p>
+    <form id="hallPhotoForm" onsubmit="return window.saveHallPhotos(event)" hidden>
+      <p style="font-size:13px"> <a href="https://imagekit.io/" target="_blank" rel="noopener noreferrer">ImageKit</a> 또는 Cloudinary에 사진을 업로드한 뒤 공개 이미지 URL을 입력하세요. 저장 즉시 해당 홀에만 표시됩니다.</p>
+      <div id="hallPhotoFields" class="grid-form"></div>
+      <div class="grid-form" style="margin-top:12px"><label>사진 출처<select id="hallPhotoSource" required><option value="">출처 선택</option><option>업체 공식 제공</option><option>직접 촬영</option><option>이용 허가받은 사진</option></select></label></div>
+      <p><label><input id="hallPhotoPermission" type="checkbox" required> 모든 사진의 게시 권한을 확보했으며 개인정보가 노출되지 않음을 확인합니다.</label></p>
+      <div class="toolbar-row"><button type="submit" class="btn primary" id="hallPhotoSave">선택한 홀 사진 저장</button><button type="button" class="btn danger" id="hallPhotoDelete" onclick="window.deleteHallPhotos()">선택한 홀 사진 삭제</button></div>
+    </form>
+  </div>
+</div>
+
+<div id="hallBlogModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hallBlogTitle"><div class="modal-card"><div class="card-head"><h2 id="hallBlogTitle">협업 블로그 관리</h2><button type="button" class="btn sm" onclick="window.closeHallBlogs()">닫기</button></div><p id="hallBlogName" style="font-weight:700"></p><p style="font-size:13px">해당 세부 홀에만 후기 링크를 노출합니다. 네이버 블로그 게시글 주소를 등록하세요. 기존 운영진 후기는 유지됩니다.</p><label>등록 슬롯 (최대 10개)<select id="hallBlogSlot" onchange="window.changeHallBlog()"></select></label><p id="hallBlogStatus" role="status" aria-live="polite"></p><form id="hallBlogForm" hidden onsubmit="return window.saveHallBlog(event)"><div class="grid-form"><label>블로그 닉네임<input id="hallBlogAuthor" maxlength="80" required></label><label>후기 제목<input id="hallBlogPost" maxlength="150" required></label><label>네이버 블로그 게시글 URL<input id="hallBlogUrl" type="url" maxlength="1000" placeholder="https://blog.naver.com/블로그ID/글번호" required></label><label>경제적 이해관계<select id="hallBlogDisclosure" required><option value="">선택</option><option value="none">대가성 없음</option><option value="sponsored">광고·협찬·제휴 등 대가성 있음</option></select></label></div><p style="font-size:13px">게시글과 홀의 일치 여부 및 공개 링크를 확인해 주세요. 대가성 링크는 협찬·광고로 표시됩니다.</p><div class="toolbar-row"><button class="btn primary" id="hallBlogSave">링크 저장</button><button type="button" class="btn danger" id="hallBlogDelete" onclick="window.deleteHallBlog()">선택 링크 삭제</button></div></form></div></div>
+<!-- 엑셀 불러오기 미리보기 모달 -->
+<div id="excelPreviewModal" class="modal-backdrop" onclick="if(event.target===this) window.closeExcelPreviewModal()">
+  <div class="modal-card">
+    <div class="card-head">
+      <h2>엑셀 불러오기 미리보기</h2>
+      <button type="button" class="btn sm" onclick="window.closeExcelPreviewModal()">닫기</button>
+    </div>
+    <div id="excelPreviewSummary" class="preview-summary"></div>
+    <div id="excelPreviewWarnings" class="warn-list" style="display:none;"></div>
+    <div class="table-wrap" style="max-height:320px;">
+      <table style="min-width:680px;">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>지역</th>
+            <th>웨딩홀 / 홀명</th>
+            <th>체급</th>
+            <th>식대 / 대관료 / 보증</th>
+            <th>메모</th>
+          </tr>
+        </thead>
+        <tbody id="excelPreviewBody"></tbody>
+      </table>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+      <button type="button" class="btn" onclick="window.closeExcelPreviewModal()">취소</button>
+      <button type="button" class="btn" onclick="window.applyImportedVenues('merge')">기존 유지 병합 저장</button>
+      <button type="button" class="btn primary" onclick="window.applyImportedVenues('replace')">전체 덮어쓰기 저장</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="./firebase-config.js"></script>
+<script src="./wedigy-schema.js"></script><script src="./wedigy-ads.js?v=20261224ads3"></script>
+
+<script>
+(function() {
+  const ADMIN_EMAILS = ["a52431372@gmail.com", "nky0417@gmail.com", "nky0417@naver.com"];
+  const STORAGE_KEY_HALLS = "wedigy_public_halls_v2";
+  const STORAGE_KEY_ADS = "wedigy_ads_v1";
+  const PAGE_SIZE = 20;
+
+  const EXCEL_HEADERS = [
+    "시/도", "시/군/구", "웨딩홀명", "홀명", "체급", "식대(원)", "대관료(만원)",
+    "최소보증인원", "분위기", "식사형태", "주차대수",
+    "교통점수(1~5)", "음식점수(1~5)", "프로모션요약", "메모", "확인일", "ID", "검증상태", "검색근거", "대표사진 URL"
+  ];
+
+  const HEADER_ALIAS_MAP = {
+    "시/도": "sido", "시도": "sido", "sido": "sido", "region": "sido",
+    "시/군/구": "sigungu", "시군구": "sigungu", "sigungu": "sigungu",
+    "웨딩홀명": "name", "홀업체명": "name", "name": "name",
+    "홀명": "hallName", "hallname": "hallName", "floor": "hallName",
+    "체급": "tierGrade", "tiergrade": "tierGrade", "tier": "tierGrade",
+    "식대(원)": "mealPriceAdult", "식대": "mealPriceAdult", "mealpriceadult": "mealPriceAdult", "mealprice": "mealPriceAdult",
+    "대관료(만원)": "baseRentalFee", "대관료": "baseRentalFee", "baserentalfee": "baseRentalFee", "samedayrentalfee": "baseRentalFee", "rentalfee": "baseRentalFee",
+    "최소보증인원": "minGuarantee", "보증인원": "minGuarantee", "minguarantee": "minGuarantee",
+    "분위기": "interiorStyle", "interiorstyle": "interiorStyle",
+    "식사형태": "foodType", "foodtype": "foodType",
+    "주차대수": "parkingSpaces", "주차": "parkingSpaces", "parkingspaces": "parkingSpaces",
+    "교통점수(1~5)": "transitLevel", "교통점수": "transitLevel", "transitlevel": "transitLevel",
+    "음식점수(1~5)": "foodScore", "음식점수": "foodScore", "foodscore": "foodScore",
+    "프로모션요약": "promoBenefitText", "프로모션": "promoBenefitText", "promobenefittext": "promoBenefitText",
+    "메모": "adminMemo", "adminmemo": "adminMemo", "memo": "adminMemo",
+    "확인일": "lastVerified", "lastverified": "lastVerified",
+    "검증상태":"verificationStatus", "검색근거":"source", "대표사진 URL":"photoUrl",
+    "id": "id"
+  };
+
+  const DEFAULT_SLOTS = [
+    "상단 메인 리더보드 배너",
+    "설문·단계 하단 가로 배너",
+    "추천 결과 1차 인피드 배너",
+    "추천 결과 2차 인피드 배너",
+    "우측 사이드 상단 세로 배너",
+    "우측 사이드 중단 카드 배너",
+    "우측 사이드 3단 카드 배너",
+    "우측 사이드 4단 카드 배너",
+    "우측 사이드 최하단 연장 배너"
+  ];
+
+  let venues = [];
+  let selectedIds = new Set();
+  let currentPage = 1;
+  let searchQuery = "";
+  let searchSido = "전체";
+  let zeroRentalOnly = false;
+  let pendingImport = { items: [], warnings: [] };
+  let adSlots = DEFAULT_SLOTS.map((name, i) => ({
+    id: "slot-" + i,
+    label: name,
+    enabled: false,
+    type: "banner",
+    codeOrImg: "",
+    linkUrl: ""
+  }));
+  let regionalAdRows=[];
+  let regionalAdTarget=null;
+  let isInitialized = false;
+  let dbReady=false;
+  let lastSaved=[];
+
+  // Firebase Auth validates the password; Realtime Database rules remain the real access boundary.
+  const ADMIN_UIDS = new Set(["cHIBYR1VZ1VBdzbt62Spw3m5Qqy2","8jk4etaBgYVN2mgeeRquV3kksAG2"]);
+  function isAllowedAdmin(user) {
+    const email = String(user && user.email || "").trim().toLowerCase();
+    return !!(user && ADMIN_UIDS.has(user.uid) && email && ADMIN_EMAILS.map(e => e.toLowerCase()).includes(email));
+  }
+  function verifyAccess() {
+    const form=document.getElementById("adminLoginForm"),status=document.getElementById("adminLoginStatus"),button=document.getElementById("adminLoginButton"),pass=document.getElementById("adminLoginPassword");
+    const auth=window.wedigyAuth;
+    if(!auth){status.textContent="인증 연결을 확인해 주세요.";return;}
+    let denied=false,hadAdminSession=false;
+    auth.onAuthStateChanged(async user=>{
+      if(!isAllowedAdmin(user)){
+        document.body.classList.add("auth-locked");dbReady=false;isInitialized=false;disposeAdminFrames();
+        if(hadAdminSession){window.location.replace("./admin.html");return;}
+        if(user){denied=true;try{await auth.signOut();}catch(e){}}
+        button.disabled=false;status.textContent=denied?"등록된 관리자 계정으로 로그인해 주세요.":"";
+        return;
+      }
+      hadAdminSession=true;denied=false;document.body.classList.remove("auth-locked");status.textContent="";
+      const userLbl=document.getElementById("adminUserLabel");if(userLbl)userLbl.textContent="관리자 계정: "+user.email;
+      ensureAdminFrames();
+      if(!isInitialized){isInitialized=true;await loadAdminData();}
+    },()=>{document.body.classList.add("auth-locked");disposeAdminFrames();button.disabled=true;status.textContent="인증 서비스 연결 실패. 새로고침해 주세요.";});
+    form.addEventListener("submit",async e=>{
+      e.preventDefault();if(button.disabled)return;button.disabled=true;status.textContent="로그인 중...";
+      try{
+        await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+        const result=await auth.signInWithEmailAndPassword(document.getElementById("adminLoginEmail").value.trim(),pass.value);
+        if(!isAllowedAdmin(result.user)){denied=true;await auth.signOut();status.textContent="등록된 관리자 계정으로 로그인해 주세요.";}
+      }catch(e){status.textContent="로그인에 실패했습니다. 계정 정보와 로그인 설정을 확인해 주세요.";}
+      finally{pass.value="";button.disabled=false;}
+    });
+  }
+
+  function ensureVenueIds() {
+    venues.forEach((v, i) => {
+      v.id=WedigySchema.cleanId(v.id,"v-item-"+i+"-"+Date.now());
+    });
+  }
+
+  async function loadAdminData() {
+    const badge=document.getElementById("dbStatusBadge");
+    dbReady=false;
+    try{
+      if(!window.wedigyDb)throw Error("DB 미연결");
+      const [h,p,a]=await Promise.all([window.wedigyDb.ref("halls").once("value"),window.wedigyDb.ref("hallAdminMeta").once("value"),window.wedigyDb.ref("adSlots").once("value")]);
+      const data=h.val(),meta=p.val()||{};
+      venues=(Array.isArray(data)?data:Object.values(data||{})).filter(Boolean).map(v=>WedigySchema.mergePrivate(v,meta[v.id]));
+      const ads=a.val();const allAds=WedigyAds.rows(ads);adSlots=adSlots.map(def=>({...def,...(allAds.find(x=>x.id===def.id&&WedigyAds.isGlobal(x))||{})}));regionalAdRows=allAds.filter(WedigyAds.isRegional);document.getElementById('demoAdsEnabled').checked=WedigyAds.demoEnabled(allAds);
+      ensureVenueIds();lastSaved=JSON.parse(JSON.stringify(venues));dbReady=true;
+      if(badge)badge.textContent="Realtime DB 연결됨";
+    }catch(err){if(badge)badge.textContent="DB 연결/관리자 권한 확인 필요 (저장 잠김)";console.warn(err);}
+    populateSearchSidoOptions();renderVenueTable();setupPageAds();document.getElementById('demoAdsEnabled').disabled=!dbReady;document.getElementById('demoAdsSave').disabled=!dbReady;
+  }
+
+  async function persistVenues() {
+    if(!dbReady||!window.wedigyDb||!isAllowedAdmin(window.wedigyAuth?.currentUser)){
+      venues=JSON.parse(JSON.stringify(lastSaved));renderVenueTable();throw Error("관리자 DB 권한 확인 필요");
+    }
+    try{
+      ensureVenueIds();
+      const publicRows=venues.map(WedigySchema.publicVenue);
+      const privateMeta=Object.fromEntries(venues.map(v=>[WedigySchema.cleanId(v.id,"invalid"),WedigySchema.privateVenue(v)]));
+      if(Object.keys(privateMeta).length!==venues.length||Object.hasOwn(privateMeta,"invalid"))throw Error("중복 또는 잘못된 ID");
+      // Atomic write: no public/private partial update. Configure rules first (see README).
+      await window.wedigyDb.ref().update({halls:publicRows.length?publicRows:null,hallAdminMeta:venues.length?privateMeta:null});
+      lastSaved=JSON.parse(JSON.stringify(venues));
+      try{localStorage.setItem(STORAGE_KEY_HALLS,JSON.stringify(publicRows));localStorage.removeItem("wedigy_halls_v1");}catch(e){}
+    }catch(err){venues=JSON.parse(JSON.stringify(lastSaved));renderVenueTable();throw err;}
+  }
+
+  function populateSearchSidoOptions() {
+    const sel = document.getElementById("searchSidoSelect");
+    if (!sel) return;
+    const sidos = [...new Set(venues.map(v => String(v.sido || v.region || "").trim()).filter(Boolean))].sort();
+    const prev = searchSido;
+    sel.innerHTML = `<option value="전체">시/도 전체</option>` + sidos.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+    if (prev && (prev === "전체" || sidos.includes(prev))) {
+      sel.value = prev;
+    } else {
+      searchSido = "전체";
+      sel.value = "전체";
+    }
+  }
+
+  function getRentalFeeValue(v){return WedigySchema.num(v.adminPrivate?.baseRentalFee??v.rentalFee??v.adminPrivate?.samedayRentalFee);}
+  const showNum=(v,unit)=>v===null||v===undefined||v===""?"미확인":Number(v).toLocaleString()+unit;
+  const fieldNum=(id,min=0,max=Infinity)=>WedigySchema.num(document.getElementById(id).value,min,max);
+
+  function getFilteredVenuesWithIndex() {
+    const q = searchQuery.trim().toLowerCase();
+    return venues
+      .map((v, idx) => ({ v, idx }))
+      .filter(({ v }) => {
+        const sido = String(v.sido || v.region || "").trim();
+        if (searchSido !== "전체" && sido !== searchSido) return false;
+        if (zeroRentalOnly && (getRentalFeeValue(v)===null||getRentalFeeValue(v)>0)) return false;
+        if (!q) return true;
+        const priv = v.adminPrivate || {};
+        const hay = [
+          v.id, sido, v.sigungu, v.name, v.hallName, v.tierGrade,
+          v.memo, priv.adminMemo, priv.promoBenefitText, v.interiorStyle, v.foodType
+        ].map(x => String(x || "").toLowerCase()).join(" ");
+        return hay.includes(q);
+      });
+  }
+
+  window.handleSearchChange = function() {
+    searchQuery = document.getElementById("searchQueryInput")?.value || "";
+    searchSido = document.getElementById("searchSidoSelect")?.value || "전체";
+    zeroRentalOnly = !!document.getElementById("zeroRentalOnlyCheckbox")?.checked;
+    currentPage = 1;
+    renderVenueTable();
+  };
+
+  window.resetSearchFilter = function() {
+    searchQuery = "";
+    searchSido = "전체";
+    zeroRentalOnly = false;
+    const qEl = document.getElementById("searchQueryInput");
+    const sEl = document.getElementById("searchSidoSelect");
+    const zEl = document.getElementById("zeroRentalOnlyCheckbox");
+    if (qEl) qEl.value = "";
+    if (sEl) sEl.value = "전체";
+    if (zEl) zEl.checked = false;
+    currentPage = 1;
+    renderVenueTable();
+  };
+
+  function updateCounts(filteredCount) {
+    const totalLbl = document.getElementById("venueCountLabel");
+    const isFiltered = filteredCount !== venues.length;
+    if (totalLbl) {
+      totalLbl.textContent = isFiltered ? `검색 ${filteredCount}건 / 총 ${venues.length}건` : `총 ${venues.length}건`;
+    }
+    const selLbl = document.getElementById("selectedCountLabel");
+    if (selLbl) selLbl.textContent = `선택 ${selectedIds.size}건`;
+    const allCb = document.getElementById("selectAllCheckbox");
+    if (allCb) {
+      allCb.checked = venues.length > 0 && venues.every(v => selectedIds.has(v.id));
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderVenueTable() {
+    const filtered = getFilteredVenuesWithIndex();
+    updateCounts(filtered.length);
+
+    const tbody = document.getElementById("venueTableBody");
+    const infoEl = document.getElementById("paginationInfo");
+    const btnsEl = document.getElementById("paginationButtons");
+    if (!tbody) return;
+
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#777;">조건에 맞는 웨딩홀이 없습니다. 검색/필터를 초기화하거나 새 항목을 추가해 주세요.</td></tr>`;
+      if (infoEl) infoEl.textContent = "0건";
+      if (btnsEl) btnsEl.innerHTML = "";
+      return;
+    }
+
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    const startIdx = (currentPage - 1) * PAGE_SIZE;
+    const endIdx = Math.min(filtered.length, startIdx + PAGE_SIZE);
+    const pageItems = filtered.slice(startIdx, endIdx);
+
+    tbody.innerHTML = pageItems.map(({ v, idx }) => {
+      const priv = v.adminPrivate || {};
+      const meal = priv.mealPriceAdult ? Number(priv.mealPriceAdult).toLocaleString() + "원" : "-";
+      const rental = showNum(getRentalFeeValue(v),"만원");
+      const minG = v.minGuarantee ? v.minGuarantee + "명" : "-";
+      const memo = priv.adminMemo || v.memo || "";
+      const checked = selectedIds.has(v.id) ? "checked" : "";
+
+      return `
+        <tr>
+          <td><input type="checkbox" ${checked} onchange="window.toggleSelectVenue('${escapeHtml(v.id)}', this.checked)" /></td>
+          <td>${escapeHtml(v.sido || v.region || "")} ${escapeHtml(v.sigungu || "")}</td>
+          <td>
+            <button type="button" class="wg-select-hall" onclick="window.openEditModal(${idx})">${escapeHtml(v.name)} · ${escapeHtml(v.hallName || "")}</button>
+            ${memo ? `<span class="memo-preview">메모: ${escapeHtml(memo)}</span>` : ""}
+          </td>
+          <td>${escapeHtml(v.tierGrade || "미확인")}</td>
+          <td>식대 ${meal} / 대관 ${rental} / 보증 ${minG}<br>${escapeHtml(v.interiorStyle||"분위기 미확인")} / ${escapeHtml(v.foodType||"식사형태 미확인")}${WedigySchema.isHold(v)?" · 비공개 견적":""}</td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn sm" onclick="window.openEditModal(${idx})">수정</button>
+            <button type="button" class="btn sm" onclick="window.openHallPhotos(${idx})">사진 관리</button><button type="button" class="btn sm" onclick="window.openHallBlogs(${idx})">블로그 관리</button>
+            <button type="button" class="btn sm danger" onclick="window.deleteVenue(${idx})">삭제</button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    if (infoEl) infoEl.textContent = `${startIdx + 1} - ${endIdx} / 검색 ${filtered.length}건 (전체 ${venues.length}건 · ${currentPage}/${totalPages}페이지)`;
+
+    if (btnsEl) {
+      let html = `<button type="button" class="btn sm" ${currentPage <= 1 ? "disabled" : ""} onclick="window.goVenuePage(${currentPage - 1})">이전</button>`;
+      const windowRadius = 2;
+      const from = Math.max(1, currentPage - windowRadius);
+      const to = Math.min(totalPages, currentPage + windowRadius);
+
+      if (from > 1) html += `<button type="button" class="btn sm" onclick="window.goVenuePage(1)">1</button>${from > 2 ? `<span style="padding:0 4px;">…</span>` : ""}`;
+      for (let p = from; p <= to; p++) {
+        html += `<button type="button" class="btn sm ${p === currentPage ? "active-page" : ""}" onclick="window.goVenuePage(${p})">${p}</button>`;
+      }
+      if (to < totalPages) html += `${to < totalPages - 1 ? `<span style="padding:0 4px;">…</span>` : ""}<button type="button" class="btn sm" onclick="window.goVenuePage(${totalPages})">${totalPages}</button>`;
+      html += `<button type="button" class="btn sm" ${currentPage >= totalPages ? "disabled" : ""} onclick="window.goVenuePage(${currentPage + 1})">다음</button>`;
+      btnsEl.innerHTML = html;
+    }
+  }
+
+  window.goVenuePage = function(page) {
+    const filteredCount = getFilteredVenuesWithIndex().length;
+    const totalPages = Math.max(1, Math.ceil(filteredCount / PAGE_SIZE));
+    currentPage = Math.max(1, Math.min(totalPages, Number(page) || 1));
+    renderVenueTable();
+    document.querySelector(".table-wrap")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+
+  function venueToExcelRow(v) {
+    const priv = v.adminPrivate || {};
+    return {
+      "시/도": v.sido || v.region || "",
+      "시/군/구": v.sigungu || "",
+      "웨딩홀명": v.name || "",
+      "홀명": v.hallName || "",
+      "체급": v.tierGrade || "",
+      "식대(원)": priv.mealPriceAdult ?? "",
+      "대관료(만원)": priv.baseRentalFee ?? "",
+      "최소보증인원": v.minGuarantee ?? "",
+      "분위기": v.interiorStyle || "",
+      "식사형태": v.foodType || "",
+      "주차대수": v.parkingSpaces ?? "",
+      "교통점수(1~5)": v.transitLevel ?? "",
+      "음식점수(1~5)": v.foodScore ?? "",
+      "프로모션요약": priv.promoBenefitText || "",
+      "메모": priv.adminMemo || v.memo || "",
+      "확인일": v.lastVerified || new Date().toISOString().slice(0, 10),
+      "ID": v.id || "", "검증상태":v.verificationStatus||"", "검색근거":v.source||"", "대표사진 URL":v.photoUrl||""
+    };
+  }
+
+  window.downloadExcelTemplate = function() {
+    if (!window.XLSX) {
+      alert("엑셀 라이브러리(SheetJS)를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.");
+      return;
+    }
+    const sampleRow = [{
+      "시/도": "전북특별자치도", "시/군/구": "전주시", "웨딩홀명": "더메이 웨딩홀", "홀명": "그랜드홀",
+      "체급": "표준·균형급", "식대(원)": 55000, "대관료(만원)": 300, "최소보증인원": 200,
+      "분위기": "모던·스몰웨딩 홀", "식사형태": "뷔페", "주차대수": 400,
+      "교통점수(1~5)": 3, "음식점수(1~5)": 3, "프로모션요약": "상반기 대관 할인",
+      "메모": "예시 행 — 실제 데이터 입력 시 삭제하거나 수정하세요",
+      "확인일": new Date().toISOString().slice(0, 10), "ID": ""
+    }];
+    const guideRows = [
+      { "항목": "체급 허용값", "설명": WedigySchema.tiers.join(" / ") },
+      { "항목": "분위기 허용값", "설명": WedigySchema.moods.map(x=>x[1]).join(" / ") },
+      { "항목": "식사형태 허용값", "설명": WedigySchema.meals.join(" / ") },
+      { "항목": "병합 기준", "설명": "ID가 일치하거나 (시/도+시/군/구+웨딩홀명+홀명)이 같으면 기존 항목을 업데이트합니다." }
+    ];
+
+    const wb = XLSX.utils.book_new();
+    const wsVenues = XLSX.utils.json_to_sheet(sampleRow, { header: EXCEL_HEADERS });
+    const wsGuide = XLSX.utils.json_to_sheet(guideRows);
+    XLSX.utils.book_append_sheet(wb, wsVenues, "venues");
+    XLSX.utils.book_append_sheet(wb, wsGuide, "guide");
+    XLSX.writeFile(wb, "wedigy_venues_template.xlsx");
+  };
+
+  window.exportVenuesToExcel = function() {
+    if (!window.XLSX) {
+      alert("엑셀 라이브러리(SheetJS)를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.");
+      return;
+    }
+    const targetList = getFilteredVenuesWithIndex().map(x => x.v);
+    if (!targetList.length) {
+      alert("내보낼 웨딩홀 데이터가 없습니다.");
+      return;
+    }
+    const rows = targetList.map(venueToExcelRow);
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.json_to_sheet(rows, { header: EXCEL_HEADERS });
+    XLSX.utils.book_append_sheet(wb, ws, "venues");
+    const today = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(wb, `wedigy_venues_${today}.xlsx`);
+  };
+
+  function toNumberOr(val, fallback) {
+    if (val === "" || val === null || val === undefined) return fallback;
+    const cleaned = String(val).replace(/,/g, "").trim();
+    const num = Number(cleaned);
+    return Number.isFinite(num) ? num : fallback;
+  }
+
+  function normalizeImportedRow(rawRow, rowNum, warnings) {
+    const mapped = {};
+    Object.entries(rawRow || {}).forEach(([k, v]) => {
+      const normKey = String(k || "").trim().toLowerCase();
+      const targetKey = HEADER_ALIAS_MAP[k] || HEADER_ALIAS_MAP[normKey];
+      if (targetKey) mapped[targetKey] = v;
+    });
+
+    const sido = String(mapped.sido || "").trim();
+    const sigungu = String(mapped.sigungu || "").trim();
+    const name = String(mapped.name || "").trim();
+    const hallName = String(mapped.hallName || "").trim();
+
+    if (!name || !hallName) {
+      warnings.push(`${rowNum}행: 웨딩홀명 또는 홀명이 비어 있어 제외됨`);
+      return null;
+    }
+    if (!sido) {
+      warnings.push(`${rowNum}행 (${name}): 시/도가 비어 있어 제외됨`);
+    }
+
+    const finalSido=sido||"";
+    if(!finalSido)return null;
+    const rentalFee=WedigySchema.num(mapped.baseRentalFee);
+    const mealPrice=WedigySchema.num(mapped.mealPriceAdult,1);
+    const minGuarantee=WedigySchema.num(mapped.minGuarantee,1);
+    const parkingSpaces=WedigySchema.num(mapped.parkingSpaces);
+    const transitLevel=WedigySchema.num(mapped.transitLevel,1,5);
+    const foodScore=WedigySchema.num(mapped.foodScore,1,5);
+    const promoText=String(mapped.promoBenefitText||"").trim(),memo=String(mapped.adminMemo||"").trim();
+    const verified=String(mapped.lastVerified||"").trim(),id=WedigySchema.cleanId(mapped.id,"v-xl-"+Date.now()+"-"+rowNum);
+    const item={id,region:finalSido,sido:finalSido,sigungu,name,hallName,tierGrade:String(mapped.tierGrade||"").trim(),address:(finalSido+" "+sigungu).trim(),floor:hallName,
+      minGuarantee,interiorStyle:WedigySchema.normalizeMood(mapped.interiorStyle),foodType:String(mapped.foodType||"").trim(),foodScore,parkingSpaces,transitLevel,lastVerified:verified,memo,
+      verificationStatus:String(mapped.verificationStatus||""),source:String(mapped.source||""),photoUrl:String(mapped.photoUrl||""),
+      adminPrivate:{baseRentalFee:rentalFee,mealPriceAdult:mealPrice,promoBenefitText:promoText,promoActive:!!promoText,adminMemo:memo}};
+    item.publicationHold=WedigySchema.isHold(item);
+    if(item.publicationHold)warnings.push(rowNum+"행 "+name+" : 비공개 견적, 공개 DB 가격 제외");
+    return item;
+  }
+
+  window.handleExcelFileSelect = async function(e) {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!window.XLSX) {
+      alert("엑셀 라이브러리(SheetJS)를 불러오지 못했습니다.");
+      return;
+    }
+
+    try {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: "array" });
+      if(!wb.SheetNames.includes("venues")&&!file.name.toLowerCase().endsWith(".csv"))throw Error("venues 시트 없음");
+      const sheetName = wb.SheetNames.includes("venues") ? "venues" : wb.SheetNames[0];
+      const ws = wb.Sheets[sheetName];
+      const rawRows = XLSX.utils.sheet_to_json(ws, { defval: "" });
+
+      if (!rawRows.length) {
+        alert("선택한 시트에 데이터가 없습니다.");
+        return;
+      }
+
+      const warnings = [];
+      const items = rawRows
+        .map((r, i) => normalizeImportedRow(r, i + 2, warnings))
+        .filter(Boolean);
+
+      if (!items.length) {
+        alert("유효한 웨딩홀 행이 없습니다. 시트 헤더와 필수값(웨딩홀명, 홀명)을 확인해 주세요.");
+        return;
+      }
+
+      if(new Set(items.map(v=>v.id)).size!==items.length||new Set(items.map(makeVenueKey)).size!==items.length){alert("중복 ID 또는 홀명 발견: 엑셀을 수정하세요.");return;}
+      pendingImport = { items, warnings };
+      openExcelPreviewModal(file.name, sheetName, items, warnings);
+    } catch (err) {
+      console.error(err);
+      alert("엑셀 파일을 읽는 중 오류가 발생했습니다.");
+    }
+  };
+
+  function openExcelPreviewModal(fileName, sheetName, items, warnings) {
+    const summaryEl = document.getElementById("excelPreviewSummary");
+    const warnEl = document.getElementById("excelPreviewWarnings");
+    const bodyEl = document.getElementById("excelPreviewBody");
+
+    summaryEl.innerHTML = `
+      <strong>파일:</strong> ${escapeHtml(fileName)} (시트: <code>${escapeHtml(sheetName)}</code>) ·
+      <strong>인식된 행:</strong> ${items.length}건 ·
+      <strong>현재 DB:</strong> ${venues.length}건
+    `;
+
+    if (warnings.length) {
+      warnEl.style.display = "block";
+      warnEl.innerHTML = `<strong>주의/보정 안내 (${warnings.length}건):</strong><br>` + warnings.slice(0, 15).map(escapeHtml).join("<br>");
+    } else {
+      warnEl.style.display = "none";
+      warnEl.innerHTML = "";
+    }
+
+    bodyEl.innerHTML = items.slice(0, 50).map((v, idx) => {
+      const priv = v.adminPrivate || {};
+      return `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${escapeHtml(v.sido)} ${escapeHtml(v.sigungu)}</td>
+          <td><strong>${escapeHtml(v.name)}</strong> · ${escapeHtml(v.hallName)}</td>
+          <td>${escapeHtml(v.tierGrade)}</td>
+          <td>식대 ${showNum(priv.mealPriceAdult,"원")} / 대관 ${showNum(priv.baseRentalFee,"만원")} / 보증 ${showNum(v.minGuarantee,"명")}</td>
+          <td>${escapeHtml(priv.adminMemo || "")}</td>
+        </tr>
+      `;
+    }).join("");
+
+    document.getElementById("excelPreviewModal").classList.add("open");
+  }
+
+  window.closeExcelPreviewModal = function() {
+    document.getElementById("excelPreviewModal").classList.remove("open");
+  };
+
+  function makeVenueKey(v) {
+    return [
+      String(v.sido || v.region || "").trim().toLowerCase(),
+      String(v.sigungu || "").trim().toLowerCase(),
+      String(v.name || "").trim().toLowerCase(),
+      String(v.hallName || "").trim().toLowerCase()
+    ].join("|");
+  }
+
+  window.applyImportedVenues = async function(mode) {
+    const incoming = pendingImport.items || [];
+    if (!incoming.length) return;
+
+    if (mode === "replace") {
+      if (!confirm(`기존 ${venues.length}건을 지우고 엑셀 ${incoming.length}건으로 덮어쓸까요?`)) return;
+      venues = incoming.slice();
+    } else {
+      const next = venues.slice();
+      const byId = new Map(next.map((v, i) => [String(v.id || ""), i]));
+      const byKey = new Map(next.map((v, i) => [makeVenueKey(v), i]));
+
+      incoming.forEach(item => {
+        const idIdx = item.id && byId.has(item.id) ? byId.get(item.id) : -1;
+        const key = makeVenueKey(item);
+        const keyIdx = byKey.has(key) ? byKey.get(key) : -1;
+        const targetIdx = idIdx >= 0 ? idIdx : keyIdx;
+
+        if (targetIdx >= 0) {
+          const existing = next[targetIdx];
+          next[targetIdx] = {
+            ...existing,
+            ...item,
+            id: existing.id || item.id,
+            publicationHold:WedigySchema.isHold(existing)||WedigySchema.isHold(item),
+            adminPrivate: {
+              ...(existing.adminPrivate || {}),
+              ...(item.adminPrivate || {})
+            }
+          };
+        } else {
+          next.push(item);
+        }
+      });
+      venues = next;
+    }
+
+    try {
+      selectedIds.clear();
+      currentPage = 1;
+      await persistVenues();
+      window.closeExcelPreviewModal();
+      populateSearchSidoOptions();
+      renderVenueTable();
+      alert(`엑셀 ${incoming.length}건이 ${mode === "replace" ? "덮어쓰기" : "병합"} 저장되었습니다.`);
+    } catch (err) {
+      console.error(err);
+      alert("DB 저장 중 오류가 발생했습니다.");
+    }
+  };
+
+  window.toggleSelectVenue = function(id, checked) {
+    if (checked) selectedIds.add(id);
+    else selectedIds.delete(id);
+    updateCounts(getFilteredVenuesWithIndex().length);
+  };
+
+  window.toggleSelectAll = function(checked) {
+    selectedIds.clear();
+    if (checked) {
+      venues.forEach(v => selectedIds.add(v.id));
+    }
+    renderVenueTable();
+  };
+
+
+  function canonicalBlogUrl(value){try{const u=new URL(String(value||'').trim());if(u.protocol!=='https:'||!['blog.naver.com','m.blog.naver.com'].includes(u.hostname)||u.username||u.password||u.port)return '';const m=u.pathname.match(/^\/([A-Za-z0-9_-]+)\/([0-9]+)\/?$/);if(m)return 'https://blog.naver.com/'+m[1]+'/'+m[2];if(u.pathname==='/PostView.naver'&&/^[A-Za-z0-9_-]+$/.test(u.searchParams.get('blogId')||'')&&/^[0-9]+$/.test(u.searchParams.get('logNo')||''))return 'https://blog.naver.com/'+u.searchParams.get('blogId')+'/'+u.searchParams.get('logNo');return '';}catch{return '';}}
+  let blogHall=null,blogRecords={},blogBusy=false,blogDirty=false,blogSlot='1';
+  const bh=id=>document.getElementById(id), blogStatus=msg=>bh('hallBlogStatus').textContent=msg;
+  function blogAllowed(){return dbReady&&window.wedigyDb&&isAllowedAdmin(window.wedigyAuth?.currentUser);}
+  function blogLock(b){blogBusy=b;['hallBlogSlot','hallBlogSave','hallBlogDelete'].forEach(id=>bh(id).disabled=b);}
+  function blogDisplay(){const s=bh('hallBlogSlot');s.replaceChildren();for(let i=1;i<=10;i++){const r=blogRecords[i];s.add(new Option(i+'번 · '+(r?.title||'미등록'),String(i)));}s.value=blogSlot;const r=blogRecords[blogSlot]||{};bh('hallBlogAuthor').value=r.author||'';bh('hallBlogPost').value=r.title||'';bh('hallBlogUrl').value=r.url||'';bh('hallBlogDisclosure').value=r.disclosure||'';blogDirty=false;bh('hallBlogForm').hidden=false;bh('hallBlogDelete').disabled=!blogRecords[blogSlot];}
+  window.openHallBlogs=async function(index){if(blogBusy||!blogAllowed())return;const v=venues[index];if(!v||!WedigySchema.cleanId(v.id,''))return;blogHall=v;blogSlot='1';blogRecords={};blogDirty=false;bh('hallBlogModal').classList.add('open');bh('hallBlogName').textContent=[v.name,v.hallName,v.sido||v.region,v.sigungu].filter(Boolean).join(' · ');bh('hallBlogForm').hidden=true;bh('hallBlogSlot').replaceChildren();blogStatus('블로그 등록 정보 불러오는 중…');blogLock(true);try{blogRecords=(await window.wedigyDb.ref('hallReviews/'+v.id).once('value')).val()||{};blogLock(false);blogDisplay();blogStatus('슬롯을 선택해 등록 또는 수정하세요.');}catch{blogStatus('연결 실패. Firebase hallReviews 규칙을 게시했는지 확인하세요.');}finally{blogLock(false);if(!bh('hallBlogForm').hidden)bh('hallBlogDelete').disabled=!blogRecords[blogSlot];}};
+  window.closeHallBlogs=function(){if(blogBusy)return;if(blogDirty&&!confirm('저장하지 않은 변경사항을 닫을까요?'))return;blogHall=null;blogDirty=false;bh('hallBlogModal').classList.remove('open');};
+  window.changeHallBlog=function(){if(blogDirty&&!confirm('저장하지 않은 변경사항을 버릴까요?')){bh('hallBlogSlot').value=blogSlot;return;}blogSlot=bh('hallBlogSlot').value;blogDisplay();blogStatus('슬롯을 선택해 등록 또는 수정하세요.');};
+  bh('hallBlogForm').addEventListener('input',()=>{blogDirty=true;});
+  window.saveHallBlog=async function(event){event.preventDefault();if(blogBusy||!blogHall||!blogAllowed())return false;const v=blogHall,slot=blogSlot,url=canonicalBlogUrl(bh('hallBlogUrl').value),author=bh('hallBlogAuthor').value.trim(),title=bh('hallBlogPost').value.trim(),disclosure=bh('hallBlogDisclosure').value;if(!url||!author||!title||!['none','sponsored'].includes(disclosure)){blogStatus('닉네임, 제목, 네이버 게시글 URL, 대가성 여부를 확인하세요.');return false;}if(Object.entries(blogRecords).some(([k,r])=>k!==slot&&r.url===url)){blogStatus('이미 등록된 링크입니다.');return false;}const record={name:String(v.name),hallName:String(v.hallName),author,title,url,disclosure};blogLock(true);try{await window.wedigyDb.ref('hallReviews/'+v.id+'/'+slot).set(record);blogRecords[slot]=record;blogLock(false);blogDisplay();blogStatus('저장 완료 · 해당 세부 홀 후기 영역에 공개됩니다.');}catch{blogStatus('저장 실패. Firebase 규칙 또는 관리자 권한을 확인하세요.');}finally{blogLock(false);bh('hallBlogDelete').disabled=!blogRecords[blogSlot];}return false;};
+  window.deleteHallBlog=async function(){if(blogBusy||!blogHall||!blogAllowed()||!blogRecords[blogSlot]||!confirm('선택한 블로그 링크를 삭제할까요?'))return;blogLock(true);try{await window.wedigyDb.ref('hallReviews/'+blogHall.id+'/'+blogSlot).remove();delete blogRecords[blogSlot];blogLock(false);blogDisplay();blogStatus('삭제 완료.');}catch{blogStatus('삭제 실패. 다시 시도하세요.');}finally{blogLock(false);bh('hallBlogDelete').disabled=!blogRecords[blogSlot];}};
+  // Photo records are saved independently; editing photos never writes price or ad data.
+  let hallPhotoGroup=[],hallPhotoCurrent=null,hallPhotoVersion=0,hallPhotoBusy=false,hallPhotoDirty=false;
+  const hp=id=>document.getElementById(id),hpSchema=()=>window.WedigySchema;
+  function hallPhotoAllowed(){return dbReady&&window.wedigyDb&&isAllowedAdmin(window.wedigyAuth?.currentUser);}
+  function samePhotoCompany(a,b){return ["sido","sigungu","name"].every(k=>WedigySchema.txt(k==="sido"?(a.sido||a.region):a[k])===WedigySchema.txt(k==="sido"?(b.sido||b.region):b[k]))&&WedigySchema.txt(a.address)===WedigySchema.txt(b.address);}
+  function hallPhotoStatus(msg){hp("hallPhotoStatus").textContent=msg;}
+  function hallPhotoLock(busy){hallPhotoBusy=busy;hp("hallPhotoSelect").disabled=busy;hp("hallPhotoSave").disabled=busy;hp("hallPhotoDelete").disabled=busy;}
+  window.openHallPhotos=function(index){
+    if(!hallPhotoAllowed()||!hpSchema().photoKeys){alert("관리자 연결 또는 새로고침이 필요합니다.");return;}
+    const v=venues[index];if(!v||!WedigySchema.cleanId(v.id,""))return;
+    hallPhotoGroup=venues.filter(x=>samePhotoCompany(v,x)&&WedigySchema.cleanId(x.id,""));
+    const select=hp("hallPhotoSelect");select.replaceChildren();
+    for(const x of hallPhotoGroup){select.add(new Option(x.hallName,x.id));}
+    select.value=v.id;hp("hallPhotoCompany").textContent=[v.name,v.sido||v.region,v.sigungu,v.address].filter(Boolean).join(" · ");
+    hp("hallPhotoModal").classList.add("open");hallPhotoDirty=false;hallPhotoLock(false);window.changeHallPhoto();
+  };
+  window.closeHallPhotos=function(){if(hallPhotoBusy)return;if(hallPhotoDirty&&!confirm("저장하지 않은 변경사항을 닫을까요?"))return;hallPhotoVersion++;hallPhotoCurrent=null;hallPhotoDirty=false;hp("hallPhotoModal").classList.remove("open");};
+  window.changeHallPhoto=async function(){
+    const select=hp("hallPhotoSelect");
+    if(hallPhotoDirty&&!confirm("저장하지 않은 변경사항을 버리고 다른 홀을 선택할까요?")){if(hallPhotoCurrent)select.value=hallPhotoCurrent.id;return;}
+    hallPhotoDirty=false;const v=hallPhotoGroup.find(x=>x.id===select.value),version=++hallPhotoVersion;hallPhotoCurrent=null;hp("hallPhotoForm").hidden=true;if(!v)return;
+    hallPhotoStatus("선택한 홀 사진을 불러오는 중…");
+    try{
+      const raw=(await window.wedigyDb.ref("hallPhotos/"+v.id).once("value")).val();
+      if(version!==hallPhotoVersion)return;
+      const S=hpSchema(),r=S.photoRecord(v,{[v.id]:raw})||{};
+      hallPhotoCurrent=v;const fields=hp("hallPhotoFields");fields.replaceChildren();
+      S.photoKeys.forEach((key,i)=>{const label=document.createElement("label");label.textContent=i?"추가 사진 "+i:"대표 사진 (필수)";
+        const input=document.createElement("input");input.type="url";input.id="hallPhoto-"+key;input.maxLength=1000;input.placeholder="https://ik.imagekit.io/…";input.required=i===0;input.value=S.photoUrl(r[key]);label.append(input);
+        const img=document.createElement("img");img.alt=i?"추가 사진 미리보기":"대표 사진 미리보기";img.style.cssText="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-top:6px";img.referrerPolicy="no-referrer";img.onerror=()=>{img.hidden=true;};
+        function preview(){const url=S.photoUrl(input.value);img.hidden=!url;if(url)img.src=url;else img.removeAttribute("src");}
+        input.addEventListener("change",preview);label.append(img);fields.append(label);preview();
+      });
+      hp("hallPhotoSource").value=r.source||"";hp("hallPhotoPermission").checked=false;
+      hp("hallPhotoForm").hidden=false;hallPhotoStatus(raw&&!r.cover?"기존 사진 정보와 홀 이름이 일치하지 않습니다. 확인 후 새로 등록하세요.":r.cover?"등록된 사진을 수정할 수 있습니다.":"아직 등록된 사진이 없습니다.");
+    }catch{if(version===hallPhotoVersion)hallPhotoStatus("사진 DB에 연결하지 못했습니다. Firebase hallPhotos 규칙을 확인하세요.");}
+  };
+  hp("hallPhotoForm").addEventListener("input",()=>{hallPhotoDirty=true;});
+  window.saveHallPhotos=async function(event){
+    event.preventDefault();if(hallPhotoBusy||!hallPhotoCurrent||!hallPhotoAllowed())return false;
+    const v=hallPhotoCurrent,S=hpSchema(),data={...S.photoIdentity(v),source:hp("hallPhotoSource").value};
+    if(!S.photoSources.includes(data.source)||!hp("hallPhotoPermission").checked){alert("출처와 사진 게시 권한을 확인하세요.");return false;}
+    for(const key of S.photoKeys){const raw=hp("hallPhoto-"+key).value.trim(),url=S.photoUrl(raw);if(raw&&!url){alert("ImageKit 또는 Cloudinary의 올바른 HTTPS 이미지 주소를 입력하세요.");return false;}if(url)data[key]=url;}
+    if(!data.cover){alert("대표 사진을 등록하세요.");return false;}
+    hallPhotoLock(true);try{await window.wedigyDb.ref("hallPhotos/"+v.id).set(data);hallPhotoDirty=false;hallPhotoStatus("저장 완료 · "+v.hallName+" 사진을 공개했습니다.");}catch{hallPhotoStatus("저장 실패. Firebase 사진 DB 규칙을 확인하세요.");}finally{hallPhotoLock(false);}return false;
+  };
+  window.deleteHallPhotos=async function(){
+    if(hallPhotoBusy||!hallPhotoCurrent||!hallPhotoAllowed()||!confirm(hallPhotoCurrent.hallName+"의 사진 등록 정보를 모두 삭제할까요?"))return;
+    const v=hallPhotoCurrent;hallPhotoLock(true);try{await window.wedigyDb.ref("hallPhotos/"+v.id).remove();hallPhotoDirty=false;hallPhotoLock(false);await window.changeHallPhoto();hallPhotoStatus("사진 등록 정보 삭제 완료. 원본 파일은 이미지 서버에서 별도 관리하세요.");}catch{hallPhotoStatus("삭제 실패. 다시 시도하세요.");}finally{hallPhotoLock(false);}
+  };
+
+  window.openEditModal = function(index) {
+    const v = venues[index];
+    if (!v) return;
+    const priv = v.adminPrivate || {};
+    document.getElementById("editIndex").value = index;
+    document.getElementById("eSido").value = v.sido || v.region || "";
+    document.getElementById("eSigungu").value = v.sigungu || "";
+    document.getElementById("eName").value = v.name || "";
+    document.getElementById("eHallName").value = v.hallName || "";
+    document.getElementById("eTier").value = v.tierGrade || "";
+    document.getElementById("eMealPrice").value = priv.mealPriceAdult ?? "";
+    document.getElementById("eRentalFee").value = priv.baseRentalFee ?? "";
+    document.getElementById("eMinGuarantee").value = v.minGuarantee ?? "";
+    document.getElementById("eInteriorStyle").value = v.interiorStyle || "";
+    document.getElementById("eFoodType").value = v.foodType || "";
+    document.getElementById("eParking").value = v.parkingSpaces ?? "";
+    document.getElementById("eTransit").value = v.transitLevel ?? "";
+    document.getElementById("eFoodScore").value = v.foodScore ?? "";
+    document.getElementById("ePromoText").value = priv.promoBenefitText || "";
+    document.getElementById("eHold").checked=WedigySchema.isHold(v);
+    document.getElementById("eMemo").value = priv.adminMemo || v.memo || "";
+    document.getElementById("editVenueModal").classList.add("open");if(window.innerWidth<=1280)document.getElementById("editVenueModal").scrollIntoView({behavior:"smooth",block:"start"});
+  };
+
+  window.closeEditModal = function() {
+    document.getElementById("editVenueModal").classList.remove("open");
+  };
+
+  window.saveVenueEdit = async function(e) {
+    e.preventDefault();
+    const index = Number(document.getElementById("editIndex").value);
+    const v = venues[index];
+    if (!v) return false;
+
+    const sido = document.getElementById("eSido").value.trim();
+    const sigungu = document.getElementById("eSigungu").value.trim();
+    const hallName = document.getElementById("eHallName").value.trim();
+    const rentalFee = fieldNum("eRentalFee");
+    const mealPrice = fieldNum("eMealPrice",1);
+    const memo = document.getElementById("eMemo").value.trim();
+    const promoText = document.getElementById("ePromoText").value.trim();
+
+    v.region = sido;
+    v.sido = sido;
+    v.sigungu = sigungu;
+    v.address = `${sido} ${sigungu}`;
+    v.name = document.getElementById("eName").value.trim();
+    v.hallName = hallName;
+    v.floor = hallName;
+    v.tierGrade = document.getElementById("eTier").value;
+    v.minGuarantee = fieldNum("eMinGuarantee",1);
+    v.interiorStyle = document.getElementById("eInteriorStyle").value;
+    v.foodType = document.getElementById("eFoodType").value;
+    v.parkingSpaces = fieldNum("eParking");
+    v.transitLevel = fieldNum("eTransit",1,5);
+    v.foodScore = fieldNum("eFoodScore",1,5);
+    v.lastVerified = new Date().toISOString().slice(0, 10);
+    v.memo = memo;
+    v.publicationHold=document.getElementById("eHold").checked;
+    v.adminPrivate = {
+      ...(v.adminPrivate || {}),
+      baseRentalFee: rentalFee,
+      publicationHold:v.publicationHold,
+      mealPriceAdult: mealPrice,
+      promoBenefitText: promoText,
+      promoActive: !!promoText,
+      adminMemo: memo
+    };
+
+    try {
+      await persistVenues();
+      window.closeEditModal();
+      populateSearchSidoOptions();
+      renderVenueTable();
+      alert("세부 항목과 메모가 저장되었습니다.");
+    } catch (err) {
+      console.error(err);
+      alert("저장 중 오류가 발생했습니다.");
+    }
+    return false;
+  };
+
+  function renderAdSlots() {
+    const wrap = document.getElementById("adSlotsList");
+    if (!wrap) return;
+    wrap.innerHTML = adSlots.map((s, i) => `
+      <div class="ad-item">
+        <div>
+          <label style="font-size:12px;font-weight:700;display:block;">
+            <input type="checkbox" id="adEn_${i}" ${s.enabled ? "checked" : ""} /> 사용 (${escapeHtml(s.label)})
+          </label>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input type="text" id="adImg_${i}" placeholder="배너 사진·동영상 URL (ImageKit 공개 주소)" value="${escapeHtml(s.codeOrImg || "")}" />
+          <input type="text" id="adLink_${i}" placeholder="클릭 이동 링크 URL (선택)" value="${escapeHtml(s.linkUrl || "")}" />
+        </div>
+        <div style="font-size:11.5px;color:#666;">슬롯 #${i + 1}</div>
+      </div>
+    `).join("");
+  }
+
+  window.handleAddVenue = async function(e) {
+    e.preventDefault();
+    const sido = document.getElementById("vSido").value.trim();
+    const sigungu = document.getElementById("vSigungu").value.trim();
+    const name = document.getElementById("vName").value.trim();
+    const hallName = document.getElementById("vHallName").value.trim();
+    const tierGrade = document.getElementById("vTier").value;
+    const mealPriceAdult = fieldNum("vMealPrice",1);
+    const baseRentalFee = fieldNum("vRentalFee");
+    const minGuarantee = fieldNum("vMinGuarantee",1);
+    const interiorStyle = document.getElementById("vInteriorStyle").value;
+    const foodType = document.getElementById("vFoodType").value;
+    const parkingSpaces = fieldNum("vParking");
+    const promoText = document.getElementById("vPromoText").value.trim();
+    const memo = document.getElementById("vMemo").value.trim();
+
+    const newItem = {
+      id: "v-custom-" + Date.now(),
+      region: sido,
+      sido,
+      sigungu,
+      name,
+      hallName,
+      tierGrade,
+      address: `${sido} ${sigungu}`,
+      floor: hallName,
+      minGuarantee,
+      interiorStyle,
+      foodType,
+      foodScore: fieldNum("vFoodScore",1,5),
+      parkingSpaces,
+      transitLevel: fieldNum("vTransit",1,5),
+      lastVerified: new Date().toISOString().slice(0, 10),
+      memo,
+      publicationHold:document.getElementById("vHold").checked,
+      adminPrivate: {
+        baseRentalFee,
+        mealPriceAdult,
+        promoBenefitText: promoText,
+        promoActive: !!promoText,
+        adminMemo: memo
+      }
+    };
+
+    try {
+      venues.unshift(newItem);
+      currentPage = 1;
+      await persistVenues();
+      document.getElementById("addVenueForm").reset();
+      populateSearchSidoOptions();
+      renderVenueTable();
+      alert("웨딩홀과 메모가 추가되고 DB에 저장되었습니다.");
+    } catch (err) {
+      console.error(err);
+      alert("저장 중 오류가 발생했습니다.");
+    }
+    return false;
+  };
+
+  window.deleteVenue = async function(index) {
+    if (!confirm("해당 웨딩홀을 삭제할까요?")) return;
+    try {
+      const removed = venues[index];
+      if (removed) selectedIds.delete(removed.id);
+      venues.splice(index, 1);
+      await persistVenues();
+      populateSearchSidoOptions();
+      renderVenueTable();
+    } catch (err) {
+      console.error(err);
+      alert("삭제 중 오류가 발생했습니다.");
+    }
+  };
+
+  window.deleteSelectedVenues = async function() {
+    if (!selectedIds.size) {
+      alert("삭제할 항목을 먼저 선택해 주세요.");
+      return;
+    }
+    if (!confirm(`선택한 ${selectedIds.size}건을 삭제하시겠습니까?`)) return;
+    try {
+      venues = venues.filter(v => !selectedIds.has(v.id));
+      selectedIds.clear();
+      await persistVenues();
+      populateSearchSidoOptions();
+      renderVenueTable();
+      alert("선택한 웨딩홀이 삭제되었습니다.");
+    } catch (err) {
+      console.error(err);
+      alert("선택 삭제 중 오류가 발생했습니다.");
+    }
+  };
+
+  window.deleteAllVenues = async function() {
+    if (!venues.length) {
+      alert("삭제할 웨딩홀 데이터가 없습니다.");
+      return;
+    }
+    if (!confirm(`등록된 웨딩홀 ${venues.length}건을 모두 삭제하시겠습니까?`)) return;
+    if (!confirm("정말 전체 삭제할까요? Realtime DB의 halls 데이터도 비워집니다.")) return;
+
+    try {
+      venues = [];
+      selectedIds.clear();
+      currentPage = 1;
+      await persistVenues();
+      populateSearchSidoOptions();
+      renderVenueTable();
+      alert("전체 웨딩홀 데이터가 삭제되었습니다.");
+    } catch (err) {
+      console.error(err);
+      alert("전체 삭제 중 오류가 발생했습니다.");
+    }
+  };
+
+  window.pushAllToRealtimeDB = async function() {
+    if (!venues.length && Array.isArray(window.WEDIGY_INITIAL_VENUES)) {
+      venues = window.WEDIGY_INITIAL_VENUES.slice();
+      ensureVenueIds();
+      localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(venues.map(WedigySchema.publicVenue)));
+      populateSearchSidoOptions();
+      renderVenueTable();
+    }
+    if (!window.wedigyDb) {
+      alert("Realtime DB 연결 객체가 없습니다.");
+      return;
+    }
+    try {
+      await persistVenues();
+      alert("현재 웨딩홀 목록이 Realtime DB에 동기화되었습니다.");
+    } catch (err) {
+      console.error(err);
+      alert("동기화 중 오류가 발생했습니다.");
+    }
+  };
+
+  window.saveDemoAds=async function(){
+    if(!dbReady||!window.wedigyDb||!isAllowedAdmin(window.wedigyAuth?.currentUser)){alert("관리자 DB 권한 확인 필요");return;}
+    const input=document.getElementById('demoAdsEnabled'),button=document.getElementById('demoAdsSave'),status=document.getElementById('demoAdsStatus');
+    const enabled=input.checked;input.disabled=true;button.disabled=true;status.textContent='저장 중…';
+    try{const r=await window.wedigyDb.ref('adSlots').transaction(current=>WedigyAds.mergeDemo(current,enabled));if(!r.committed)throw Error('저장 취소');try{localStorage.setItem(STORAGE_KEY_ADS,JSON.stringify(r.snapshot.val()));}catch{}status.textContent=enabled?'예시 광고 표시 중':'예시 광고 숨김';}
+    catch(e){console.error(e);status.textContent='저장 실패 · 다시 시도해 주세요.';}
+    finally{input.disabled=false;button.disabled=false;}
+  };
+  window.saveAdSlots = async function() {
+    if(!dbReady||!window.wedigyDb||!isAllowedAdmin(window.wedigyAuth?.currentUser)){alert("관리자 DB 권한 확인 필요");return;}
+    const next=adSlots.map((s,i)=>({...s,enabled:!!document.getElementById(`adEn_${i}`).checked,codeOrImg:document.getElementById(`adImg_${i}`).value.trim(),linkUrl:document.getElementById(`adLink_${i}`).value.trim()}));
+    if(next.some(s=>s.enabled&&(!WedigyAds.url(s.codeOrImg,true)||(s.linkUrl&&!WedigyAds.url(s.linkUrl))))){alert("광고 사진·동영상 또는 링크를 확인해 주세요.");return;}
+    try{
+      const result=await window.wedigyDb.ref("adSlots").transaction(current=>WedigyAds.mergeGlobal(current,next));
+      if(!result.committed)throw Error("저장이 취소됨");
+      adSlots=next;regionalAdRows=WedigyAds.rows(result.snapshot.val()).filter(WedigyAds.isRegional);
+      localStorage.setItem(STORAGE_KEY_ADS,JSON.stringify(result.snapshot.val()));
+      alert("광고 슬롯 설정이 저장되었습니다.");
+    }catch(err){console.error(err);alert("광고 설정 DB 저장 중 오류가 발생했습니다.");}
+  };
+  function selectedRegionalAdTarget(){
+    const sido=document.getElementById("regionalAdSido"),city=document.getElementById("regionalAdCity");
+    if(!sido?.value||!city||city.disabled||city.value==="__select__"||!city.selectedOptions.length||city.selectedOptions[0].disabled)return null;
+    return WedigyAds.target(sido.value,city.value);
+  }
+  function setupRegionalAds(){
+    const sido=document.getElementById("regionalAdSido"),city=document.getElementById("regionalAdCity"),search=document.getElementById("regionalAdCitySearch"),load=document.getElementById("loadRegionalAdsBtn");
+    if(!sido||!city||!search||!load)return;
+    if(sido.options.length===1)for(const name of WedigyAds.REGIONS){sido.append(new Option(name,name));}
+    function invalidate(){
+      regionalAdTarget=null;document.getElementById("saveRegionalAdsBtn").disabled=true;document.getElementById("regionalAdSlots").innerHTML="";
+      const target=selectedRegionalAdTarget();load.disabled=!target;
+      document.getElementById("regionalAdStatus").textContent=target?"선택 지역 불러오기를 눌러 주세요.":sido.value?"시·군·구 또는 전체 지역을 선택하세요.":"시·도를 선택하세요.";
+    }
+    function refreshCities(preserve){
+      const selected=sido.value,previous=preserve?city.value:"",norm=x=>String(x||"").replace(/\s+/g,"").toLowerCase(),q=norm(search.value);
+      search.disabled=!selected;city.replaceChildren();
+      if(!selected){city.add(new Option("시·도 먼저 선택","__select__"));city.disabled=true;invalidate();return;}
+      const options=new Map();
+      for(const v of [...venues,...regionalAdRows]){
+        if(WedigyAds.regionName(v.sido||v.region)!==selected)continue;
+        const name=WedigyAds.cityName(selected,v.sigungu);if(!name)continue;
+        if(!options.has(name))options.set(name,[]);
+        options.get(name).push(v.sigungu);
+      }
+      const matches=[...options].filter(([name,aliases])=>!q||[name,selected+name,...aliases.map(x=>selected+x)].some(x=>norm(x).includes(q))).map(([name])=>name).sort((a,b)=>a.localeCompare(b,"ko"));
+      const showAll=!q||norm(selected+" 전체").includes(q);
+      if(q){
+        const placeholder=new Option(!matches.length&&!showAll?"검색 결과 없음":"검색 결과에서 지역 선택","__select__");placeholder.disabled=true;city.add(placeholder);
+      }
+      if(showAll)city.add(new Option(selected+" 전체",""));
+      for(const name of matches)city.add(new Option(name,name));
+      city.disabled=!matches.length&&!showAll;
+      if(previous&&previous!=="__select__"&&matches.includes(previous))city.value=previous;
+      else city.value=q?"__select__":"";
+      invalidate();
+    }
+    sido.onchange=()=>{search.value="";refreshCities(false);};
+    search.oninput=()=>refreshCities(true);
+    city.onchange=invalidate;
+    refreshCities(true);
+  }
+  window.openRegionalAds=async function(){
+    if(!dbReady||!window.wedigyDb||!isAllowedAdmin(window.wedigyAuth?.currentUser)){alert("관리자 DB 권한 확인 필요");return;}
+    const t=selectedRegionalAdTarget();
+    if(!t){alert("시·도와 광고 노출 지역을 선택해 주세요.");return;}
+    const save=document.getElementById("saveRegionalAdsBtn");save.disabled=true;
+    try{regionalAdRows=WedigyAds.rows((await window.wedigyDb.ref("adSlots").once("value")).val()).filter(WedigyAds.isRegional);}catch{alert("지역별 광고 데이터 연결 실패");return;}
+    const selected=selectedRegionalAdTarget();
+    if(!selected||selected.sido!==t.sido||selected.sigungu!==t.sigungu)return;
+    regionalAdTarget=t;const slots=WedigyAds.getRegional(regionalAdRows,t.sido,t.sigungu);
+    document.getElementById("regionalAdStatus").textContent=t.sido+" "+(t.sigungu||"전체")+" · 4개 슬롯";
+    const wrap=document.getElementById("regionalAdSlots");wrap.innerHTML=[1,2,3,4].map(position=>{const s=slots.find(x=>x.position===position)||{};return `<section class="card" style="margin:12px 0;padding:14px;background:#fffdfb"><div class="card-head"><h3 style="font-size:15px;margin:0">배너 ${position}</h3><label><input type="checkbox" id="regEnabled${position}" ${s.enabled===true?"checked":""}> 사용</label></div><div class="grid-form"><label>공개 광고주명<input id="regLabel${position}" maxlength="100" value="${escapeHtml(s.label||"")}" placeholder="웨딩홀·업체명"></label><label>배너 사진·동영상 URL<input id="regImage${position}" maxlength="1000" value="${escapeHtml(s.codeOrImg||"")}" placeholder="ImageKit 공개 URL (.jpg, .webp, .mp4 등)"></label><label>이동 링크<input id="regLink${position}" maxlength="1000" value="${escapeHtml(s.linkUrl||"")}" placeholder="https://업체 페이지"></label><label>노출 시작일<input type="date" id="regStart${position}" value="${escapeHtml(s.startDate||"")}"></label><label>노출 종료일<input type="date" id="regEnd${position}" value="${escapeHtml(s.endDate||"")}"></label></div></section>`;}).join("");
+    save.disabled=false;
+  };
+  window.saveRegionalAds=async function(){
+    if(!regionalAdTarget||!dbReady||!window.wedigyDb||!isAllowedAdmin(window.wedigyAuth?.currentUser)){alert("지역 또는 관리자 권한 확인 필요");return;}
+    const t=regionalAdTarget;const save=document.getElementById("saveRegionalAdsBtn");
+    const next=[1,2,3,4].map(position=>({id:WedigyAds.regionalId(t,position),scope:"regional",sido:t.sido,sigungu:t.sigungu,position,type:"banner",enabled:document.getElementById("regEnabled"+position).checked,label:document.getElementById("regLabel"+position).value.trim(),codeOrImg:document.getElementById("regImage"+position).value.trim(),linkUrl:document.getElementById("regLink"+position).value.trim(),startDate:document.getElementById("regStart"+position).value,endDate:document.getElementById("regEnd"+position).value}));
+    for(const s of next){if(s.enabled&&(!s.label||!WedigyAds.url(s.codeOrImg,true)||(s.linkUrl&&!WedigyAds.url(s.linkUrl)))){alert("배너 "+s.position+"의 광고주명, 사진·동영상, HTTPS 링크를 확인해 주세요.");return;}if(s.startDate&&s.endDate&&s.startDate>s.endDate){alert("배너 "+s.position+"의 게시 기간을 확인해 주세요.");return;}}
+    save.disabled=true;
+    try{const result=await window.wedigyDb.ref("adSlots").transaction(current=>WedigyAds.mergeRegion(current,t.sido,t.sigungu,next));if(!result.committed)throw Error("저장 취소");regionalAdRows=WedigyAds.rows(result.snapshot.val()).filter(WedigyAds.isRegional);try{localStorage.setItem(STORAGE_KEY_ADS,JSON.stringify(result.snapshot.val()));}catch{}alert(t.sido+" "+(t.sigungu||"전체")+" 지역 광고가 저장되었습니다.");}catch(e){alert("권한 또는 연결 오류로 지역 광고 저장에 실패했습니다.");console.error(e);}finally{if(regionalAdTarget===t)save.disabled=false;}
+  };
+
+  let selectedVenueAd=null,venueAdTargets=new Map();
+  function setupVenueAds(){
+    const search=document.getElementById("venueAdSearch"),select=document.getElementById("venueAdSelect"),save=document.getElementById("saveVenueAdBtn");
+    function invalidate(){selectedVenueAd=null;save.disabled=true;document.getElementById("venueAdForm").innerHTML="";document.getElementById("venueAdStatus").textContent="업체를 선택한 뒤 불러오세요.";}
+    function refresh(){invalidate();venueAdTargets=new Map();select.replaceChildren(new Option("업체 선택",""));const q=search.value.trim().toLowerCase();
+      for(const v of venues){const t=WedigyAds.venueTarget(v);if(t&&!venueAdTargets.has(t.key))venueAdTargets.set(t.key,t);}
+      const items=[...venueAdTargets.values()].filter(t=>[t.name,t.sido,t.sigungu,t.address].join(" ").toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name,"ko"));
+      for(const t of items)select.add(new Option(t.name+" · "+[t.sido,t.sigungu,t.address||("주소 미등록 · "+t.hallName+" ("+t.hallId+")")].filter(Boolean).join(" "),t.key));
+    }
+    search.oninput=refresh;select.onchange=invalidate;refresh();
+  }
+  window.openVenueAd=async function(){
+    if(!dbReady||!window.wedigyDb||!isAllowedAdmin(window.wedigyAuth?.currentUser)){alert("관리자 DB 권한 확인 필요");return;}
+    const select=document.getElementById("venueAdSelect"),save=document.getElementById("saveVenueAdBtn"),t=venueAdTargets.get(select.value);if(!t){alert("업체를 선택해 주세요.");return;}
+    save.disabled=true;selectedVenueAd=null;
+    let s;try{s=WedigyAds.getVenue((await window.wedigyDb.ref("adSlots").once("value")).val(),t)||{};}catch{alert("광고 데이터 연결 실패");return;}
+    if(select.value!==t.key)return;selectedVenueAd=t;
+    document.getElementById("venueAdStatus").textContent=t.name+" · 업체 전용 배너";
+    document.getElementById("venueAdForm").innerHTML=`<div class="grid-form"><label><input id="venueAdEnabled" type="checkbox" ${s.enabled===true?"checked":""}> 광고 사용</label><label>혜택 제목<input id="venueAdLabel" maxlength="100" value="${escapeHtml(s.label||"")}" placeholder="업체 제공 혜택 제목"></label><label>배너 사진·동영상 URL<input id="venueAdImage" maxlength="1000" value="${escapeHtml(s.codeOrImg||"")}" placeholder="https://…"></label><label>상담·혜택 링크<input id="venueAdLink" maxlength="1000" value="${escapeHtml(s.linkUrl||"")}" placeholder="https://…"></label><label>게시 시작일<input id="venueAdStart" type="date" value="${escapeHtml(s.startDate||"")}"></label><label>게시 종료일<input id="venueAdEnd" type="date" value="${escapeHtml(s.endDate||"")}"></label><label>공개 혜택 내용<textarea id="venueAdText" maxlength="500" rows="4" placeholder="혜택과 적용 조건 (선택)">${escapeHtml(s.promoText||"")}</textarea></label></div>`;
+    save.disabled=false;
+  };
+  window.saveVenueAd=async function(){
+    const t=selectedVenueAd,save=document.getElementById("saveVenueAdBtn");if(!t||!dbReady||!window.wedigyDb||!isAllowedAdmin(window.wedigyAuth?.currentUser)){alert("업체 또는 관리자 권한 확인 필요");return;}
+    const get=id=>document.getElementById(id).value.trim();
+    const s={id:WedigyAds.venueId(t),scope:"venue",venueKey:t.key,type:"banner",enabled:document.getElementById("venueAdEnabled").checked,label:get("venueAdLabel"),codeOrImg:get("venueAdImage"),linkUrl:get("venueAdLink"),startDate:get("venueAdStart"),endDate:get("venueAdEnd"),promoText:get("venueAdText")};
+    if(s.enabled&&(!s.label||!WedigyAds.url(s.codeOrImg,true)||!WedigyAds.url(s.linkUrl)||!s.startDate||!s.endDate)){alert("혜택 제목, 사진·동영상, HTTPS 상담 링크, 시작·종료일을 입력해 주세요.");return;}
+    if(s.startDate&&s.endDate&&s.startDate>s.endDate){alert("게시 기간을 확인해 주세요.");return;}
+    save.disabled=true;try{const r=await window.wedigyDb.ref("adSlots").transaction(current=>WedigyAds.mergeVenue(current,t,s));if(!r.committed)throw Error("저장 취소");try{localStorage.setItem(STORAGE_KEY_ADS,JSON.stringify(r.snapshot.val()));}catch{}alert(t.name+" 업체 광고가 저장되었습니다.");}catch(e){console.error(e);alert("업체 광고 저장 실패 · 권한 또는 연결 확인");}finally{if(selectedVenueAd===t)save.disabled=false;}
+  };
+
+  let selectedPageAd=null,pageAdTargets=new Map(),inventoryRows=[],inventorySlots=[],selectedInventorySlot=null,adDraft=null,adTotals=null,adDirty=false;
+  const inventoryPageLabels={...WedigyAds.PAGES,regionalInventory:"지역별 배너 4칸 (시·도/시·군·구)",venueInventory:"웨딩홀 업체 전용 프로모션",globalInventory:"전국 공통 설문 결과 인피드"};
+  const slotLabel=pos=>pos.startsWith("top")?"상단 가로 "+pos.slice(-1):pos.startsWith("side")?"우측 세로 "+pos.slice(-1):pos.startsWith("region")?"지역 배너 "+pos.slice(-1):pos.startsWith("result")?"설문 결과 광고 "+pos.slice(-1):"업체 전용 배너";
+  function setupPageAds(){
+    const page=document.getElementById("pageAdPage"),search=document.getElementById("pageAdSearch"),select=document.getElementById("pageAdTarget"),save=document.getElementById("savePageAdsBtn");
+    const modes=[...document.querySelectorAll("[data-ad-mode]")],notes={page:"홈, 설문, 연차 계산기 등 페이지별 상단·우측 배너를 등록합니다.",regionalInventory:"시·도 또는 시·군·구를 선택해 해당 지역에만 노출할 배너 4칸을 관리합니다.",venueInventory:"웨딩홀 업체 상세 페이지의 전용 프로모션을 관리합니다.",globalInventory:"웨딩홀 설문 TOP 5 결과 목록 사이에 노출되는 전국 공통 광고 2칸을 관리합니다."};
+    let mode="page";
+    function setMode(next){mode=next;for(const b of modes)b.setAttribute("aria-pressed",String(b.dataset.adMode===mode));document.getElementById("adModeNote").textContent=notes[mode];document.getElementById("adPageTypeField").hidden=mode!=="page";page.replaceChildren();for(const [key,label] of Object.entries(mode==="page"?WedigyAds.PAGES:{[mode]:inventoryPageLabels[mode]}))page.add(new Option(label,key));search.value="";refresh();}
+    for(const b of modes)b.onclick=()=>{if(b.dataset.adMode===mode)return;if(adDirty&&!confirm("저장하지 않은 광고 변경사항을 버리고 다른 광고 종류를 열까요?"))return;setMode(b.dataset.adMode);};
+    function invalidate(){selectedPageAd=null;selectedInventorySlot=null;adDraft=null;adDirty=false;save.disabled=true;document.getElementById("pageAdForm").innerHTML="";document.getElementById("pageAdMap").innerHTML="";document.getElementById("pageAdStatus").textContent="노출 대상 선택 후 불러오세요.";}
+    function refresh(){invalidate();pageAdTargets=new Map();select.replaceChildren(new Option("대상 선택",""));const p=page.value,q=search.value.trim().toLowerCase(),targets=[];document.getElementById("adTargetSearchField").hidden=!["region","survey","regionalInventory","hall","venueInventory"].includes(p);
+      if(["region","survey","regionalInventory"].includes(p)){const add=(sido="",city="")=>{if(p==="regionalInventory"){const r=WedigyAds.target(sido,city);if(r)targets.push({page:p,...r,key:JSON.stringify([p,r.sido,r.sigungu]),label:r.sido+" "+(r.sigungu||"전체")});}else targets.push(WedigyAds.pageTarget(p,sido,city));};if(p==="survey")add();for(const sido of WedigyAds.REGIONS)add(sido);for(const v of venues)if(v.sigungu)add(v.sido||v.region,v.sigungu);}
+      else if(p==="hall"||p==="venueInventory"){for(const v of venues){const t=WedigyAds.venueTarget(v);if(t)targets.push(p==="hall"?WedigyAds.pageTarget(p,"","",t):{page:p,key:t.key,label:t.name+" · "+[t.sido,t.sigungu,t.address||t.hallName].filter(Boolean).join(" "),venue:t});}}
+      else if(p==="globalInventory")targets.push({page:p,key:p,label:"전국 전체 설문 결과"});
+      else targets.push(WedigyAds.pageTarget(p));
+      for(const t of targets)if(t&&t.label.toLowerCase().includes(q)&&!pageAdTargets.has(t.key)){pageAdTargets.set(t.key,t);select.add(new Option(t.label,t.key));}if(select.options.length===2)select.selectedIndex=1;
+    }
+    page.onchange=()=>{search.value="";refresh();};search.oninput=refresh;select.onchange=invalidate;setMode("page");
+  }
+  function inventoryFor(t){
+    if(t.page==="regionalInventory")return [1,2,3,4].map(n=>({pos:"region"+n,id:WedigyAds.regionalId(t,n),base:{scope:"regional",sido:t.sido,sigungu:t.sigungu,position:n}}));
+    if(t.page==="venueInventory")return [{pos:"promo",id:WedigyAds.venueId(t.venue),base:{scope:"venue",venueKey:t.venue.key}}];
+    if(t.page==="globalInventory")return [2,3].map((n,i)=>({pos:"result"+(i+1),id:"slot-"+n,base:{scope:"global"}}));
+    return WedigyAds.pagePositions(t).map(pos=>({pos,id:WedigyAds.pageId(t,pos),base:{scope:"page",pageKey:t.key,position:pos}}));
+  }
+  function emptyCampaign(desc,base=false){return {id:base?desc.id:"campaign-"+(crypto.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2)),...(base?desc.base:{scope:"campaign",slotId:desc.id}),type:"banner",enabled:false,label:"",codeOrImg:"",linkUrl:"",startDate:"",endDate:"",exclusive:false,promoText:""};}
+  function drawAdMap(){
+    const t=selectedPageAd;if(!t)return;const btn=slot=>{const c=inventoryRows.filter(x=>x.id===slot.id||x.scope==="campaign"&&x.slotId===slot.id).filter(x=>x.enabled).length;return '<button type="button" class="ad-map-slot '+(selectedInventorySlot?.id===slot.id?'selected':'')+'" data-slot="'+escapeHtml(slot.pos)+'" aria-pressed="'+(selectedInventorySlot?.id===slot.id)+'">'+slotLabel(slot.pos)+'<small>'+c+'개 사용 설정</small></button>';};
+    const group=prefix=>inventorySlots.filter(x=>x.pos.startsWith(prefix)).map(btn).join("");
+    const side=group("side"),top=group("top"),regional=group("region"),result=group("result"),promo=group("promo");
+    document.getElementById("pageAdMap").innerHTML='<div class="ad-map-heading"><strong>광고 위치 지도</strong><span>광고 칸을 눌러 해당 위치를 편집하세요</span></div><div class="ad-map-screen"><div class="ad-map-nav">WEDIGY · '+escapeHtml(t.label)+'</div>'+(top?'<div class="ad-map-top">'+top+'</div>':'')+'<div class="ad-map-body"><div class="ad-map-main"><div class="ad-map-placeholder">페이지 본문</div>'+(regional?'<div class="ad-map-region">'+regional+'</div>':'')+(promo||result||'')+'<div class="ad-map-placeholder">웨딩 정보 · 이용 콘텐츠</div></div>'+(side?'<div class="ad-map-side">'+side+'</div>':'')+'</div></div>';
+    document.getElementById("pageAdMap").querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>selectAdSlot(inventorySlots.find(s=>s.pos===b.dataset.slot)));
+  }
+  function selectAdSlot(desc,force=false){if(!desc)return;if(!force&&adDirty&&!confirm("저장하지 않은 변경사항을 버리고 다른 위치를 열까요?"))return;selectedInventorySlot=desc;const base=inventoryRows.find(s=>s.id===desc.id);adDraft=[{...emptyCampaign(desc,true),...base},...WedigyAds.campaignsFor(inventoryRows,desc.id).map(s=>({...s}))];adDirty=false;drawAdMap();drawAdEditor();}
+  function readAdDraft(){if(!adDraft)return;document.querySelectorAll("#pageAdForm [data-campaign-row]").forEach(el=>{const d=adDraft[Number(el.dataset.campaignRow)];el.querySelectorAll("[data-field]").forEach(x=>d[x.dataset.field]=x.type==="checkbox"?x.checked:x.value.trim());});}
+  function drawAdEditor(){const desc=selectedInventorySlot;if(!desc)return;const box=document.getElementById("pageAdForm");const field=(s,k,label,type="text",max=1000)=>'<label>'+label+'<input type="'+type+'" data-field="'+k+'" maxlength="'+max+'" value="'+escapeHtml(s[k]||"")+'"></label>';
+    box.innerHTML='<div class="ad-editor-head"><div><h3>'+slotLabel(desc.pos)+'</h3><p>같은 위치의 활성 광고는 순환하며, 독점 광고는 계약 기간 동안 이 위치를 단독 사용합니다.</p></div><button type="button" class="btn" id="addAdCampaign">+ 광고주 추가</button></div>'+adDraft.map((s,i)=>{const metrics=adTotals?.[WedigyAds.metricKey(s.id)];return '<section class="ad-campaign-card" data-campaign-row="'+i+'"><div class="ad-editor-head"><h4>'+(i?"추가 광고 "+i:"기본 광고 (기존 설정)")+'</h4><span>'+(adTotals===null?'집계 불러오기 전':('노출 '+(metrics?.view||0)+' · 클릭 '+(metrics?.click||0)))+'</span>'+(i?'<button type="button" class="btn" data-remove-ad="'+i+'">제거</button>':'')+'</div><div class="ad-editor-flags"><label><input type="checkbox" data-field="enabled" '+(s.enabled?'checked':'')+'> 광고 사용</label><label><input type="checkbox" data-field="exclusive" '+(s.exclusive?'checked':'')+'> 이 위치 독점</label></div><div class="grid-form">'+field(s,"label","광고주명","text",100)+field(s,"codeOrImg","사진·동영상 URL")+field(s,"linkUrl","이동 HTTPS 링크")+field(s,"startDate","게시 시작일","date")+field(s,"endDate","게시 종료일","date")+(desc.pos==="promo"?'<label>공개 혜택 내용<textarea data-field="promoText" maxlength="500" rows="3">'+escapeHtml(s.promoText||"")+'</textarea></label>':'')+'</div></section>';}).join("");
+    box.oninput=()=>{adDirty=true;};box.onchange=()=>{adDirty=true;};
+    document.getElementById("addAdCampaign").onclick=()=>{readAdDraft();if(adDraft.length>=12){alert("광고 위치당 최대 12개 광고까지 등록할 수 있습니다.");return;}adDraft.push(emptyCampaign(desc));adDirty=true;drawAdEditor();};
+    box.querySelectorAll("[data-remove-ad]").forEach(b=>b.onclick=()=>{if(!confirm("목록에서 이 광고주를 제거할까요? 저장 전에는 반영되지 않습니다."))return;readAdDraft();adDraft.splice(Number(b.dataset.removeAd),1);adDirty=true;drawAdEditor();});
+    document.getElementById("savePageAdsBtn").disabled=false;
+  }
+  window.openPageAds=async function(){
+    if(!dbReady||!window.wedigyDb||!isAllowedAdmin(window.wedigyAuth?.currentUser)){alert("관리자 DB 권한 확인 필요");return;}
+    const select=document.getElementById("pageAdTarget"),t=pageAdTargets.get(select.value);if(!t){alert("노출 대상을 선택해 주세요.");return;}
+    if(adDirty&&!confirm("저장하지 않은 변경사항을 버리고 다시 불러올까요?"))return;
+    try{const snap=await window.wedigyDb.ref("adSlots").once("value");if(select.value!==t.key)return;inventoryRows=WedigyAds.rows(snap.val());selectedPageAd=t;inventorySlots=inventoryFor(t);document.getElementById("pageAdStatus").textContent=t.label;selectAdSlot(inventorySlots[0],true);}catch{alert("광고 불러오기 실패");}
+  };
+  window.savePageAds=async function(){
+    const t=selectedPageAd,desc=selectedInventorySlot,save=document.getElementById("savePageAdsBtn");if(!t||!desc||!dbReady||!isAllowedAdmin(window.wedigyAuth?.currentUser))return;readAdDraft();
+    const next=adDraft.map(s=>({...s}));for(const s of next){if(s.enabled&&(!s.label||!WedigyAds.url(s.codeOrImg,true)||!WedigyAds.url(s.linkUrl)||!s.startDate||!s.endDate)){alert("사용 광고의 이름·소재 URL·이동 링크·게시 기간을 입력하세요.");return;}if(s.startDate&&s.endDate&&s.startDate>s.endDate){alert("게시 기간을 확인하세요.");return;}}
+    const ex=next.filter(s=>s.enabled&&s.exclusive);if(ex.some((a,i)=>ex.slice(i+1).some(b=>a.startDate<=b.endDate&&b.startDate<=a.endDate))){alert("같은 기간에 독점 광고를 두 개 이상 지정할 수 없습니다.");return;}
+    save.disabled=true;try{const r=await window.wedigyDb.ref("adSlots").transaction(current=>WedigyAds.mergeCampaignSlot(current,desc.id,next[0],next.slice(1)));if(!r.committed)throw Error("저장 취소");inventoryRows=WedigyAds.rows(r.snapshot.val());try{localStorage.setItem(STORAGE_KEY_ADS,JSON.stringify(inventoryRows));}catch{}adDirty=false;drawAdMap();if(WedigyAds.statsEnabled(inventoryRows))try{await WedigyAds.syncMetricRegistry(inventoryRows);}catch{document.getElementById("adMetricsStatus").textContent="광고는 저장되었습니다. 집계 연결을 다시 눌러 주세요.";}alert(t.label+" · "+slotLabel(desc.pos)+" 광고 저장 완료");}catch(e){console.error(e);alert("권한 또는 연결 오류로 광고 저장 실패");}finally{if(selectedInventorySlot===desc)save.disabled=false;}
+  };
+  window.connectAdMetrics=async function(){
+    const status=document.getElementById("adMetricsStatus");if(!dbReady||!isAllowedAdmin(window.wedigyAuth?.currentUser))return;status.textContent="집계 연결 확인 중…";try{const slots=(await window.wedigyDb.ref("adSlots").once("value")).val();await WedigyAds.readMetricTotals();await WedigyAds.syncMetricRegistry(slots);const r=await window.wedigyDb.ref("adSlots").transaction(current=>WedigyAds.mergeStatsConfig(current,true));if(!r.committed)throw Error("저장 취소");status.textContent="집계 연결 완료 · 유료 광고만 집계합니다.";await window.refreshAdMetrics();}catch(e){status.textContent="집계 규칙이 아직 게시되지 않았거나 연결이 실패했습니다. 기존 광고는 정상 표시됩니다.";console.warn(e);}
+  };
+  window.stopAdMetrics=async function(){if(!dbReady||!isAllowedAdmin(window.wedigyAuth?.currentUser))return;try{await window.wedigyDb.ref("adSlots").transaction(s=>WedigyAds.mergeStatsConfig(s,false));await window.wedigyDb.ref("adMetricRegistry").set(null);document.getElementById("adMetricsStatus").textContent="새 집계 중지 · 이전 통계 보존";}catch{document.getElementById("adMetricsStatus").textContent="중지 상태 확인 필요";}};
+  window.refreshAdMetrics=async function(){const status=document.getElementById("adMetricsStatus");if(!dbReady||!isAllowedAdmin(window.wedigyAuth?.currentUser))return;try{adTotals=await WedigyAds.readMetricTotals();status.textContent="누적 유효 노출·클릭 집계 불러옴";if(adDraft){readAdDraft();drawAdEditor();}}catch{status.textContent="Firebase 집계 규칙 게시 후 이용할 수 있습니다.";adTotals=null;}};
+
+  window.logoutAdmin = async function() {
+    disposeAdminFrames();
+    if (window.wedigyAuth) {
+      try { await window.wedigyAuth.signOut(); } catch (e) {}
+    }
+    window.location.replace("./index.html");
+  };
+
+
+  const adminTabs=[["adminVenuesTab","adminVenuesPanel","venues"],["adminAdsTab","adminAdsPanel","ads"],["adminSdmTab","adminSdmPanel","sdm"],["adminCommunityTab","adminCommunityPanel","community"],["adminArchiveTab","adminArchivePanel","archive"]];
+  const adminFrames=Array.from(document.querySelectorAll("iframe[data-admin-src]"));
+  const tabContainer=document.querySelector("#adminApp>.wg-admin-content>.container");
+  const refreshPanel=document.getElementById("adminRefreshTab");
+  let activeAdminTab="venues";
+  function hashTab(){const k=location.hash.slice(1);return adminTabs.some(t=>t[2]===k)?k:"venues";}
+  function ensureAdminFrames(){
+    if(!isAllowedAdmin(window.wedigyAuth?.currentUser))return;
+    for(const frame of adminFrames){
+      if(frame.getAttribute("src"))continue;
+      const url=new URL(frame.dataset.adminSrc,location.origin);
+      url.searchParams.set("embedded","1");url.searchParams.set("v","20261226workspace");
+      const provider=new URLSearchParams(location.search).get("provider");
+      if(provider&&frame.id==="adminSdmPanelFrame")url.searchParams.set("provider",provider);
+      frame.parentElement.classList.remove("wg-frame-loaded");
+      frame.onload=()=>{if(frame.getAttribute("src"))frame.parentElement.classList.add("wg-frame-loaded");};
+      frame.src=url.href;
+    }
+  }
+  function disposeAdminFrames(){
+    for(const frame of adminFrames){frame.onload=null;frame.removeAttribute("src");frame.parentElement.classList.remove("wg-frame-loaded");}
+  }
+  function showAdminTab(name,update=false){
+    const target=adminTabs.find(t=>t[2]===name)||adminTabs[0];
+    const panel=document.getElementById(target[1]);
+    for(const [tab,panelId,key] of adminTabs){
+      const active=key===target[2];const b=document.getElementById(tab);
+      b.setAttribute("aria-selected",String(active));b.tabIndex=active?0:-1;document.getElementById(panelId).hidden=!active;
+    }
+    const external=panel.classList.contains("wg-admin-frame-panel");
+    tabContainer.classList.toggle("wg-external-active",external);refreshPanel.hidden=!external;
+    if(activeAdminTab!==target[2])tabContainer.scrollTop=0;
+    activeAdminTab=target[2];ensureAdminFrames();
+    if(update&&hashTab()!==target[2])history.pushState(null,"",location.pathname+location.search+(target[2]==="venues"?"":"#"+target[2]));
+  }
+  for(const [tab,,key] of adminTabs){
+    const button=document.getElementById(tab);button.onclick=()=>showAdminTab(key,true);
+    button.onkeydown=e=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End"].includes(e.key))return;e.preventDefault();
+      const i=adminTabs.findIndex(t=>t[2]===key);const next=e.key==="Home"?0:e.key==="End"?adminTabs.length-1:(i+(["ArrowLeft","ArrowUp"].includes(e.key)?-1:1)+adminTabs.length)%adminTabs.length;
+      showAdminTab(adminTabs[next][2],true);document.getElementById(adminTabs[next][0]).focus();};
+  }
+  document.querySelectorAll("#adminApp .wg-admin-sidebar a[href='/admin.html']").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();showAdminTab("venues",true);}));
+  window.addEventListener("popstate",()=>showAdminTab(hashTab()));
+  window.addEventListener("hashchange",()=>showAdminTab(hashTab()));
+  window.addEventListener("message",e=>{
+    if(e.origin!==location.origin||!adminFrames.some(f=>f.contentWindow===e.source)||e.data?.type!=="wedigy-admin-tab"||!isAllowedAdmin(window.wedigyAuth?.currentUser))return;
+    if(adminTabs.some(t=>t[2]===e.data.tab))showAdminTab(e.data.tab,true);
+  });
+  refreshPanel.onclick=()=>{const panel=adminTabs.find(t=>t[2]===activeAdminTab);const frame=panel&&document.getElementById(panel[1]+"Frame");if(frame&&frame.src&&confirm("현재 탭을 다시 불러올까요? 저장하지 않은 내용은 사라질 수 있습니다.")){frame.parentElement.classList.remove("wg-frame-loaded");frame.src=frame.src;}};
+  showAdminTab(hashTab());
+  verifyAccess();
+
+})();
+</script>
+</body>
+</html>
+
