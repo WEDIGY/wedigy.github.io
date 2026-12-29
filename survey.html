@@ -320,7 +320,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="./firebase-config.js"></script>
-<script src="./wedigy-schema.js"></script><script src="./wedigy-ads.js?v=20261224ads3"></script>
+<script src="./wedigy-schema.js?v=20261229-price"></script><script src="./wedigy-ads.js?v=20261224ads3"></script>
 
 <script>
 const DEFAULT_SDM_EXTRA_COST_MANWON = 390; // 스드메·필수 부대비용 기본 기준(만원)
@@ -449,8 +449,8 @@ function getVenueCity(v) { return normalizeCityRegion(getVenueSido(v), getVenueS
 function getVenueRentalFee(v){return WedigySchema.rent(v);}
 function getActiveVenues(){return (state.venues||[]).filter(v=>v&&v.name&&v.hallName);}
 function getGuestCount(){return WedigySchema.num(state.preNeeds?.guestScalePref,1);}
-function rentalLabel(v){const n=getVenueRentalFee(v);return n===null?"문의":n===0?"0원 표기·조건 문의":n.toLocaleString()+"만 원";}
-function mealLabel(v){const n=WedigySchema.mealPrice(v);return n===null?"문의":n.toLocaleString()+"원";}
+function rentalLabel(v){return WedigySchema.priceLabel(v,"rental");}
+function mealLabel(v){return WedigySchema.priceLabel(v,"meal");}
 const eHtml=WedigySchema.esc;
 
 // Mood selections accept old single-choice saved values as well as arrays.
